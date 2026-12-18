@@ -371,17 +371,18 @@
   .card .form-preview-wrap{margin-left:-20px;margin-right:-20px;border-left:0;border-right:0;
     border-radius:0;padding:0}
   @media(min-width:640px){.card .form-preview-wrap{margin-left:-24px;margin-right:-24px}}
-  .sheet-link{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;
-    border-radius:16px;background:#188038;color:#fff;text-decoration:none;
-    padding:14px 20px;font-size:16px;font-weight:800;margin:0 0 20px;
+  /* スプレッドシート／申込書フォルダはアイコンで伝わるので、小さいアイコンボタンにする */
+  .sheet-link{display:inline-flex;align-items:center;justify-content:center;
+    width:52px;height:52px;border-radius:14px;background:#188038;color:#fff;
+    text-decoration:none;padding:0;margin:0 6px;vertical-align:top;
     box-shadow:0 4px 14px rgba(24,128,56,.28)}
   .sheet-link:active{background:#146c2e}
   .sheet-link svg{flex-shrink:0}
-  .sheet-link.drive-link{background:#1a73e8;margin-top:-8px;
+  .sheet-link span{display:none}
+  .sheet-link.drive-link{background:#1a73e8;
     box-shadow:0 4px 14px rgba(26,115,232,.28)}
   .sheet-link.drive-link:active{background:#1557b0}
-  .done .sheet-link{margin:22px 0 4px}
-  .done .sheet-link.drive-link{margin-top:12px}
+  .done .sheet-link{margin:22px 6px 4px}
   .layout-editor{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
   .le-head{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;
     background:var(--surface);border-bottom:1px solid var(--border)}
@@ -529,8 +530,15 @@
     color:var(--on-accent);padding:8px 18px;font-size:15px;font-weight:800}
   .issued-note{font-size:13px;line-height:1.75;color:var(--dim);margin:14px 0 0}
   .draft-list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
-  .draft-item{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:14px 16px}
+  /* パネルを押すとスタッフとして開く（専用ボタンは置かない） */
+  .draft-item{border:1px solid var(--border);background:var(--surface);border-radius:16px;
+    padding:14px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .draft-item:hover{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+  .draft-item:active:not(:has(button:active,a:active,input:active)){background:var(--surface-alt)}
+  .draft-item:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);
+    outline-offset:2px}
   .draft-item-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .draft-open-chev{margin-left:auto;display:flex;color:var(--accent)}
   .status-badge{border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;background:var(--surface-alt);color:var(--dim)}
   .status-badge.waiting{background:var(--staff-bg);color:var(--staff);border:1px solid color-mix(in srgb,var(--staff) 50%,transparent)}
   .status-badge.done-customer{background:var(--accent);color:var(--on-accent)}
@@ -580,15 +588,21 @@
   .top-memo{margin-top:18px;border-top:1px solid var(--border);padding-top:16px}
   .top-memo label{display:block;font-size:14px;font-weight:800;color:var(--staff);margin-bottom:8px}
   .top-memo .hint{margin-top:6px;line-height:1.7}
-  .draft-item-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-  .draft-item-btns button,.draft-item-btns a{flex:1 1 150px;min-height:48px;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:800}
-  .draft-item-btns a{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.4}
+  /* 複製・スプレッドシート・フォルダはアイコンで伝わるので、小さいアイコンボタンにする。
+     複製の確認中／実行中だけ、文字を出して横に広げる */
+  .draft-item-btns{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;
+    gap:8px;margin-top:10px}
+  .draft-item-btns button,.draft-item-btns a{flex:0 0 auto;width:44px;height:44px;
+    border-radius:12px;padding:0;font-size:13px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+  .draft-item-btns svg{flex-shrink:0}
   .draft-sheet-btn{background:#188038;color:#fff}
   .draft-folder-btn{background:#1a73e8;color:#fff}
   .draft-item-btns a.is-disabled{background:var(--surface-alt);color:var(--dim);opacity:.55;pointer-events:none}
-  .draft-open-btn{border:0;background:var(--staff);color:#fff}
   .draft-duplicate-btn{border:1px solid var(--border);background:var(--surface);color:var(--text)}
-  .draft-duplicate-btn.confirm{border-color:var(--danger);background:var(--danger);color:#fff}
+  .draft-duplicate-btn.confirm{width:auto;padding:0 14px;
+    border-color:var(--danger);background:var(--danger);color:#fff}
+  .draft-duplicate-btn.busy{width:auto;padding:0 14px}
   .list-msg{font-size:14px;line-height:1.75;color:var(--dim);margin:14px 0 0}
   /* スタッフ用ホーム：下書き一覧から新規作成／既存の件を選んで始める */
   .staff-home-new{width:100%;min-height:72px;border:0;border-radius:24px;
@@ -1295,8 +1309,8 @@
       </div>
       <h2 class="maru">送信しました</h2>
       <p>お申し込みありがとうございました。<br />申込内容は店舗へ送信されました。スタッフへ画面をお見せください。</p>
-      <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1taBGzu7fDYhMyOk4PiaAM9nWM1yy8Mk6K_Ns_s3c2gc/edit" target="_blank" rel="noopener" aria-label="スプレッドシートを開く（新しいタブで開きます）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>スプレッドシートを開く</span></a>
-      <a class="sheet-link drive-link" href="https://drive.google.com/drive/folders/1ztaF9tS3laiqjFB50tWVjOKdgU5fXJBC" target="_blank" rel="noopener" aria-label="申込書を見る（新しいタブで開きます）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>申込書を見る</span></a>
+      <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1taBGzu7fDYhMyOk4PiaAM9nWM1yy8Mk6K_Ns_s3c2gc/edit" target="_blank" rel="noopener" title="スプレッドシートを開く" aria-label="スプレッドシートを開く（新しいタブで開きます）"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>スプレッドシートを開く</span></a>
+      <a class="sheet-link drive-link" href="https://drive.google.com/drive/folders/1ztaF9tS3laiqjFB50tWVjOKdgU5fXJBC" target="_blank" rel="noopener" title="申込書を見る（画像フォルダ）" aria-label="申込書を見る（新しいタブで開きます）"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>申込書を見る</span></a>
       <section class="card summary-box">
         <h2 class="maru">送信内容</h2>
         <dl class="summary" id="doneList"></dl>
@@ -3893,10 +3907,19 @@ function fetchDraftList(target,opts){
       div.className="draft-item"+(justUpdated[id]?" just-updated":"");
       div.setAttribute("data-draft-id",id);
       div.setAttribute("data-memo-value","");
+      if(id){
+        div.setAttribute("role","button");
+        div.setAttribute("tabindex","0");
+        div.setAttribute("aria-label","スタッフとして開く");
+        div.title="タップでスタッフとして開く";
+      }
       div.innerHTML=
         '<div class="draft-item-top">'+
           '<span class="'+statusBadgeClass(status)+'">'+esc(status)+'</span>'+
           '<span class="updated">'+esc(formatUpdated(item.updated))+'</span>'+
+          '<span class="draft-open-chev" aria-hidden="true">'+
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>'+
+          '</span>'+
         '</div>';
       var title=document.createElement("p");
       title.className="draft-title placeholder";
@@ -3925,6 +3948,7 @@ function fetchDraftList(target,opts){
         title.className="draft-title";
         title.innerHTML=draftTitleHtml(currentCode,currentShootDate,currentShootTime,
                                        displayName||"お客様名未入力",currentMemo);
+        if(id)div.setAttribute("aria-label","スタッフとして開く："+title.textContent);
       }
       function setMemoMsg(text,isError){
         memoMsg.textContent=text||"";
@@ -4085,34 +4109,60 @@ function fetchDraftList(target,opts){
       updateMemoControls();
       if(detailState!=="loaded"&&index<AUTO_LOAD_LIMIT)loaders.push(loadDetail);
 
-      var btns=document.createElement("div"); btns.className="draft-item-btns";
-      var openBtn=document.createElement("button");
-      openBtn.type="button"; openBtn.className="draft-open-btn";
-      openBtn.textContent="スタッフとして開く";
-      openBtn.disabled=!id;
-      openBtn.addEventListener("click",function(){
+      /* パネルを押すとスタッフとして開く。メモ入力・アイコンボタン操作時は開かない */
+      function openAsStaff(){
+        if(!id)return;
         closeDraftList();
         hideStaffHome();
         loadDraftById(id,true);
+      }
+      div.addEventListener("click",function(e){
+        if(e.target.closest&&e.target.closest("button,a,input,textarea,select"))return;
+        var sel=window.getSelection?String(window.getSelection()):"";
+        if(sel)return;
+        openAsStaff();
       });
+      div.addEventListener("keydown",function(e){
+        if(e.target!==div)return;
+        if(e.key==="Enter"||e.key===" "){e.preventDefault();openAsStaff();}
+      });
+
+      var ICON_COPY='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      var ICON_SHEET='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>';
+      var ICON_FOLDER='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+
+      var btns=document.createElement("div"); btns.className="draft-item-btns";
       var dupBtn=document.createElement("button");
       dupBtn.type="button";
-      dupBtn.className="draft-duplicate-btn"+
-        (duplicateArmedId===id&&Date.now()-duplicateArmedAt<8000?" confirm":"");
-      dupBtn.textContent=dupBtn.classList.contains("confirm")
-        ?"もう一度タップで複製します":"複製して新規作成";
       dupBtn.disabled=!id;
+      function setDupBtn(state){
+        dupBtn.className="draft-duplicate-btn"+
+          (state==="confirm"?" confirm":state==="busy"?" busy":"");
+        if(state==="confirm"){
+          dupBtn.innerHTML=ICON_COPY+"<span>もう一度タップで複製します</span>";
+          dupBtn.setAttribute("aria-label","もう一度タップで複製します");
+          dupBtn.title="もう一度タップで複製します";
+        }else if(state==="busy"){
+          dupBtn.innerHTML=ICON_COPY+"<span>複製しています…</span>";
+          dupBtn.setAttribute("aria-label","複製しています");
+          dupBtn.title="複製しています…";
+        }else{
+          dupBtn.innerHTML=ICON_COPY;
+          dupBtn.setAttribute("aria-label","複製して新規作成");
+          dupBtn.title="複製して新規作成";
+        }
+      }
+      setDupBtn(duplicateArmedId===id&&Date.now()-duplicateArmedAt<8000?"confirm":"normal");
       dupBtn.addEventListener("click",function(){
         if(serverSaving)return;
         if(duplicateArmedId!==id||Date.now()-duplicateArmedAt>=8000){
           duplicateArmedId=id; duplicateArmedAt=Date.now();
-          dupBtn.classList.add("confirm");
-          dupBtn.textContent="もう一度タップで複製します";
+          setDupBtn("confirm");
           notice("この件を複製して、新しい受付番号の申込書を作ります。よければもう一度タップしてください。");
           return;
         }
         duplicateArmedId=null;
-        dupBtn.disabled=true; dupBtn.textContent="複製しています…";
+        dupBtn.disabled=true; setDupBtn("busy");
         /* 最新の内容を取り直してから複製する（元の件はそのまま残る） */
         gasFetchJson(SUBMIT_URL+"?id="+encodeURIComponent(id),{method:"GET"})
         .then(function(parsed){
@@ -4121,28 +4171,28 @@ function fetchDraftList(target,opts){
           duplicateDraftFrom(parsed.draft);
         }).catch(function(err){
           dupBtn.disabled=false;
-          dupBtn.classList.remove("confirm");
-          dupBtn.textContent="複製して新規作成";
+          setDupBtn("normal");
           notice("複製できませんでした："+err.message);
         });
       });
-      btns.appendChild(openBtn);
       btns.appendChild(dupBtn);
-      /* 確定済みの件だけ、スプレッドシートと申込書画像フォルダを開ける */
+      /* 確定済みの件だけ、スプレッドシートと申込書画像フォルダを開ける（アイコンボタン） */
       var confirmed=status==="確定済み";
-      [["スプレッドシートを開く","draft-sheet-btn",
+      [["スプレッドシートを開く","draft-sheet-btn",ICON_SHEET,
         "https://docs.google.com/spreadsheets/d/1taBGzu7fDYhMyOk4PiaAM9nWM1yy8Mk6K_Ns_s3c2gc/edit"],
-       ["申込書を開く（画像フォルダ）","draft-folder-btn",
+       ["申込書を開く（画像フォルダ）","draft-folder-btn",ICON_FOLDER,
         "https://drive.google.com/drive/folders/1ztaF9tS3laiqjFB50tWVjOKdgU5fXJBC"]
       ].forEach(function(spec){
         var a=document.createElement("a");
         a.className=spec[1]+(confirmed?"":" is-disabled");
-        a.textContent=spec[0];
+        a.innerHTML=spec[2];
         if(confirmed){
-          a.href=spec[2]; a.target="_blank"; a.rel="noopener";
+          a.href=spec[3]; a.target="_blank"; a.rel="noopener";
+          a.title=spec[0];
           a.setAttribute("aria-label",spec[0]+"（新しいタブで開きます）");
         }else{
           a.setAttribute("aria-disabled","true");
+          a.setAttribute("aria-label",spec[0]+"（確定済みの件だけ開けます）");
           a.setAttribute("tabindex","-1");
           a.title="確定済みの件だけ開けます";
         }
