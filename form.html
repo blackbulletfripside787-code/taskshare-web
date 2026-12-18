@@ -6,7 +6,28 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>デジタル申込書（共有版）</title>
+<script>
+/* お客様用ページ（ファイル名に customer を含む、または ?customer=1）では、
+   本文の描画前からスタッフ欄・下書き一覧・発行・テスト表示を隠す。
+   スタッフ用ページ form.html では何もしない（全部見れる）。 */
+(function(){
+  try{
+    var fileName=decodeURIComponent(String(location.pathname||"").split("/").pop()||"");
+    var params=new URLSearchParams(location.search);
+    if(/customer/i.test(fileName)||params.get("customer")==="1")
+      document.documentElement.setAttribute("data-customer-page","1");
+  }catch(_){}
+})();
+</script>
 <style>
+  html[data-customer-page="1"] .test-toggle,
+  html[data-customer-page="1"] #flowPanel,
+  html[data-customer-page="1"] #fab,
+  html[data-customer-page="1"] #step2,
+  html[data-customer-page="1"] #step3,
+  html[data-customer-page="1"] #issuedDialog,
+  html[data-customer-page="1"] #draftListDialog,
+  html[data-customer-page="1"] #doneView{display:none!important}
   :root{
     color-scheme: light dark;
     --bg:#f4f2fa; --surface:#ffffff; --surface-alt:#ece8f7; --text:#2b2733;
@@ -417,7 +438,7 @@
 
     <section class="flow-panel hidden" id="flowPanel" aria-label="スタッフ用メニュー">
       <h2 class="maru" id="flowPanelTitle">スタッフ用：お客様の端末で入力してもらう</h2>
-      <p id="flowPanelText">① スタッフが店舗・撮影内容・料金など分かる分を入力（料金は「スタッフ欄」）→ ② お客様用リンク／QRコードを発行してお渡し → ③ お客様がお名前・お子様情報・ご住所・サインを入力 → ④ 下書き一覧から開いて料金確認・追加発注を入れて送信・確定、という流れです。</p>
+      <p id="flowPanelText">① スタッフが店舗・撮影内容・料金など分かる分を入力（料金は「スタッフ欄」）→ ② お客様用ページのリンク／QRコードを発行してお渡し（お客様用ページではスタッフ欄・下書き一覧は見えません）→ ③ お客様がお名前・お子様情報・ご住所・サインを入力 → ④ 下書き一覧から開いて料金確認・追加発注を入れて送信・確定、という流れです。お客様の入力内容は同じ下書きに保存され、このスタッフ用ページとリンクします。</p>
       <div class="flow-btns">
         <button type="button" class="flow-btn" id="gotoStaffStepBtn">スタッフ欄（料金）を入力する</button>
         <button type="button" class="flow-btn primary" id="issueLinkBtn">お客様用リンクを発行する</button>
@@ -683,7 +704,7 @@
       </section>
       <section class="card staff-card" id="issueCard">
         <h2 class="maru">お客様用リンクの発行</h2>
-        <p class="hint" style="margin:0 0 16px;font-size:14px;line-height:1.8">プラン・料金など分かる分を入力したら、お客様用リンク／QRコードを発行してお客様へお渡しください。お客様はご自身の端末で、お名前・お子様情報・ご住所・サインを入力します。お客様の入力後は「下書き一覧」からこの件を開き、料金確認・追加発注を入れて最終送信してください。</p>
+        <p class="hint" style="margin:0 0 16px;font-size:14px;line-height:1.8">プラン・料金など分かる分を入力したら、お客様用ページのリンク／QRコードを発行してお客様へお渡しください。お客様用ページは見た目がほぼ同じで、お客様入力欄だけが表示されます（スタッフ欄・下書き一覧は見えません）。お客様はご自身の端末で、お名前・お子様情報・ご住所・サインを入力します。入力内容は同じ下書きに保存されるので、お客様の入力後は「下書き一覧」からこの件を開き、料金確認・追加発注を入れて最終送信してください。</p>
         <button type="button" class="flow-btn primary full" id="issueLinkBtn2">お客様用リンクを発行する</button>
       </section>
     </div>
@@ -885,7 +906,7 @@
       <input class="input" id="staffLinkInput" readonly aria-label="スタッフ用リンク" />
       <button type="button" id="copyStaffLinkBtn">コピー</button>
     </div>
-    <p class="issued-note">スタッフ用リンクはお客様へ渡さないでください。お客様の入力後は、この画面の内容は古くなります。下書き一覧（またはスタッフ用リンク）から開き直してください。</p>
+    <p class="issued-note">お客様用リンクはお客様用ページ（スタッフ欄・下書き一覧は見えません）、スタッフ用リンクはスタッフ用ページ（全部見れます）です。どちらも同じ下書きを開くので、入力内容はリンクします。スタッフ用リンクはお客様へ渡さないでください。お客様の入力後は、この画面の内容は古くなります。下書き一覧（またはスタッフ用リンク）から開き直してください。</p>
     <button type="button" class="dialog-submit" id="issuedDoneBtn">閉じる</button>
   </div>
 </div>
@@ -1053,15 +1074,24 @@ var testMode = false;
 var submitErrorMessage = "";
 
 /* ---------- スタッフ先行入力 → お客様入力 → スタッフ確定の流れ ----------
-   ?id=xxx        … お客様モード（名前・お子様・住所・サインを入力して下書き保存）
-   ?id=xxx&staff=1… スタッフモード（料金確認・追加発注・最終送信で確定）
-   パラメータなし … 通常モード（スタッフが先に入力してお客様用リンクを発行できる。
-                     同じ端末で続けて入力する従来の流れもそのまま使える） */
+   スタッフ用ページ form.html … 全部見れる（スタッフ欄・下書き一覧・発行・テスト表示あり。
+                     パスワードなし。同じ端末で続けて入力する従来の流れもそのまま使える）
+   お客様用ページ form-customer.html?id=xxx
+                   … 見た目はほぼ同じだが、お客様入力欄だけ表示する
+                     （スタッフ欄・下書き一覧・発行ボタン・テスト表示は一切出さない）
+   ?customer=1    … ファイル名が form-customer.html でなくてもお客様モードにする
+   ?id=xxx&staff=1… スタッフ用ページでその下書きを開く（料金確認・追加発注・最終送信で確定）
+   どちらのページも同じ下書きIDでサーバー下書きを読み書きするので、情報はリンクする。
+   旧お客様用リンク form.html?id=xxx（staff指定なし）も、お客様モードのまま開く。 */
 var CANONICAL_FORM_URL = "https://blackbulletfripside787-code.github.io/taskshare-web/form.html";
+var CANONICAL_CUSTOMER_FORM_URL = "https://blackbulletfripside787-code.github.io/taskshare-web/form-customer.html";
 var draftId = null;
 var draftStatus = "";
 var isCustomerMode = false;
 var isStaffMode = false;
+/* このページ自体がお客様用（ファイル名に customer を含む、または ?customer=1）かどうか。
+   お客様用ページでは、URLに staff=1 が付いていてもスタッフ表示にはならない。 */
+var isCustomerPage = false;
 var draftLoadState = "none"; /* none | loading | loaded | error */
 var serverSaving = false;
 var issueArmed = false;
@@ -1069,14 +1099,25 @@ var pendingLoad = null;
 (function parseInitialParams(){
   var params = null;
   try{ params = new URLSearchParams(location.search); }catch(_){}
-  if(!params) return;
-  var id = params.get("id");
+  var fileName = "";
+  try{
+    fileName = decodeURIComponent(String(location.pathname||"").split("/").pop()||"");
+  }catch(_){
+    fileName = String(location.pathname||"").split("/").pop()||"";
+  }
+  isCustomerPage = /customer/i.test(fileName) ||
+    (!!params && params.get("customer") === "1");
+  var id = params ? params.get("id") : null;
   if(id){
     draftId = id;
-    isStaffMode = params.get("staff") === "1";
+    isStaffMode = !isCustomerPage && params.get("staff") === "1";
     isCustomerMode = !isStaffMode;
     draftLoadState = "loading";
     pendingLoad = {id:id, staff:isStaffMode};
+  }else if(isCustomerPage){
+    /* 下書きIDなしでお客様用ページを開いた場合も、お客様入力欄だけを表示する */
+    isCustomerMode = true;
+    isStaffMode = false;
   }
 })();
 
@@ -1104,7 +1145,7 @@ function formatSavedAt(ts){
 }
 function updateDraftStatus(savedAt){
   var el=$("draftStatus"); if(!el)return;
-  if(savedAt){
+  if(savedAt&&!isCustomerMode){
     el.textContent="✓ 下書きを自動保存しました（"+formatSavedAt(savedAt)+"）";
     el.classList.remove("hidden");
   }else el.classList.add("hidden");
@@ -1137,8 +1178,10 @@ function clearDraft(){
   if(banner)banner.classList.add("hidden");
 }
 function saveDraft(){
-  /* サーバー下書き（?id=付き）の編集中は、この端末の下書きを上書きしない */
-  if(draftSubmitted||draftId)return;
+  /* サーバー下書き（?id=付き）の編集中は、この端末の下書きを上書きしない。
+     お客様用ページでは下書き表示を出さないため、この端末への自動保存もしない
+     （お客様の入力は送信時に同じ下書きIDへ保存され、スタッフ用ページとリンクする）。 */
+  if(draftSubmitted||draftId||isCustomerMode)return;
   if(!isMeaningfulDraft(data)){
     if(lastDraftSnapshot!==null)clearDraft();
     return;
@@ -2418,20 +2461,32 @@ function initFormPreview(){
 }
 
 /* ---------- サーバー下書き（スタッフ→お客様→スタッフ確定） ---------- */
-function pageBaseUrl(){
-  /* お客様用リンクは共有版フォームの正規URLで発行する。
-     スタッフがどの画面（プレビュー等）から発行しても、お客様が開けるリンクになる。 */
-  return CANONICAL_FORM_URL;
-}
 function draftUrl(id,staff){
-  return pageBaseUrl()+"?id="+encodeURIComponent(id)+(staff?"&staff=1":"");
+  /* リンクは正規URLで発行する。スタッフがどの画面（プレビュー等）から発行しても、
+     お客様が開けるリンクになる。お客様用とスタッフ用はページ自体が違う：
+       お客様用 … form-customer.html?id=xxx（お客様入力欄だけ）
+       スタッフ用 … form.html?id=xxx&staff=1（全部見れる）
+     どちらも同じ下書きIDを指すので、入力内容はリンクする。 */
+  return staff
+    ? CANONICAL_FORM_URL+"?id="+encodeURIComponent(id)+"&staff=1"
+    : CANONICAL_CUSTOMER_FORM_URL+"?id="+encodeURIComponent(id);
 }
 function updateUrlForDraft(){
   try{
     if(location.hostname!=="blackbulletfripside787-code.github.io")return;
-    history.replaceState(null,"",draftId
-      ?("?id="+encodeURIComponent(draftId)+(isStaffMode?"&staff=1":""))
-      :location.pathname);
+    var fileName=String(location.pathname||"").split("/").pop()||"";
+    var onCustomerFile=/customer/i.test(fileName);
+    var query="";
+    if(draftId){
+      query="?id="+encodeURIComponent(draftId)+
+        (isCustomerMode
+          ? (onCustomerFile?"":"&customer=1")
+          : "&staff=1");
+    }else if(isCustomerPage&&!onCustomerFile){
+      /* ?customer=1 で開いたお客様モードは、再読み込みしてもお客様モードのままにする */
+      query="?customer=1";
+    }
+    history.replaceState(null,"",location.pathname+query);
   }catch(_){}
 }
 function copyText(text,msg){
@@ -2529,15 +2584,30 @@ function updateModeBanner(){
   banner.classList.remove("hidden");
 }
 function applyModeUI(){
+  /* お客様モード（お客様用ページ）では、スタッフ欄・下書き一覧・発行ボタン・
+     テスト表示を一切出さず、お客様入力欄だけを表示する */
   $("flowPanel").classList.toggle("hidden",isCustomerMode);
   $("testToggleLabel").classList.toggle("hidden",isCustomerMode);
   $("fab").classList.toggle("hidden",isCustomerMode);
   if(isCustomerMode){
-    $("headerLead").innerHTML="スタッフが入力した内容を引き継いでいます。<br />"+
+    testMode=false;
+    $("testMode").checked=false;
+    $("testToggleLabel").classList.remove("on");
+    $("step2").classList.add("hidden");
+    $("step3").classList.add("hidden");
+    $("issuedDialog").classList.add("hidden");
+    $("draftListDialog").classList.add("hidden");
+    $("doneView").classList.add("hidden");
+    $("draftBanner").classList.add("hidden");
+    $("draftStatus").classList.add("hidden");
+    if(step>1)step=1;
+  }
+  if(isCustomerMode){
+    $("headerLead").innerHTML=(draftId?"スタッフが入力した内容を引き継いでいます。<br />":"")+
       "お名前・お子様情報・ご住所の入力と、重要事項のご確認・手書きサインをお願いします。<br />"+
       "料金はこの後スタッフが確認しますので、入力が終わったら「入力を送信する」を押してください。";
-    $("step0Intro").innerHTML="ご来店ありがとうございます。保護者様のお名前・ご住所・ご連絡先をお願いします。<br />"+
-      "店舗・撮影内容はスタッフが入力済みの内容が入っています。違う場合は修正してください。";
+    $("step0Intro").innerHTML="ご来店ありがとうございます。保護者様のお名前・ご住所・ご連絡先をお願いします。"+
+      (draftId?"<br />店舗・撮影内容はスタッフが入力済みの内容が入っています。違う場合は修正してください。":"");
     $("step1Intro").innerHTML="撮影されるお子様の情報をお願いします（最大4名まで）。<br />"+
       "入力が終わったら、この下で重要事項のご確認とサインをして「入力を送信する」を押してください。";
     $("completeCardTitle").textContent="申込書の記入はここまでです";
@@ -2567,7 +2637,7 @@ function applyModeUI(){
     $("flowPanelHint").textContent="料金の追加・修正を途中で保存したい場合は「現在の内容で下書きを保存」を押してください。";
   }else{
     $("flowPanelTitle").textContent="スタッフ用：お客様の端末で入力してもらう";
-    $("flowPanelText").textContent="① スタッフが店舗・撮影内容・料金など分かる分を入力（料金は「スタッフ欄」）→ ② お客様用リンク／QRコードを発行してお渡し → ③ お客様がお名前・お子様情報・ご住所・サインを入力 → ④ 下書き一覧から開いて料金確認・追加発注を入れて送信・確定、という流れです。";
+    $("flowPanelText").textContent="① スタッフが店舗・撮影内容・料金など分かる分を入力（料金は「スタッフ欄」）→ ② お客様用ページのリンク／QRコードを発行してお渡し（お客様用ページではスタッフ欄・下書き一覧は見えません）→ ③ お客様がお名前・お子様情報・ご住所・サインを入力 → ④ 下書き一覧から開いて料金確認・追加発注を入れて送信・確定、という流れです。お客様の入力内容は同じ下書きに保存され、このスタッフ用ページとリンクします。";
     $("flowPanelHint").textContent="同じ端末で続けて入力する場合は、リンクを発行せずそのまま下へ進んでください。";
   }
   var issueLabel=serverSaving?"処理中…"
@@ -2693,11 +2763,14 @@ function customerSubmit(){
   serverSaving=true;
   var next=$("nextBtn");
   next.disabled=true; next.textContent="送信中…";
-  /* ここでは最終送信はせず、下書きを「お客様入力済み」に更新するだけ。
+  /* ここでは最終送信はせず、同じ下書きIDのまま「お客様入力済み」に更新するだけ。
+     スタッフ用ページの下書き一覧・スタッフ用リンクから同じ内容が開ける。
      料金確認・追加発注・確定はスタッフが後から行う。 */
-  saveServerDraft("お客様入力済み").then(function(){
+  saveServerDraft("お客様入力済み").then(function(id){
+    draftId=id;
     draftStatus="お客様入力済み";
     serverSaving=false;
+    updateUrlForDraft();
     renderSummary($("customerDoneList"),false);
     $("formView").classList.add("hidden");
     $("customerDoneView").classList.remove("hidden");
@@ -2725,6 +2798,7 @@ function statusBadgeClass(status){
   return "status-badge";
 }
 function fetchDraftList(){
+  if(isCustomerMode)return; /* 下書き一覧はスタッフ用ページでしか見れない */
   var msg=$("draftListMsg"),box=$("draftListItems"),refresh=$("draftListRefresh");
   msg.textContent="読み込んでいます…";
   msg.classList.remove("error");
@@ -2786,6 +2860,8 @@ function openDraftList(){
   fetchDraftList();
 }
 function loadDraftById(id,staff){
+  /* お客様用ページでは、同じ下書きIDでも常にお客様モードで開く */
+  if(isCustomerPage)staff=false;
   pendingLoad={id:id,staff:staff};
   draftId=id;
   isStaffMode=staff;
@@ -3184,7 +3260,14 @@ function syncInputsFromData(){
 }
 function resetForm(){
   data=emptyForm(); submitting=false; draftSubmitted=false;
-  draftId=null; draftStatus=""; isCustomerMode=false; isStaffMode=false;
+  draftId=null; draftStatus="";
+  /* お客様用ページでリセットしても、お客様モードのままにする */
+  isCustomerMode=isCustomerPage; isStaffMode=false;
+  if(isCustomerMode){
+    testMode=false;
+    $("testMode").checked=false;
+    $("testToggleLabel").classList.remove("on");
+  }
   draftLoadState="none"; serverSaving=false; issueArmed=false; pendingLoad=null;
   clearDraft();
   setFlowError("");
@@ -3201,8 +3284,9 @@ function resetForm(){
   goToStep(0);
 }
 function init(){
-  /* ?id=付きで開いた場合はサーバー下書きが正。この端末の下書きは復元しない。 */
-  var restoredDraft=draftId?null:loadDraft();
+  /* ?id=付きで開いた場合はサーバー下書きが正。この端末の下書きは復元しない。
+     お客様用ページでも下書き表示を出さないため、この端末の下書きは復元しない。 */
+  var restoredDraft=(draftId||isCustomerMode)?null:loadDraft();
   if(restoredDraft){
     data=restoredDraft.data;
     step=restoredDraft.step;
