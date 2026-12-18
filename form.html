@@ -8,7 +8,7 @@
 <title>デジタル申込書（共有版）</title>
 <script>
 /* お客様用ページ（ファイル名に customer を含む、または ?customer=1）では、
-   本文の描画前からスタッフ欄・下書き一覧・発行・テスト表示・申込書プレビューを隠す。
+   本文の描画前からスタッフ欄・下書き一覧・発行・申込書プレビューを隠す。
    スタッフ用ページ form.html では何もしない（全部見れる）。 */
 (function(){
   try{
@@ -30,14 +30,12 @@
 </script>
 <style>
   html[data-customer-page="1"] #topTools,
-  html[data-customer-page="1"] .test-toggle,
   html[data-customer-page="1"] #helpBtn,
   html[data-customer-page="1"] #helpDialog,
   html[data-customer-page="1"] #customerQrPanel,
   html[data-customer-page="1"] #staffTitleBar,
   html[data-customer-page="1"] #fab,
   html[data-customer-page="1"] #step2,
-  html[data-customer-page="1"] #step3,
   html[data-customer-page="1"] #issuedDialog,
   html[data-customer-page="1"] #staffHomeView,
   html[data-customer-page="1"] #staffTabRow,
@@ -80,16 +78,9 @@
   header .brand{font-size:14px;font-weight:600;letter-spacing:.18em;color:var(--dim);margin:0}
   header h1{font-size:30px;margin:8px 0 0}
   header p.lead{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--dim)}
-  /* 使い方／テスト中：下書きタイトルバーの下（元のタイトルバーの位置）に置く */
+  /* 使い方：下書きタイトルバーの下（元のタイトルバーの位置）に置く */
   .top-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;
     margin:0 0 6px}
-  .test-toggle{
-    display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;
-    border:2px solid var(--border);background:var(--surface);font-size:14px;font-weight:800;
-    color:var(--dim);box-shadow:0 4px 16px rgba(43,39,51,.18);cursor:pointer;user-select:none}
-  .test-toggle input{width:22px;height:22px;margin:0;accent-color:var(--danger)}
-  .test-toggle.on{border-color:var(--danger);background:var(--danger);color:#fff}
-  .test-toggle.on input{accent-color:#fff}
   .notice{position:fixed;left:16px;right:16px;top:calc(76px + env(safe-area-inset-top,0px));z-index:60;max-width:576px;margin:0 auto;
     background:var(--text);color:var(--bg);border-radius:16px;padding:14px 20px;text-align:center;
     font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -103,7 +94,7 @@
     font-size:14px;font-weight:700;color:var(--danger)}
   .draft-banner button.confirm{border-color:var(--danger);background:var(--danger);color:#fff}
   .draft-status{margin:-8px 0 16px;text-align:right;font-size:12px;font-weight:600;color:var(--dim)}
-  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;margin:0;padding:0}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;margin:0;padding:0}
   .steps button{width:100%;border:0;border-radius:16px;padding:10px 4px;text-align:center;
     font-size:12px;font-weight:700;line-height:1.35;background:var(--surface-alt);color:var(--dim);min-height:52px}
   @media(min-width:640px){.steps button{font-size:14px}}
@@ -173,11 +164,6 @@
     background:var(--surface);font-size:14px;line-height:1.7}
   .submit-error .t{font-size:16px;font-weight:800;color:var(--danger);margin:0 0 6px}
   .submit-error p{margin:0;word-break:break-word}
-  .sign-status{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:15px;font-weight:700}
-  .sign-status .ok{color:var(--accent)}
-  .sign-status .ng{color:var(--danger)}
-  .sign-status button{min-height:44px;border-radius:12px;border:1px solid var(--border);
-    background:var(--surface);padding:8px 16px;font-size:14px;font-weight:700}
   .name-grid3{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}
   @media(min-width:640px){.name-grid3{grid-template-columns:1fr 1.2fr 1.2fr}}
   .name-grid3 .guardian2{grid-column:1/-1}
@@ -205,8 +191,9 @@
     background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(8px);
     padding:12px 16px calc(12px + var(--bottom-pad))}
   @media(min-width:640px){nav.bottom{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
-  /* 戻る／次へ：元のステップタブの位置（上部）に置き、上部に固定する。
-     スタッフ用では最上部の下書きタイトルバーの下に付く */
+  /* 次へ／送信する：元のステップタブの位置（上部）に置き、上部に固定する。
+     スタッフ用では最上部の下書きタイトルバーの下に付く。
+     前のステップへは下部のステップタブで戻れるので、戻るボタンは置かない */
   nav.top{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:35;
     margin:0 -16px 18px;border-bottom:1px solid var(--border);
     background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(8px);
@@ -214,9 +201,7 @@
   body.has-staff-tabs nav.top{top:calc(17px + var(--staff-title-h,45px) + env(safe-area-inset-top,0px))}
   @media(min-width:640px){nav.top{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
   nav.top .row{display:flex;gap:12px}
-  .nav-back{flex:1;min-height:56px;border-radius:16px;border:1px solid var(--border);
-    background:var(--surface);padding:12px 16px;font-size:16px;font-weight:700}
-  .nav-next{flex:2;min-height:56px;border:0;border-radius:16px;background:var(--accent);
+  .nav-next{flex:1;min-height:56px;border:0;border-radius:16px;background:var(--accent);
     color:var(--on-accent);padding:12px 16px;font-size:16px;font-weight:700}
   .nav-next.staff-next{background:var(--staff);color:#fff}
   .nav-next.submit{background:var(--pink);color:#fff}
@@ -306,7 +291,7 @@
   #printImg{display:none}
   @media print{
     body{background:#fff}
-    main,#fab,.test-toggle,.help-btn,#helpDialog,.notice,.layout-editor,.live-preview,.live-preview-pill,#livePreviewDialog{display:none!important}
+    main,#fab,.help-btn,#helpDialog,.notice,.layout-editor,.live-preview,.live-preview-pill,#livePreviewDialog{display:none!important}
     #printImg{display:block;width:100%;height:auto}
     @page{size:A4 portrait;margin:8mm}
   }
@@ -368,7 +353,7 @@
   .lp-stage canvas{display:block;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);
     width:min(100vw,calc((100dvh - 148px)*0.7071));height:auto;
     transform-origin:center center;will-change:transform;user-select:none;-webkit-user-select:none}
-  .lp-toolbar{display:flex;align-items:center;justify-content:center;gap:10px;
+  .lp-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;
     padding:12px 16px calc(14px + var(--bottom-pad))}
   .lp-toolbar button{min-width:52px;min-height:50px;border-radius:14px;border:0;
     background:rgba(255,255,255,.16);color:#fff;font-size:19px;font-weight:800;padding:8px 16px}
@@ -377,9 +362,9 @@
     font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
   .lp-dialog-note{margin:0;padding:0 16px;text-align:center;font-size:12.5px;
     line-height:1.6;color:rgba(255,255,255,.75)}
-  /* 最終確認・送信完了のプレビューもタップで全画面に */
-  #formPreviewCanvas,#donePreviewCanvas{cursor:zoom-in}
-  /* 最終確認・送信完了のプレビューもカード横幅いっぱいに */
+  /* 送信完了のプレビューもタップで全画面に */
+  #donePreviewCanvas{cursor:zoom-in}
+  /* 送信完了のプレビューもカード横幅いっぱいに */
   .card .form-preview-wrap{margin-left:-20px;margin-right:-20px;border-left:0;border-right:0;
     border-radius:0;padding:0}
   @media(min-width:640px){.card .form-preview-wrap{margin-left:-24px;margin-right:-24px}}
@@ -479,32 +464,28 @@
   .staff-title-bar .reception-code{color:var(--accent);font-variant-numeric:tabular-nums}
   .staff-title-bar .shoot-datetime{font-variant-numeric:tabular-nums;white-space:nowrap}
   .staff-title-bar .memo{color:var(--staff)}
-  .customer-qr-panel{border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);
-    background:var(--surface);border-radius:24px;margin:0 0 10px;overflow:hidden;
-    transition:border-color .32s ease,margin-bottom .32s ease}
-  .customer-qr-panel.closed{border-color:transparent;margin-bottom:0}
-  .customer-qr-head{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;
-    border:0;background:color-mix(in srgb,var(--accent) 8%,var(--surface));
-    padding:12px 20px;text-align:left;color:var(--text)}
-  .customer-qr-head:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);
-    outline-offset:-3px}
-  .customer-qr-head-text{flex:1;min-width:0}
-  .customer-qr-head-title{display:block;font-size:16px;font-weight:800;color:var(--accent);
-    line-height:1.45}
-  .customer-qr-head-summary{display:none;margin-top:2px;font-size:13px;font-weight:700;
-    color:var(--dim);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .customer-qr-panel.closed .customer-qr-head-summary{display:block}
-  .customer-qr-head-state{flex-shrink:0;font-size:13px;font-weight:800;color:var(--accent)}
-  .customer-qr-chev{flex-shrink:0;color:var(--accent);transition:transform .3s ease}
-  .customer-qr-panel:not(.closed) .customer-qr-chev{transform:rotate(180deg)}
-  .customer-qr-body{display:grid;grid-template-rows:1fr;opacity:1;visibility:visible;
-    transition:grid-template-rows .32s ease,opacity .25s ease,visibility 0s}
-  .customer-qr-panel.closed .customer-qr-body{grid-template-rows:0fr;opacity:0;visibility:hidden;
-    transition:grid-template-rows .32s ease,opacity .25s ease,visibility 0s .32s}
-  .customer-qr-body-inner{overflow:hidden;min-height:0}
-  .customer-qr-body-content{padding:18px 20px}
+  /* タイトルバーのアコーディオンはポップアップで開く。
+     下の画面のレイアウト・スクロール位置には影響しない */
+  .customer-qr-panel{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;
+    justify-content:center;background:rgba(0,0,0,.45);
+    opacity:1;visibility:visible;transition:opacity .25s ease,visibility 0s}
+  @media(min-width:640px){.customer-qr-panel{align-items:center;padding:16px}}
+  .customer-qr-panel.closed{opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .25s ease,visibility 0s .25s}
+  .customer-qr-body{width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    background:var(--bg);border-radius:24px 24px 0 0;
+    box-shadow:0 20px 50px rgba(0,0,0,.3);
+    transform:translateY(0);transition:transform .28s ease}
+  @media(min-width:640px){.customer-qr-body{border-radius:24px}}
+  .customer-qr-panel.closed .customer-qr-body{transform:translateY(16px)}
+  .customer-qr-popup-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;
+    justify-content:space-between;gap:12px;padding:14px 20px 10px;
+    background:var(--bg);border-bottom:1px solid var(--border)}
+  .customer-qr-popup-title{font-size:16px;font-weight:800;color:var(--accent);line-height:1.45}
+  .customer-qr-body-content{padding:18px 20px calc(20px + var(--bottom-pad))}
   @media(prefers-reduced-motion:reduce){
-    .customer-qr-body,.customer-qr-panel.closed .customer-qr-body,.customer-qr-chev{transition:none}
+    .customer-qr-panel,.customer-qr-panel.closed,.customer-qr-body{transition:none}
   }
   .customer-qr-layout{display:flex;gap:20px;align-items:center}
   .customer-qr-box{flex-shrink:0;display:flex;align-items:center;justify-content:center;
@@ -902,17 +883,22 @@
 </head>
 <body>
 <main>
-  <!-- 下書きタイトルは最上部に固定表示。その下（元のタイトルバーの位置）に使い方／テスト中 -->
+  <!-- 下書きタイトルは最上部に固定表示。その下（元のタイトルバーの位置）に使い方 -->
   <button type="button" class="staff-title-bar hidden" id="staffTitleBar"
-    aria-expanded="false" aria-controls="customerQrPanel" aria-label="開いている下書き（タップで受付番号・QR・リンクを開閉）">
+    aria-expanded="false" aria-controls="customerQrPanel" aria-haspopup="dialog"
+    aria-label="開いている下書き（タップで受付番号・QR・リンクをポップアップ表示）">
     <span class="staff-title-text" id="staffTitleText"></span>
     <span class="staff-title-state" id="staffTitleState">開く</span>
     <svg class="staff-title-chev" width="20" height="20" viewBox="0 0 24 24" fill="none"
       stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
       aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
   </button>
-  <section class="customer-qr-panel closed hidden" id="customerQrPanel" aria-label="お客様用ページのQRコードとリンク">
+  <section class="customer-qr-panel closed hidden" id="customerQrPanel" role="dialog" aria-modal="true" aria-label="お客様用ページのQRコードとリンク">
     <div class="customer-qr-body" id="customerQrBody">
+      <div class="customer-qr-popup-head">
+        <span class="customer-qr-popup-title">受付番号・QR・リンク</span>
+        <button type="button" class="close-btn" id="customerQrClose" aria-label="閉じる">×</button>
+      </div>
       <div class="customer-qr-body-inner">
         <div class="customer-qr-body-content">
           <div class="customer-qr-layout">
@@ -945,10 +931,6 @@
     <button type="button" class="help-btn" id="helpBtn" aria-haspopup="dialog">
       <span class="q" aria-hidden="true">?</span><span>使い方</span>
     </button>
-    <label class="test-toggle" id="testToggleLabel">
-      <input type="checkbox" id="testMode" aria-label="テスト中（必須チェックをスキップ）" />
-      <span>テスト中</span>
-    </label>
   </div>
   <div id="notice" class="notice hidden" role="status"></div>
 
@@ -1031,10 +1013,9 @@
       <button type="button" id="draftClearBtn">下書きを消して最初から入力する</button>
     </div>
 
-    <!-- 戻る／次へは上部（元のステップタブの位置）に置く -->
+    <!-- 次へ／送信するは上部（元のステップタブの位置）に置く。前のステップへは下部のタブで戻る -->
     <nav class="top" aria-label="ステップ移動">
       <div class="row">
-        <button type="button" class="nav-back" id="backBtn">← 戻る</button>
         <button type="button" class="nav-next" id="nextBtn"></button>
       </div>
     </nav>
@@ -1204,6 +1185,12 @@
 
     <!-- STEP 2 -->
     <div id="step2" class="hidden">
+      <div class="submit-error hidden" id="submitError" role="alert">
+        <p class="t">送信できませんでした</p>
+        <p id="submitErrorDetail"></p>
+        <p style="margin-top:8px">入力内容はそのまま残っています。<strong>Google側の承認・公開設定が未完了の場合は、設定が終わるまで再送しても送信できません。</strong>その場合は入力内容をコピーして控えてください。通信の問題の場合は、「再送する」でもう一度お試しください。</p>
+        <button type="button" class="copy-btn" id="copySubmitBtn">入力内容をコピーする</button>
+      </div>
       <div class="staff-banner">
         <p class="t maru">ここからはスタッフ記入欄です</p>
         <p>撮影日時・担当スタッフ・料金明細とお支払い額を入力してください。合計は自動で計算します。</p>
@@ -1284,47 +1271,13 @@
         <p class="hint" style="margin:0 0 16px;font-size:14px;line-height:1.8">プラン・料金など分かる分を入力したら、お客様用ページのリンク／QRコードを発行してお客様へお渡しください。お客様用ページは見た目がほぼ同じで、お客様入力欄だけが表示されます（スタッフ欄・下書き一覧は見えません）。お客様はご自身の端末で、お名前・お子様情報・ご住所・サインを入力します。入力内容は同じ下書きに保存されるので、お客様の入力後は「下書き一覧」からこの件を開き、料金確認・追加発注を入れて最終送信してください。</p>
         <button type="button" class="flow-btn primary full" id="issueLinkBtn2">お客様用リンクを発行する</button>
         <button type="button" class="flow-btn full hidden" id="saveServerDraftBtn" style="margin-top:10px">現在の内容で下書きを保存</button>
-        <p class="hint" style="margin-top:12px">料金の追加・修正を途中で保存したい場合は「現在の内容で下書きを保存」を押してください。同じ端末で続けて入力する場合は、リンクを発行せずそのまま進んでください。</p>
+        <p class="hint" style="margin-top:12px">料金の追加・修正を途中で保存したい場合は「現在の内容で下書きを保存」を押してください。同じ端末で続けて入力する場合は、リンクを発行せず、料金などを入れて上の「送信する」を押してください。</p>
         <p class="flow-error hidden" id="flowError" role="alert"></p>
       </section>
     </div>
 
-    <!-- STEP 3 -->
-    <div id="step3" class="hidden">
-      <p class="intro">最終確認です。内容を確認して「送信する」を押してください。</p>
-      <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1taBGzu7fDYhMyOk4PiaAM9nWM1yy8Mk6K_Ns_s3c2gc/edit" target="_blank" rel="noopener" aria-label="スプレッドシートを開く（新しいタブで開きます）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>スプレッドシートを開く</span></a>
-      <a class="sheet-link drive-link" href="https://drive.google.com/drive/folders/1ztaF9tS3laiqjFB50tWVjOKdgU5fXJBC" target="_blank" rel="noopener" aria-label="申込書を見る（新しいタブで開きます）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>申込書を見る</span></a>
-      <div class="submit-error hidden" id="submitError" role="alert">
-        <p class="t">送信できませんでした</p>
-        <p id="submitErrorDetail"></p>
-        <p style="margin-top:8px">入力内容はそのまま残っています。<strong>Google側の承認・公開設定が未完了の場合は、設定が終わるまで再送しても送信できません。</strong>その場合は入力内容をコピーして控えてください。通信の問題の場合は、下の「再送する」でもう一度お試しください。</p>
-        <button type="button" class="copy-btn" id="copySubmitBtn">入力内容をコピーする</button>
-      </div>
-      <section class="card">
-        <h2 class="maru">最終確認</h2>
-        <dl class="summary" id="finalList"></dl>
-        <p class="note">※商品のキャンセルは翌営業日18:00までの受付となります。</p>
-      </section>
-      <section class="card">
-        <h2 class="maru">サインの状態</h2>
-        <div class="sign-status" id="signStatus"></div>
-      </section>
-      <section class="card">
-        <h2 class="maru">申込書プレビュー（紙の申込書と同じ形）</h2>
-        <p class="hint" style="margin:0 0 14px;font-size:13px;line-height:1.7">入力内容を紙の撮影申込書テンプレートにそのまま重ねて表示しています。PNG画像として保存できます。「印刷する」を押すと、この申込書だけがA4で印刷されます。</p>
-        <div class="form-preview-wrap">
-          <canvas id="formPreviewCanvas" width="1240" height="1754" aria-label="申込書プレビュー"></canvas>
-        </div>
-        <div class="preview-btns">
-          <button type="button" class="preview-save" id="savePreviewBtn">PNG画像を保存する</button>
-          <button type="button" class="preview-print" id="printPreviewBtn">印刷する</button>
-          <button type="button" class="preview-edit" id="editLayoutBtn">配置を編集する</button>
-        </div>
-      </section>
-    </div>
-
     <nav class="bottom">
-      <!-- 入力ステップのタブは下部に固定する（元の戻る／次への位置） -->
+      <!-- 入力ステップのタブは下部に固定する。ステップ間の移動はこのタブで行う -->
       <ol class="steps" aria-label="入力ステップ" id="stepTabs"></ol>
       <!-- スタッフ用タブ：下書き一覧はこの下部タブから開く（お客様ビューでは非表示） -->
       <div class="staff-tab-row" id="staffTabRow" role="tablist" aria-label="スタッフ用タブ">
@@ -1425,6 +1378,7 @@
       <span class="lp-zoom-val" id="livePreviewZoomVal">100%</span>
       <button type="button" id="livePreviewZoomIn" aria-label="拡大する">＋</button>
       <button type="button" class="lp-reset" id="livePreviewZoomReset">全体を表示</button>
+      <button type="button" class="lp-reset" id="editLayoutBtn">配置を編集する</button>
     </div>
   </div>
 </div>
@@ -1697,12 +1651,12 @@
               </div>
               <span class="hv-arrow"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 5 7 7-7 7"/></svg></span>
               <div class="hv-phone tilt-r">
-                <p class="hv-screen-title">最終確認<span class="tag">スタッフ用</span></p>
+                <p class="hv-screen-title">スタッフ欄<span class="tag">スタッフ用</span></p>
                 <p class="hv-label">料金の確認</p>
                 <div class="hv-field filled"><span>合計</span><span class="price">¥39,800</span></div>
                 <p class="hv-label">追加発注があれば</p>
                 <div class="hv-field"><span>商品を追加</span><span style="font-size:18px;font-weight:800;color:var(--staff)">＋</span></div>
-                <div class="hv-btn pink">確定送信する<span class="hv-tap"></span></div>
+                <div class="hv-btn pink">送信する<span class="hv-tap"></span></div>
               </div>
             </div>
             <div class="hv-contrast">
@@ -1885,8 +1839,8 @@ var PLAN_CATALOG = [
   ["LINEスタンプ（固定メッセージ）", 3980], ["スライドショー", 9800],
   ["キャンバス（中）", 22800], ["ｐａｓｔａ", 19800]
 ];
-var STEPS = ["お客様情報","お子様情報・サイン","スタッフ欄","最終確認・送信"];
-var NEXT_LABELS = ["次へ：お子様情報・サイン →","次へ：スタッフ記入欄へ →","次へ：最終確認・送信へ →"];
+var STEPS = ["お客様情報","お子様情報・サイン","スタッフ欄"];
+var NEXT_LABELS = ["次へ：お子様情報・サイン →","次へ：スタッフ記入欄へ →"];
 
 function todayLocal(){
   var n=new Date(),p=function(x){return String(x).padStart(2,"0")};
@@ -1908,17 +1862,16 @@ function emptyForm(){return{
 var data = emptyForm();
 var step = 0;
 var submitting = false;
-var testMode = false;
 var submitErrorMessage = "";
 
 /* ---------- スタッフ先行入力 → お客様入力 → スタッフ確定の流れ ----------
-   スタッフ用ページ form.html … 全部見れる（スタッフ欄・下書き一覧・発行・テスト表示あり。
+   スタッフ用ページ form.html … 全部見れる（スタッフ欄・下書き一覧・発行あり。
                      パスワードなし。開いたらまず下書き一覧（ホーム）を表示し、
                      新規作成（その時点で受付番号を自動発行）か既存の件を選んで始める。
                      同じ端末で続けて入力する従来の流れもそのまま使える）
    お客様用ページ form-customer.html?id=xxx
                    … 見た目はほぼ同じだが、お客様入力欄だけ表示する
-                     （スタッフ欄・下書き一覧・発行ボタン・テスト表示は一切出さない）
+                     （スタッフ欄・下書き一覧・発行ボタンは一切出さない）
    ?customer=1    … ファイル名が form-customer.html でなくてもお客様モードにする
    ?id=xxx&staff=1… スタッフ用ページでその下書きを開く（料金確認・追加発注・最終送信で確定）
    店頭固定QR     … お客様用ページ（IDなし）を店頭に固定印刷し、お客様には
@@ -2129,7 +2082,7 @@ function loadDraft(){
   }
   var out=normalizeFormData(parsed.data);
   if(!isMeaningfulDraft(out)){clearDraft();return null;}
-  var restoredStep=Math.min(3,Math.max(0,Math.floor(Number(parsed.step)||0)));
+  var restoredStep=Math.min(2,Math.max(0,Math.floor(Number(parsed.step)||0)));
   return{data:out,step:restoredStep,savedAt:savedAt};
 }
 function initDraftAutosave(){
@@ -2563,7 +2516,6 @@ function summaryRows(final){
     rows.push(["合計（税込）","¥"+formatYen(totalAmount())]);
     if(data.todayAmount)rows.push(["当日お支払い","¥"+formatYen(parseAmount(data.todayAmount))+(data.todayMethod?"（"+data.todayMethod+"）":"")]);
     if(data.deliveryAmount)rows.push(["納品時お支払い","¥"+formatYen(parseAmount(data.deliveryAmount))+(data.deliveryMethod?"（"+data.deliveryMethod+"）":"")]);
-    if(testMode)rows.push(["送信区分","テスト送信"]);
   }
   return rows;
 }
@@ -2577,8 +2529,8 @@ function renderSummary(el,final){
 /* ---------- steps / validation ---------- */
 function renderStepTabs(){
   var ol=$("stepTabs"); ol.innerHTML="";
-  /* お客様モードではスタッフ欄・最終確認を見せない */
-  var indices=isCustomerMode?[0,1]:[0,1,2,3];
+  /* お客様モードではスタッフ欄を見せない */
+  var indices=isCustomerMode?[0,1]:[0,1,2];
   ol.style.gridTemplateColumns="repeat("+indices.length+",1fr)";
   indices.forEach(function(i,pos){
     var li=document.createElement("li");
@@ -2591,27 +2543,26 @@ function renderStepTabs(){
   });
 }
 function goToStep(i){
-  if(isCustomerMode)i=Math.min(1,Math.max(0,i));
+  i=Math.min(isCustomerMode?1:2,Math.max(0,i));
   step=i;
-  [0,1,2,3].forEach(function(n){$("step"+n).classList.toggle("hidden",n!==step);});
+  [0,1,2].forEach(function(n){$("step"+n).classList.toggle("hidden",n!==step);});
   renderStepTabs();
   if(step===1){renderChildren();drawSignature();}
   if(step===2){renderItems();refreshStep2();}
-  if(step===3){renderSummary($("finalList"),true);renderSignStatus();renderFormPreview($("formPreviewCanvas"));}
   scheduleLivePreview();
-  var back=$("backBtn"),next=$("nextBtn");
-  back.disabled=(step===0);
+  var next=$("nextBtn");
   if(isCustomerMode){
     next.className="nav-next"+(step===1?" submit":"");
     next.textContent=step===0?NEXT_LABELS[0]
       :(serverSaving?"送信中…":"入力を送信する");
     next.disabled=serverSaving;
   }else{
-    next.className="nav-next"+(step===1?" staff-next":step===3?" submit":"");
-    next.textContent=step<3?NEXT_LABELS[step]
+    /* スタッフ欄が最後のステップ。ここからそのまま送信して確定する */
+    next.className="nav-next"+(step===1?" staff-next":step===2?" submit":"");
+    next.textContent=step<2?NEXT_LABELS[step]
       :(draftStatus==="確定済み"?"確定済みです"
         :submitting?"送信中…":submitErrorMessage?"再送する":"送信する");
-    next.disabled=submitting||(step===3&&draftStatus==="確定済み");
+    next.disabled=submitting||(step===2&&draftStatus==="確定済み");
   }
   window.scrollTo(0,0);
 }
@@ -2626,7 +2577,6 @@ function setErrors(errors){
   $("guardian1GivenName").classList.toggle("err",!!errors.customerName&&!data.guardian1GivenName.trim());
 }
 function validateStep(target){
-  if(testMode&&!isCustomerMode){setErrors({});return true;}
   var errors={};
   if(target===0){
     if(!data.store)errors.store="撮影店舗を選んでください";
@@ -2645,16 +2595,6 @@ function validateStep(target){
   }
   setErrors(errors);
   return Object.keys(errors).length===0;
-}
-function renderSignStatus(){
-  var box=$("signStatus"); if(!box)return;
-  var signed=data.signature.length>0;
-  box.innerHTML=
-    '<span class="'+(data.agreed?"ok":"ng")+'">'+(data.agreed?"✓ 重要事項：了承済み":"重要事項：未了承")+'</span>'+
-    '<span class="'+(signed?"ok":"ng")+'">'+(signed?"✓ サイン：記入済み":"サイン：未記入")+'</span>'+
-    ((!data.agreed||!signed)?'<button type="button" id="goSignBtn">確認・サインへ戻る</button>':"");
-  var btn=$("goSignBtn");
-  if(btn)btn.addEventListener("click",function(){goToStep(1);});
 }
 
 /* ---------- signature ---------- */
@@ -2731,7 +2671,6 @@ var templateImg = new Image();
 var templateReady = false;
 templateImg.onload = function(){
   templateReady = true;
-  if(step===3) renderFormPreview($("formPreviewCanvas"));
   scheduleLivePreview();
   if(!$("doneView").classList.contains("hidden")) renderFormPreview($("donePreviewCanvas"));
   if(!$("layoutEditor").classList.contains("hidden")) renderLayoutEditor();
@@ -2881,11 +2820,6 @@ function renderFormPreview(canvas,skipPrint){
     }
   });
   section("staff",function(){text(data.staffName,935,124,30,"left",255);});
-  if(testMode){
-    ctx.save(); ctx.fillStyle="#d6455a";
-    text("テスト",1195,100,26,"right",120);
-    ctx.restore(); ctx.fillStyle=INK;
-  }
 
   /* 撮影店舗（テンプレートの「店」の前に店舗名） */
   var store=effectiveStore().trim();
@@ -3101,7 +3035,7 @@ function printFormPreview(canvas){
 /* 送信時に一緒に送る申込書プレビュー画像（PNGのdata URL）。
    受付側でGoogleドライブの申込書フォルダへ保存される。 */
 function previewImageDataUrl(){
-  var canvas=$("formPreviewCanvas");
+  var canvas=$("donePreviewCanvas");
   renderFormPreview(canvas,true);
   try{return canvas.toDataURL("image/png");}catch(_){return "";}
 }
@@ -3222,7 +3156,7 @@ function openLayoutEditor(){
 function closeLayoutEditor(){
   $("layoutEditor").classList.add("hidden");
   document.body.style.overflow="";
-  renderFormPreview($("formPreviewCanvas"));
+  scheduleLivePreview();
   if(!$("doneView").classList.contains("hidden"))renderFormPreview($("donePreviewCanvas"));
   notice("配置を保存しました。プレビュー・PNG保存・印刷に反映されます。");
 }
@@ -3357,7 +3291,6 @@ var livePreviewTimer=null;
 var livePreviewMinimized=true;
 function livePreviewVisible(){
   if(isCustomerMode||isCustomerPage)return false; /* お客様ビューには申込書プレビューを出さない（スタッフ用のみ） */
-  if(step>=3)return false; /* 最終確認では横幅いっぱいのプレビューが既にある */
   if($("formView").classList.contains("hidden"))return false;
   if(document.documentElement.hasAttribute("data-staff-home"))return false;
   if(!$("staffHomeView").classList.contains("hidden"))return false; /* ホーム（下書き一覧）では出さない */
@@ -3504,7 +3437,7 @@ function initLivePreview(){
   });
   initLivePreviewViewer();
   $("livePreviewOpen").addEventListener("click",openLivePreviewViewer);
-  ["formPreviewCanvas","donePreviewCanvas"].forEach(function(id){
+  ["donePreviewCanvas"].forEach(function(id){
     var el=$(id);
     if(el){
       el.title="タップで全画面表示";
@@ -3536,9 +3469,7 @@ function initLivePreview(){
 function initFormPreview(){
   initLayoutEditor();
   initLivePreview();
-  $("savePreviewBtn").addEventListener("click",function(){saveFormPreview($("formPreviewCanvas"));});
   $("saveDonePreviewBtn").addEventListener("click",function(){saveFormPreview($("donePreviewCanvas"));});
-  $("printPreviewBtn").addEventListener("click",function(){printFormPreview($("formPreviewCanvas"));});
   $("printDonePreviewBtn").addEventListener("click",function(){printFormPreview($("donePreviewCanvas"));});
 }
 
@@ -3585,9 +3516,10 @@ function copyText(text,msg){
     navigator.clipboard.writeText(text).then(done).catch(fallback);
   else fallback();
 }
-/* スタッフ用ページ先頭のお客様用QR・リンク・下書きタイトル欄。
-   最上部のタイトルバーをタップするとアコーディオンで下に広がる（初期状態は閉じた状態。
+/* スタッフ用ページのお客様用QR・リンク・下書きタイトル欄。
+   最上部のタイトルバーをタップするとポップアップで開く（初期状態は閉じた状態。
    新規作成した時だけ受付番号・QRが見えるよう開く）。
+   ポップアップなので、下の画面のレイアウト・スクロール位置には影響しない。
    閉じている間は、タイトルバーに受付番号・下書きタイトル・お客様名だけを表示する。
    下書き未発行の間はお客様用ページ（form-customer.html）のQR・リンクを出し、
    下書き発行後（または下書きを開いた時）はその下書き専用リンク（?id=付き）に
@@ -3598,6 +3530,8 @@ function setCustomerQrAccordion(open){
   customerQrAccordionOpen=!!open;
   var panel=$("customerQrPanel"); if(!panel)return;
   panel.classList.toggle("closed",!customerQrAccordionOpen);
+  /* 開いている間だけ下の画面のスクロールを止める。閉じれば元の位置のまま戻る */
+  document.body.style.overflow=customerQrAccordionOpen?"hidden":"";
   var toggle=$("staffTitleBar");
   if(toggle)toggle.setAttribute("aria-expanded",customerQrAccordionOpen?"true":"false");
   var state=$("staffTitleState");
@@ -3782,7 +3716,7 @@ function updateModeBanner(){
     text="すでに送信・確定されています。再送信はできません。内容の確認のみできます。";
   }else if(draftStatus==="お客様入力済み"){
     title="お客様入力済みです";
-    text="料金を確認し、追加の発注があれば料金明細に追加して、最終確認から送信してください。送信すると確定済みになります。";
+    text="料金を確認し、追加の発注があれば料金明細に追加して、上の「送信する」を押してください。送信すると確定済みになります。";
   }else{
     title="お客様入力待ちの下書きです";
     text=(data.receptionCode
@@ -3796,23 +3730,18 @@ function updateModeBanner(){
 }
 function applyModeUI(){
   /* お客様モード（お客様用ページ）では、スタッフ欄・下書き一覧・発行ボタン・
-     テスト表示・申込書プレビューを一切出さず、お客様入力欄だけを表示する */
+     申込書プレビューを一切出さず、お客様入力欄だけを表示する */
   if(isCustomerMode)hideStaffHome();
   /* 下書き一覧の下部タブはスタッフ用だけ。お客様ビューでは出さない */
   $("staffTabRow").classList.toggle("hidden",isCustomerMode);
   document.body.classList.toggle("has-staff-tabs",!isCustomerMode);
   if(isCustomerMode)setStaffTabActive("form");
   $("topTools").classList.toggle("hidden",isCustomerMode);
-  $("testToggleLabel").classList.toggle("hidden",isCustomerMode);
   $("helpBtn").classList.toggle("hidden",isCustomerMode);
   if(isCustomerMode)$("helpDialog").classList.add("hidden");
   $("fab").classList.toggle("hidden",isCustomerMode);
   if(isCustomerMode){
-    testMode=false;
-    $("testMode").checked=false;
-    $("testToggleLabel").classList.remove("on");
     $("step2").classList.add("hidden");
-    $("step3").classList.add("hidden");
     $("issuedDialog").classList.add("hidden");
     $("draftListDialog").classList.add("hidden");
     $("livePreview").classList.add("hidden");
@@ -4432,6 +4361,7 @@ function hideStaffHome(){
 }
 function showStaffHome(){
   if(isCustomerMode)return;
+  setCustomerQrAccordion(false);
   hideCodeGate();
   $("formView").classList.add("hidden");
   $("doneView").classList.add("hidden");
@@ -4497,7 +4427,7 @@ function createNewStaffDraft(btn,skipConfirm){
   $("customerDoneView").classList.add("hidden");
   $("loadingView").classList.add("hidden");
   $("formView").classList.remove("hidden");
-  setCustomerQrAccordion(true); /* 受付番号が見えるようタイトルバーのアコーディオンを開く */
+  setCustomerQrAccordion(true); /* 受付番号が見えるようポップアップを開く */
   serverSaving=true;
   updateUrlForDraft();
   applyModeUI();
@@ -4705,11 +4635,20 @@ function loadDraftById(id,staff){
 function initDraftFlow(){
   setCustomerQrAccordion(customerQrAccordionOpen);
   window.addEventListener("resize",updateStaffTitleBar);
-  /* 上部のタイトルバーをタップすると、受付番号・QR・リンク・メモが下に広がる */
+  /* 上部のタイトルバーをタップすると、受付番号・QR・リンク・メモがポップアップで開く。
+     下の画面のスクロール位置はそのまま（開閉で動かさない） */
   $("staffTitleBar").addEventListener("click",function(){
-    var opening=!customerQrAccordionOpen;
-    setCustomerQrAccordion(opening);
-    if(opening)window.scrollTo({top:0,behavior:"smooth"});
+    setCustomerQrAccordion(!customerQrAccordionOpen);
+  });
+  $("customerQrClose").addEventListener("click",function(){
+    setCustomerQrAccordion(false);
+  });
+  /* ポップアップの外側（背景）をタップしても閉じる */
+  $("customerQrPanel").addEventListener("click",function(e){
+    if(e.target===$("customerQrPanel"))setCustomerQrAccordion(false);
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&customerQrAccordionOpen)setCustomerQrAccordion(false);
   });
   $("copyCustomerQrLinkBtn").addEventListener("click",function(){
     copyText($("customerQrLinkInput").value,
@@ -4843,7 +4782,7 @@ function buildPayload(){
     subtotal:subtotalAmount(),
     discount:discountValue(),
     total:totalAmount(),
-    testMode:testMode,
+    testMode:false,
     payToday:pay(data.todayAmount,data.todayMethod),
     payDelivery:pay(data.deliveryAmount,data.deliveryMethod),
     notes:data.remarks.trim(),
@@ -4950,7 +4889,7 @@ function submitForm(){
 
 /* ---------- improvement request FAB ---------- */
 var requestTarget="全て",requestImageBase64=null,requestSending=false;
-var REQUEST_TARGETS=["全て","お客様情報","お子様情報・サイン","スタッフ記入欄","最終確認・送信"];
+var REQUEST_TARGETS=["全て","お客様情報","お子様情報・サイン","スタッフ記入欄"];
 function renderRequestTargets(){
   renderChips("requestTargetChips",REQUEST_TARGETS,
     function(o){return requestTarget===o;},
@@ -5106,11 +5045,6 @@ function resetForm(){
   draftId=null; draftStatus="";
   /* お客様用ページでリセットしても、お客様モードのままにする */
   isCustomerMode=isCustomerPage; isStaffMode=false;
-  if(isCustomerMode){
-    testMode=false;
-    $("testMode").checked=false;
-    $("testToggleLabel").classList.remove("on");
-  }
   draftLoadState="none"; serverSaving=false; issueArmed=false; pendingLoad=null;
   clearDraft();
   setFlowError("");
@@ -5244,13 +5178,6 @@ function init(){
    "guardian1GivenName","guardian2GivenName",
    "maternityDue","shootOther","postalCode","address","building","mobile",
    "landline","referralOther","remarks"].forEach(function(id){bindText(id,id);});
-  $("testMode").addEventListener("change",function(){
-    testMode=this.checked;
-    $("testToggleLabel").classList.toggle("on",testMode);
-    if(testMode){setErrors({});notice("テスト中：必須項目をスキップして進めます。");}
-    else notice("テスト中を解除しました。必須チェックが有効です。");
-    if(step===3)renderSummary($("finalList"),true);
-  });
   $("discountAmount").addEventListener("input",function(){
     data.discountAmount=this.value; updateTotals();
   });
@@ -5286,7 +5213,6 @@ function init(){
       renderItems(); updateTotals();
     }
   });
-  $("backBtn").addEventListener("click",function(){if(step>0)goToStep(step-1);});
   $("nextBtn").addEventListener("click",function(){
     if(isCustomerMode){
       if(step===0){
@@ -5300,7 +5226,7 @@ function init(){
       }else customerSubmit();
       return;
     }
-    if(step<3){
+    if(step<2){
       if(!validateStep(step)){
         notice("入力が足りない項目があります。赤い表示をご確認ください。");
         window.scrollTo({top:0,behavior:"smooth"});
