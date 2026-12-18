@@ -453,26 +453,33 @@
   .le-step button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
   .le-one-reset{margin-left:auto;min-height:44px;border:0;background:none;padding:4px 8px;
     font-size:13px;font-weight:700;color:var(--dim);text-decoration:underline}
-  /* スタッフ用：開いている下書きのタイトル（受付番号：撮影日・撮影時間：お客様名：メモ）を常時表示 */
+  /* スタッフ用：開いている下書きのタイトル（受付番号：撮影日・撮影時間：お客様名：メモ）を常時表示。
+     1行だけにして、入る分だけ入れる。入らない分は…で切り、全文はタップで開く
+     アコーディオン（ポップアップ）の一番上に出す */
   .staff-title-bar{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:45;
-    display:flex;align-items:center;gap:8px;width:100%;
-    margin:0 0 10px;padding:10px 18px;border-radius:24px;text-align:center;
+    display:flex;align-items:center;gap:6px;width:100%;min-height:44px;
+    margin:0 0 10px;padding:8px 12px 8px 16px;border-radius:999px;text-align:left;
     background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);
     border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);
     box-shadow:0 8px 24px rgba(43,39,51,.16);
-    font-size:15px;font-weight:800;line-height:1.5}
-  /* 撮影日時＋お客様名まで省略せず見えるよう、狭い画面では折り返す */
-  .staff-title-text{flex:1;min-width:0;overflow-wrap:anywhere}
-  .staff-title-state{flex-shrink:0;font-size:12.5px;font-weight:800;color:var(--accent)}
+    font-size:15px;font-weight:800;line-height:1.35}
+  .staff-title-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
   .staff-title-chev{flex-shrink:0;color:var(--accent);transition:transform .3s ease}
+  /* アコーディオン内：1行に入らなかった分も含めたタイトル全文（折り返して全部見せる） */
+  .staff-title-full{margin:0 0 16px;padding:12px 16px;border-radius:16px;
+    background:var(--surface);border:1px solid var(--border);
+    font-size:16px;font-weight:800;line-height:1.6;overflow-wrap:anywhere}
+  .staff-title-full .status{color:var(--dim);font-size:13px;white-space:nowrap}
   .staff-title-bar[aria-expanded="true"] .staff-title-chev{transform:rotate(180deg)}
   @media(prefers-reduced-motion:reduce){.staff-title-chev{transition:none}}
   /* タイトルバーは申込書を開いている間だけ最上部に出す（ホーム・完了画面では出さない） */
   main:not(:has(> #formView:not(.hidden))) > #staffTitleBar,
   main:not(:has(> #formView:not(.hidden))) > #customerQrPanel{display:none!important}
-  .staff-title-bar .reception-code{color:var(--accent);font-variant-numeric:tabular-nums}
-  .staff-title-bar .shoot-datetime{font-variant-numeric:tabular-nums;white-space:nowrap}
-  .staff-title-bar .memo{color:var(--staff)}
+  .staff-title-bar .reception-code,.staff-title-full .reception-code{color:var(--accent);font-variant-numeric:tabular-nums}
+  .staff-title-bar .shoot-datetime{font-variant-numeric:tabular-nums}
+  .staff-title-full .shoot-datetime{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .staff-title-bar .memo,.staff-title-full .memo{color:var(--staff)}
   /* タイトルバーのアコーディオンはポップアップで開く。
      下の画面のレイアウト・スクロール位置には影響しない */
   .customer-qr-panel{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;
@@ -504,9 +511,6 @@
   .customer-qr-text{min-width:0}
   .customer-qr-text h2{font-size:18px;margin:0 0 8px;color:var(--accent)}
   .customer-qr-text p{margin:0;font-size:14px;line-height:1.75;color:var(--text)}
-  .customer-qr-badge{display:inline-block;margin-top:12px;border-radius:999px;
-    background:var(--surface-alt);color:var(--accent);padding:5px 14px;
-    font-size:14px;font-weight:800;line-height:1.5;word-break:break-word}
   .customer-qr-link{margin-top:16px}
   @media(max-width:639px){
     .customer-qr-layout{flex-direction:column;text-align:center}
@@ -912,9 +916,8 @@
   <!-- 下書きタイトルは最上部に固定表示。その下（元のタイトルバーの位置）に使い方 -->
   <button type="button" class="staff-title-bar hidden" id="staffTitleBar"
     aria-expanded="false" aria-controls="customerQrPanel" aria-haspopup="dialog"
-    aria-label="開いている下書き（タップで受付番号・メモをポップアップ表示）">
+    aria-label="開いている下書き（タップでタイトル全文・受付番号・メモを表示）">
     <span class="staff-title-text" id="staffTitleText"></span>
-    <span class="staff-title-state" id="staffTitleState">開く</span>
     <svg class="staff-title-chev" width="20" height="20" viewBox="0 0 24 24" fill="none"
       stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
       aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -927,11 +930,12 @@
       </div>
       <div class="customer-qr-body-inner">
         <div class="customer-qr-body-content">
+          <!-- 上のタイトルバー（1行）に入らなかった分も含めた全文 -->
+          <p class="staff-title-full" id="staffTitleFull"></p>
           <div class="customer-qr-layout">
             <div class="customer-qr-text">
               <h2 class="maru" id="customerQrTitle">お客様用ページ</h2>
               <p id="customerQrText">受付番号をお客様へお伝えください。</p>
-              <span class="customer-qr-badge hidden" id="customerQrBadge"></span>
               <div class="customer-qr-code hidden" id="customerQrCode">
                 <span>受付番号<br />（お客様へお伝えください）</span>
                 <strong id="customerQrCodeValue"></strong>
@@ -3516,15 +3520,15 @@ function setCustomerQrAccordion(open){
   document.body.style.overflow=customerQrAccordionOpen?"hidden":"";
   var toggle=$("staffTitleBar");
   if(toggle)toggle.setAttribute("aria-expanded",customerQrAccordionOpen?"true":"false");
-  var state=$("staffTitleState");
-  if(state)state.textContent=customerQrAccordionOpen?"閉じる":"開く";
   var body=$("customerQrBody");
   if(body){
     body.setAttribute("aria-hidden",customerQrAccordionOpen?"false":"true");
     if("inert" in body)body.inert=!customerQrAccordionOpen;
   }
 }
-/* スタッフ用タイトルバー：「受付番号：撮影日・撮影時間：お客様名：メモ」を常時表示（無い部分は省略） */
+/* スタッフ用タイトルバー：「受付番号：撮影日・撮影時間：お客様名：メモ」を常時表示（無い部分は省略）。
+   バーは1行だけ（入る分だけ入れて、入らない分は…で切る）。
+   全文はアコーディオン（ポップアップ）の一番上に折り返して出す */
 function updateStaffTitleBar(){
   var bar=$("staffTitleBar"); if(!bar)return;
   if(isCustomerMode){bar.classList.add("hidden");return;}
@@ -3537,8 +3541,11 @@ function updateStaffTitleBar(){
                     name||"お客様名未入力",memo);
   $("staffTitleText").innerHTML=html;
   bar.title=$("staffTitleText").textContent;
+  var full=$("staffTitleFull");
+  if(full)full.innerHTML=html+
+    (draftId&&draftStatus?' <span class="status">（'+esc(draftStatus)+"）</span>":"");
   bar.classList.remove("hidden");
-  /* 折り返して高さが変わったら、下に固定されるナビ・通知の位置も追随させる */
+  /* 1行固定だが、高さが変わったら下に固定されるナビ・通知の位置も追随させる */
   if(bar.offsetHeight)
     document.documentElement.style.setProperty("--staff-title-h",bar.offsetHeight+"px");
 }
@@ -3547,19 +3554,12 @@ function renderCustomerQrPanel(){
   var panel=$("customerQrPanel"); if(!panel)return;
   panel.classList.toggle("hidden",isCustomerMode);
   if(isCustomerMode)return;
-  var badge=$("customerQrBadge");
   var codeBox=$("customerQrCode");
   if(draftId){
     $("customerQrTitle").textContent="受付番号";
     $("customerQrText").textContent=draftStatus==="確定済み"
       ?"確定済みです。編集して「再送信する（上書き更新）」で上書き更新できます。"
       :"受付番号をお客様へ伝え、店頭の固定QRから入力してもらってください。";
-    var who=draftTitleText(data.receptionCode,data.shootDate,data.shootTime,
-                           customerFullName(),data.staffMemo);
-    var badgeText=[who,draftStatus].filter(Boolean).join("（");
-    if(badgeText&&draftStatus&&who)badgeText+="）";
-    badge.textContent=badgeText;
-    badge.classList.toggle("hidden",!badgeText);
     $("customerQrCodeValue").textContent=data.receptionCode||"";
     codeBox.classList.toggle("hidden",!data.receptionCode);
   }else if(data.receptionCode){
@@ -3568,18 +3568,13 @@ function renderCustomerQrPanel(){
     $("customerQrText").textContent=serverSaving
       ?"保存しています…"
       :"まだ保存できていません。「現在の内容で下書きを保存」を押してください。";
-    badge.textContent="受付番号 "+data.receptionCode;
-    badge.classList.remove("hidden");
     $("customerQrCodeValue").textContent=data.receptionCode;
     codeBox.classList.remove("hidden");
   }else{
     $("customerQrTitle").textContent="受付番号について";
     $("customerQrText").textContent=
       "「新規作成」で受付番号が付きます。";
-    badge.textContent="";
-    badge.classList.add("hidden");
     codeBox.classList.add("hidden");
-    var memo=String(data.staffMemo||"").trim();
   }
 }
 function gasFetchJson(url,options){
