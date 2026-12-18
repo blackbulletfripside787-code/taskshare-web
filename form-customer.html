@@ -366,7 +366,19 @@
   .status-badge.done-customer{background:var(--accent);color:var(--on-accent)}
   .status-badge.confirmed{background:var(--text);color:var(--bg)}
   .draft-item .updated{font-size:14px;font-weight:700}
+  .draft-title{font-size:17px;font-weight:800;line-height:1.5;margin:10px 0 0;word-break:break-word}
+  .draft-title .memo{color:var(--staff)}
+  .draft-title.placeholder{font-size:14px;font-weight:600;color:var(--dim)}
   .draft-item .did{font-size:12px;color:var(--dim);word-break:break-all;margin-top:6px}
+  .draft-memo-row{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+  .draft-memo-row .input{flex:1;min-width:0;min-height:48px;padding:10px 14px;font-size:15px}
+  .draft-memo-save{flex-shrink:0;min-height:48px;border:0;border-radius:12px;
+    background:var(--staff);color:#fff;padding:8px 16px;font-size:14px;font-weight:800}
+  .draft-memo-msg{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--accent)}
+  .draft-memo-msg.error{color:var(--danger)}
+  .flow-memo{margin-top:16px}
+  .flow-memo label{display:block;font-size:14px;font-weight:800;color:var(--staff);margin-bottom:8px}
+  .flow-memo .hint{margin-top:6px}
   .draft-item-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
   .draft-item-btns button{flex:1 1 150px;min-height:48px;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:800}
   .draft-open-btn{border:0;background:var(--staff);color:#fff}
@@ -439,6 +451,12 @@
     <section class="flow-panel hidden" id="flowPanel" aria-label="スタッフ用メニュー">
       <h2 class="maru" id="flowPanelTitle">スタッフ用：お客様の端末で入力してもらう</h2>
       <p id="flowPanelText">① スタッフが店舗・撮影内容・料金など分かる分を入力（料金は「スタッフ欄」）→ ② お客様用ページのリンク／QRコードを発行してお渡し（お客様用ページではスタッフ欄・下書き一覧は見えません）→ ③ お客様がお名前・お子様情報・ご住所・サインを入力 → ④ 下書き一覧から開いて料金確認・追加発注を入れて送信・確定、という流れです。お客様の入力内容は同じ下書きに保存され、このスタッフ用ページとリンクします。</p>
+      <div class="flow-memo">
+        <label for="staffMemo">下書きメモ（名前の先頭に表示）</label>
+        <input class="input" id="staffMemo" aria-label="下書きメモ" maxlength="60"
+          placeholder="例：七五三・午前／要確認" />
+        <p class="hint">自由に付けられるスタッフ用メモです。下書き一覧で「メモ：お客様名」の形で名前の先頭に表示されます。お客様用ページには表示されません。</p>
+      </div>
       <div class="flow-btns">
         <button type="button" class="flow-btn" id="gotoStaffStepBtn">スタッフ欄（料金）を入力する</button>
         <button type="button" class="flow-btn primary" id="issueLinkBtn">お客様用リンクを発行する</button>
@@ -481,7 +499,7 @@
         <h2 class="maru">保護者のお名前</h2>
         <div class="field">
           <div class="field-label">フリガナ<span class="badge opt">任意</span></div>
-          <input class="input" id="customerFurigana" aria-label="フリガナ" placeholder="例：ナカムラ タクミ" />
+          <input class="input" id="customerFurigana" aria-label="フリガナ" placeholder="例：ナカムラ アヤノ" />
         </div>
         <div class="field">
           <div class="field-label">苗字・保護者のお名前<span class="badge req">必須</span></div>
@@ -492,11 +510,11 @@
             </div>
             <div>
               <div class="sub-label">保護者1（名前）</div>
-              <input class="input big" id="guardian1GivenName" aria-label="保護者1のお名前" placeholder="例：拓海" autocomplete="given-name" />
+              <input class="input big" id="guardian1GivenName" aria-label="保護者1のお名前" placeholder="例：彩乃" autocomplete="given-name" />
             </div>
             <div class="guardian2">
               <div class="sub-label">保護者2（名前）<span class="badge opt" style="margin-left:6px">任意</span></div>
-              <input class="input big" id="guardian2GivenName" aria-label="保護者2のお名前" placeholder="例：彩乃" />
+              <input class="input big" id="guardian2GivenName" aria-label="保護者2のお名前" placeholder="例：拓海" />
             </div>
           </div>
           <p class="hint">苗字は共通です。保護者1・保護者2は名前だけご記入ください。</p>
@@ -917,7 +935,7 @@
       <h2 class="maru">下書き一覧</h2>
       <button type="button" class="close-btn" id="draftListClose" aria-label="閉じる">×</button>
     </div>
-    <p class="lbl">お客様用リンクを発行した件の一覧です。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。開くと、現在の画面の入力内容はその件の内容に置き換わります。</p>
+    <p class="lbl">お客様用リンクを発行した件の一覧です。各件のメモは「メモ：お客様名」の形で名前の先頭に表示され、ここで編集・保存できます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。開くと、現在の画面の入力内容はその件の内容に置き換わります。</p>
     <button type="button" class="flow-btn" id="draftListRefresh" style="width:100%">一覧を更新する</button>
     <p class="list-msg" id="draftListMsg" role="status">読み込んでいます…</p>
     <div class="draft-list" id="draftListItems"></div>
@@ -1056,7 +1074,7 @@ function todayLocal(){
 }
 function emptyChild(){return{furigana:"",romaji:"",name:"",gender:"",birthDate:""};}
 function emptyForm(){return{
-  shootDate:todayLocal(),shootTime:"",staffName:"",store:"",storeOther:"",
+  shootDate:todayLocal(),shootTime:"",staffName:"",staffMemo:"",store:"",storeOther:"",
   customerFurigana:"",customerSurname:"",
   guardian1GivenName:"",guardian2GivenName:"",
   shootTypes:[],shichigosanAges:[],maternityDue:"",shootOther:"",
@@ -1215,6 +1233,8 @@ function normalizeFormData(src){
   Object.keys(out).forEach(function(k){
     if(typeof out[k]==="string"&&typeof src[k]==="string")out[k]=src[k];
   });
+  /* スタッフ用メモ（下書き一覧で名前の先頭に表示）。お客様入力で消えないよう引き継ぐ */
+  out.staffMemo=out.staffMemo.slice(0,60);
   if(STORES.indexOf(out.store)<0)out.store="";
   if(PREFECTURES.indexOf(out.prefecture)<0&&out.prefecture!=="")out.prefecture="千葉県";
   function strList(v,options){
@@ -1652,6 +1672,7 @@ function summaryRows(final){
   if(final){
     rows.push(["撮影日",(data.shootDate?formatDateJa(data.shootDate):"未入力")+(data.shootTime?" "+data.shootTime+"〜":"")]);
     if(data.staffName.trim())rows.push(["担当スタッフ",data.staffName.trim()]);
+    if(data.staffMemo.trim())rows.push(["下書きメモ",data.staffMemo.trim()]);
   }
   rows.push(["撮影店舗",effectiveStore()||"未入力"]);
   rows.push(["保護者1",customerFullName()?customerFullName()+" 様":"未入力"]);
@@ -2219,8 +2240,8 @@ function sampleMergedData(){
   function fill(k,v){if(!String(d[k]||"").trim())d[k]=v;}
   fill("shootTime","10:00"); fill("staffName","小林");
   if(!d.store){d.store="千葉中央店";}
-  fill("customerFurigana","ナカムラ タクミ"); fill("customerSurname","中村");
-  fill("guardian1GivenName","拓海"); fill("guardian2GivenName","彩乃");
+  fill("customerFurigana","ナカムラ アヤノ"); fill("customerSurname","中村");
+  fill("guardian1GivenName","彩乃"); fill("guardian2GivenName","拓海");
   if(!d.shootTypes.length){d.shootTypes=["七五三","家族写真"];d.shichigosanAges=["3歳"];}
   fill("postalCode","263-0043"); fill("address","千葉市稲毛区小仲台3-12-5");
   fill("building","○○マンション 101号室");
@@ -2537,11 +2558,17 @@ function gasFetchJson(url,options){
     throw err;
   });
 }
-/* 現在の入力内容をサーバー下書きとして保存し、下書きIDを返す */
-function saveServerDraft(status){
+/* 下書きデータをサーバーへ保存し、下書きIDを返す。
+   スタッフ用メモは draft.staffMemo に保存され、下書き一覧で名前の先頭に表示される。
+   customerName / staffMemo は一覧表示用の控えとして併せて送る（受付側が使わなくても害はない）。 */
+function postServerDraft(id,status,draftData){
+  var copy=JSON.parse(JSON.stringify(draftData));
+  copy.staffMemo=String(copy.staffMemo||"").trim().slice(0,60);
   var body={action:"saveDraft",status:status,
-            draft:JSON.parse(JSON.stringify(data))};
-  if(draftId)body.id=draftId;
+            customerName:fullName(copy.customerSurname||"",copy.guardian1GivenName||""),
+            staffMemo:copy.staffMemo,
+            draft:copy};
+  if(id)body.id=id;
   return gasFetchJson(SUBMIT_URL,{
     method:"POST",
     headers:{"Content-Type":"text/plain"},
@@ -2551,6 +2578,10 @@ function saveServerDraft(status){
       throw new Error("下書きを保存できませんでした（受付側からIDが返りませんでした）。受付用スクリプトの下書き機能が有効かご確認ください。");
     return String(parsed.id);
   });
+}
+/* 現在の入力内容をサーバー下書きとして保存し、下書きIDを返す */
+function saveServerDraft(status){
+  return postServerDraft(draftId,status,data);
 }
 function setFlowError(msg){
   var el=$("flowError"); if(!el)return;
@@ -2797,14 +2828,17 @@ function statusBadgeClass(status){
   if(status==="確定済み")return "status-badge confirmed";
   return "status-badge";
 }
+var draftListGeneration=0;
 function fetchDraftList(){
   if(isCustomerMode)return; /* 下書き一覧はスタッフ用ページでしか見れない */
+  var generation=++draftListGeneration;
   var msg=$("draftListMsg"),box=$("draftListItems"),refresh=$("draftListRefresh");
   msg.textContent="読み込んでいます…";
   msg.classList.remove("error");
   box.innerHTML="";
   refresh.disabled=true;
   gasFetchJson(SUBMIT_URL+"?list=1",{method:"GET"}).then(function(parsed){
+    if(generation!==draftListGeneration)return;
     if(!Array.isArray(parsed.items))
       throw new Error("下書き一覧を取得できませんでした。受付用スクリプトの下書き機能が有効かご確認ください。");
     var items=parsed.items.slice().sort(function(a,b){
@@ -2818,8 +2852,13 @@ function fetchDraftList(){
       msg.textContent="下書きはまだありません。お客様用リンクを発行すると、ここに表示されます。";
       return;
     }
-    msg.textContent="全"+items.length+"件（新しい順）";
-    items.forEach(function(item){
+    /* 一覧APIはID・状態・日時だけを返すため、お客様名とメモは各下書きの詳細から読み込む。
+       件数が多い場合に備え、自動読み込みは新しい20件まで（それ以外はボタンで表示）。 */
+    var AUTO_LOAD_LIMIT=20;
+    msg.textContent="全"+items.length+"件（新しい順）"+
+      (items.length>AUTO_LOAD_LIMIT?"。名前・メモは新しい"+AUTO_LOAD_LIMIT+"件を自動表示します":"");
+    var loaders=[];
+    items.forEach(function(item,index){
       var id=String(item.id||"");
       var status=String(item.status||"状態不明");
       var div=document.createElement("div"); div.className="draft-item";
@@ -2827,8 +2866,137 @@ function fetchDraftList(){
         '<div class="draft-item-top">'+
           '<span class="'+statusBadgeClass(status)+'">'+esc(status)+'</span>'+
           '<span class="updated">'+esc(formatUpdated(item.updated))+'</span>'+
-        '</div>'+
-        '<p class="did">ID：'+esc(id)+'</p>';
+        '</div>';
+      var title=document.createElement("p");
+      title.className="draft-title placeholder";
+      var did=document.createElement("p");
+      did.className="did"; did.textContent="ID："+id;
+      var memoRow=document.createElement("div"); memoRow.className="draft-memo-row";
+      var memoInput=document.createElement("input");
+      memoInput.className="input"; memoInput.maxLength=60;
+      memoInput.setAttribute("aria-label","下書きメモ（名前の先頭に表示）");
+      memoInput.placeholder="メモ（例：七五三・午前）";
+      var memoSave=document.createElement("button");
+      memoSave.type="button"; memoSave.className="draft-memo-save";
+      memoRow.appendChild(memoInput); memoRow.appendChild(memoSave);
+      var memoMsg=document.createElement("p");
+      memoMsg.className="draft-memo-msg hidden"; memoMsg.setAttribute("role","status");
+
+      var displayName="",currentMemo="";
+      var detailState="unloaded"; /* unloaded | loading | loaded | error */
+      var memoSaving=false,memoTouched=false;
+      function renderTitle(){
+        var memo=currentMemo.trim();
+        title.className="draft-title";
+        title.innerHTML=memo
+          ?'<span class="memo">'+esc(memo)+'</span>：'+esc(displayName||"お客様名未入力")
+          :esc(displayName||"お客様名未入力");
+      }
+      function setMemoMsg(text,isError){
+        memoMsg.textContent=text||"";
+        memoMsg.classList.toggle("hidden",!text);
+        memoMsg.classList.toggle("error",!!isError);
+      }
+      function updateMemoControls(){
+        memoInput.disabled=detailState!=="loaded"||memoSaving||!id;
+        memoSave.disabled=memoSaving||!id||detailState==="loading";
+        memoSave.textContent=memoSaving?"保存中…"
+          :detailState==="loaded"?"メモを保存"
+          :detailState==="loading"?"読み込み中…"
+          :detailState==="error"?"再読み込み"
+          :"名前・メモを表示";
+      }
+      function loadDetail(){
+        if(!id||detailState==="loading"||detailState==="loaded")
+          return Promise.resolve();
+        detailState="loading";
+        title.className="draft-title placeholder";
+        title.textContent="名前を読み込んでいます…";
+        setMemoMsg("");
+        updateMemoControls();
+        return gasFetchJson(SUBMIT_URL+"?id="+encodeURIComponent(id),{method:"GET"})
+        .then(function(parsed){
+          if(generation!==draftListGeneration)return;
+          if(!parsed.draft||typeof parsed.draft!=="object")
+            throw new Error("下書きが見つかりませんでした。");
+          var detail=normalizeFormData(parsed.draft);
+          displayName=fullName(detail.customerSurname,detail.guardian1GivenName);
+          currentMemo=detail.staffMemo;
+          memoInput.value=currentMemo; memoTouched=false;
+          detailState="loaded";
+          renderTitle();
+        }).catch(function(err){
+          if(generation!==draftListGeneration)return;
+          detailState="error";
+          title.className="draft-title placeholder";
+          title.textContent="お客様名を読み込めませんでした";
+          setMemoMsg("名前・メモを読み込めませんでした："+err.message,true);
+        }).then(function(){
+          if(generation===draftListGeneration)updateMemoControls();
+        });
+      }
+      function saveMemo(){
+        if(!id||memoSaving)return;
+        if(detailState!=="loaded"){loadDetail();return;}
+        var memo=memoInput.value.trim().slice(0,60);
+        memoSaving=true; setMemoMsg(""); updateMemoControls();
+        /* お客様の最新入力を上書きしないよう、保存直前に最新の下書きを取り直してメモだけ差し替える。
+           状態（お客様入力待ち／入力済み／確定済み）も最新のものをそのまま保つ。 */
+        gasFetchJson(SUBMIT_URL+"?id="+encodeURIComponent(id),{method:"GET"})
+        .then(function(parsed){
+          if(!parsed.draft||typeof parsed.draft!=="object")
+            throw new Error("下書きが見つかりませんでした。");
+          var latest=normalizeFormData(parsed.draft);
+          var latestStatus=String(parsed.status||item.status||"");
+          if(!latestStatus)throw new Error("下書きの状態を取得できませんでした。");
+          if(!memoTouched&&latest.staffMemo.trim()!==memo){
+            /* 別のスタッフが先にメモを変えていた場合は、最新の内容を表示して止める */
+            currentMemo=latest.staffMemo;
+            memoInput.value=currentMemo; memoTouched=false;
+            displayName=fullName(latest.customerSurname,latest.guardian1GivenName);
+            renderTitle();
+            setMemoMsg("メモが更新されていたので、最新の内容を表示しました。");
+            return null;
+          }
+          latest.staffMemo=memo;
+          return postServerDraft(id,latestStatus,latest).then(function(){
+            currentMemo=memo; memoInput.value=memo; memoTouched=false;
+            displayName=fullName(latest.customerSurname,latest.guardian1GivenName);
+            renderTitle();
+            setMemoMsg(memo?"メモを保存しました。":"メモを消しました。");
+            /* 現在開いている件なら、画面側のメモも合わせておく（次の保存で戻らないように） */
+            if(id===draftId){data.staffMemo=memo;$("staffMemo").value=memo;}
+          });
+        }).catch(function(err){
+          setMemoMsg("メモを保存できませんでした："+err.message,true);
+        }).then(function(){memoSaving=false;updateMemoControls();});
+      }
+      memoInput.addEventListener("input",function(){memoTouched=true;});
+      memoInput.addEventListener("keydown",function(e){
+        if(e.key==="Enter"){e.preventDefault();saveMemo();}
+      });
+      memoSave.addEventListener("click",saveMemo);
+
+      /* 受付側が一覧に名前・メモを含めるようになった場合もそのまま表示できるようにする */
+      var itemDraft=(item.draft&&typeof item.draft==="object")
+        ?normalizeFormData(item.draft):null;
+      if(itemDraft){
+        displayName=fullName(itemDraft.customerSurname,itemDraft.guardian1GivenName);
+        currentMemo=itemDraft.staffMemo;
+        detailState="loaded";
+      }else if(typeof item.customerName==="string"||typeof item.name==="string"||
+               typeof item.staffMemo==="string"||typeof item.memo==="string"){
+        displayName=String(item.customerName||item.name||"");
+        currentMemo=String(item.staffMemo||item.memo||"");
+        detailState="loaded";
+      }
+      memoInput.value=currentMemo;
+      if(detailState==="loaded")renderTitle();
+      else title.textContent=index<AUTO_LOAD_LIMIT
+        ?"名前を読み込んでいます…":"名前は未読み込みです";
+      updateMemoControls();
+      if(detailState!=="loaded"&&index<AUTO_LOAD_LIMIT)loaders.push(loadDetail);
+
       var btns=document.createElement("div"); btns.className="draft-item-btns";
       var openBtn=document.createElement("button");
       openBtn.type="button"; openBtn.className="draft-open-btn";
@@ -2846,13 +3014,28 @@ function fetchDraftList(){
         copyText(draftUrl(id,false),"お客様用リンクをコピーしました。");
       });
       btns.appendChild(openBtn); btns.appendChild(copyBtn);
+      div.appendChild(title);
+      div.appendChild(did);
+      div.appendChild(memoRow);
+      div.appendChild(memoMsg);
       div.appendChild(btns);
       box.appendChild(div);
     });
+    /* 詳細の読み込みは3件ずつ並行して行う */
+    var nextLoader=0;
+    function runLoader(){
+      if(generation!==draftListGeneration||nextLoader>=loaders.length)return;
+      var loader=loaders[nextLoader++];
+      loader().then(runLoader,runLoader);
+    }
+    for(var i=0;i<Math.min(3,loaders.length);i++)runLoader();
   }).catch(function(err){
+    if(generation!==draftListGeneration)return;
     msg.textContent="下書き一覧を取得できませんでした："+err.message;
     msg.classList.add("error");
-  }).then(function(){refresh.disabled=false;});
+  }).then(function(){
+    if(generation===draftListGeneration)refresh.disabled=false;
+  });
 }
 function openDraftList(){
   if(isCustomerMode)return;
@@ -3238,6 +3421,7 @@ function syncInputsFromData(){
   updateTimeButton();
   $("storeOther").value=data.storeOther;
   $("staffName").value=data.staffName;
+  $("staffMemo").value=data.staffMemo;
   $("customerFurigana").value=data.customerFurigana;
   $("customerSurname").value=data.customerSurname;
   $("guardian1GivenName").value=data.guardian1GivenName;
@@ -3297,7 +3481,7 @@ function init(){
     return '<option value="'+esc(p)+'">'+esc(p)+"</option>";
   }).join("");
 
-  ["storeOther","staffName","customerFurigana","customerSurname",
+  ["storeOther","staffName","staffMemo","customerFurigana","customerSurname",
    "guardian1GivenName","guardian2GivenName",
    "maternityDue","shootOther","postalCode","address","building","mobile",
    "landline","referralOther","remarks"].forEach(function(id){bindText(id,id);});
