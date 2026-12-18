@@ -511,6 +511,10 @@
   .customer-qr-text{min-width:0}
   .customer-qr-text h2{font-size:18px;margin:0 0 8px;color:var(--accent)}
   .customer-qr-text p{margin:0;font-size:14px;line-height:1.75;color:var(--text)}
+  .customer-qr-text p.customer-qr-caption{font-size:15px;font-weight:800;line-height:1.65}
+  .customer-qr-text p.customer-qr-note{margin-top:8px;color:var(--dim)}
+  .customer-qr-fallback{font-size:13px;line-height:1.7;color:#555;text-align:center;
+    margin:0;overflow-wrap:anywhere}
   .customer-qr-link{margin-top:16px}
   @media(max-width:639px){
     .customer-qr-layout{flex-direction:column;text-align:center}
@@ -916,16 +920,16 @@
   <!-- 下書きタイトルは最上部に固定表示。その下（元のタイトルバーの位置）に使い方 -->
   <button type="button" class="staff-title-bar hidden" id="staffTitleBar"
     aria-expanded="false" aria-controls="customerQrPanel" aria-haspopup="dialog"
-    aria-label="開いている下書き（タップでタイトル全文・受付番号・メモを表示）">
+    aria-label="開いている下書き（タップでタイトル全文・お客様用QR・受付番号・メモを表示）">
     <span class="staff-title-text" id="staffTitleText"></span>
     <svg class="staff-title-chev" width="20" height="20" viewBox="0 0 24 24" fill="none"
       stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
       aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
   </button>
-  <section class="customer-qr-panel closed hidden" id="customerQrPanel" role="dialog" aria-modal="true" aria-label="受付番号と下書きメモ">
+  <section class="customer-qr-panel closed hidden" id="customerQrPanel" role="dialog" aria-modal="true" aria-label="お客様用QRと受付番号と下書きメモ">
     <div class="customer-qr-body" id="customerQrBody">
       <div class="customer-qr-popup-head">
-        <span class="customer-qr-popup-title">受付番号・メモ</span>
+        <span class="customer-qr-popup-title">お客様用QR・受付番号・メモ</span>
         <button type="button" class="close-btn" id="customerQrClose" aria-label="閉じる">×</button>
       </div>
       <div class="customer-qr-body-inner">
@@ -933,9 +937,12 @@
           <!-- 上のタイトルバー（1行）に入らなかった分も含めた全文 -->
           <p class="staff-title-full" id="staffTitleFull"></p>
           <div class="customer-qr-layout">
+            <div class="customer-qr-box" id="customerQrBox" role="img"
+              aria-label="お客様用ページのQRコード"></div>
             <div class="customer-qr-text">
-              <h2 class="maru" id="customerQrTitle">お客様用ページ</h2>
-              <p id="customerQrText">受付番号をお客様へお伝えください。</p>
+              <h2 class="maru" id="customerQrTitle">お客様読み込み用</h2>
+              <p class="customer-qr-caption">印刷するか、こちらのQRを読み込んでください。</p>
+              <p class="customer-qr-note" id="customerQrText">読み込んだら受付番号を入力してください。</p>
               <div class="customer-qr-code hidden" id="customerQrCode">
                 <span>受付番号<br />（お客様へお伝えください）</span>
                 <strong id="customerQrCodeValue"></strong>
@@ -1721,6 +1728,9 @@
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+  integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU"
+  crossorigin="anonymous"></script>
 <script>
 "use strict";
 var SUBMIT_URL = "https://script.google.com/macros/s/AKfycbzqU2pNuk5Ct566emreiJ7Z56Q2Iw8dAeIx2UNqw8PQQfoyNrxeQqYywUb-qSv5Pn5t/exec";
@@ -3504,12 +3514,13 @@ function updateUrlForDraft(){
     history.replaceState(null,"",location.pathname+query);
   }catch(_){}
 }
-/* スタッフ用ページの受付番号・下書きタイトル欄。
+/* スタッフ用ページのお客様用QR・受付番号・下書きタイトル欄。
    最上部のタイトルバーをタップするとポップアップで開く（初期状態は閉じた状態。
    新規作成した時だけ受付番号が見えるよう開く）。
    ポップアップなので、下の画面のレイアウト・スクロール位置には影響しない。
    閉じている間は、タイトルバーに受付番号・下書きタイトル・お客様名だけを表示する。
-   お客様へは受付番号を伝え、店頭の固定QRから入力してもらう（リンク発行はしない）。
+   QRはお客様用ページ（IDなし）の固定QRで、印刷して店頭に置くか、この画面のQRを
+   お客様に読み込んでもらい、受付番号を入力してもらう（リンク発行はしない）。
    お客様モードでは表示しない。 */
 var customerQrAccordionOpen=false;
 function setCustomerQrAccordion(open){
@@ -3549,29 +3560,55 @@ function updateStaffTitleBar(){
   if(bar.offsetHeight)
     document.documentElement.style.setProperty("--staff-title-h",bar.offsetHeight+"px");
 }
+/* お客様用ページ（固定QR）のURL。印刷してもずっと同じQRで使えるよう、
+   下書きIDやバージョンは付けない。 */
+function customerPageUrl(){
+  return "https://blackbulletfripside787-code.github.io/taskshare-web/form-customer.html";
+}
+var customerQrRenderedUrl="";
+function renderCustomerQrCode(){
+  var box=$("customerQrBox"); if(!box)return;
+  var url=customerPageUrl();
+  if(url===customerQrRenderedUrl&&box.firstChild)return;
+  box.innerHTML="";
+  if(typeof QRCode!=="undefined"){
+    try{
+      new QRCode(box,{text:url,width:192,height:192,
+        colorDark:"#2b2733",colorLight:"#ffffff",
+        correctLevel:QRCode.CorrectLevel.M});
+      customerQrRenderedUrl=url;
+      return;
+    }catch(_){box.innerHTML="";}
+  }
+  /* QR生成ライブラリが読み込めなかった時は、URLをそのまま出す。
+     次にアコーディオンを開いた時に再試行する（renderedUrlは更新しない） */
+  var p=document.createElement("p");
+  p.className="customer-qr-fallback";
+  p.textContent="QRを表示できませんでした。お客様用ページ："+url;
+  box.appendChild(p);
+}
 function renderCustomerQrPanel(){
   updateStaffTitleBar();
   var panel=$("customerQrPanel"); if(!panel)return;
   panel.classList.toggle("hidden",isCustomerMode);
   if(isCustomerMode)return;
+  renderCustomerQrCode();
   var codeBox=$("customerQrCode");
+  $("customerQrTitle").textContent="お客様読み込み用";
   if(draftId){
-    $("customerQrTitle").textContent="受付番号";
     $("customerQrText").textContent=draftStatus==="確定済み"
-      ?"確定済みです。編集して「再送信する（上書き更新）」で上書き更新できます。"
-      :"受付番号をお客様へ伝え、店頭の固定QRから入力してもらってください。";
+      ?"確定済みです。編集は「再送信する（上書き更新）」で上書き更新できます。"
+      :"読み込んだら受付番号を入力してください。";
     $("customerQrCodeValue").textContent=data.receptionCode||"";
     codeBox.classList.toggle("hidden",!data.receptionCode);
   }else if(data.receptionCode){
     /* 新規作成した時点で受付番号を発行・表示する（サーバー保存の完了前・失敗時も番号は出す） */
-    $("customerQrTitle").textContent="受付番号を発行しました";
     $("customerQrText").textContent=serverSaving
       ?"保存しています…"
       :"まだ保存できていません。「現在の内容で下書きを保存」を押してください。";
     $("customerQrCodeValue").textContent=data.receptionCode;
     codeBox.classList.remove("hidden");
   }else{
-    $("customerQrTitle").textContent="受付番号について";
     $("customerQrText").textContent=
       "「新規作成」で受付番号が付きます。";
     codeBox.classList.add("hidden");
@@ -4663,9 +4700,10 @@ function loadDraftById(id,staff){
 function initDraftFlow(){
   setCustomerQrAccordion(customerQrAccordionOpen);
   window.addEventListener("resize",updateStaffTitleBar);
-  /* 上部のタイトルバーをタップすると、受付番号・メモがポップアップで開く。
+  /* 上部のタイトルバーをタップすると、お客様用QR・受付番号・メモがポップアップで開く。
      下の画面のスクロール位置はそのまま（開閉で動かさない） */
   $("staffTitleBar").addEventListener("click",function(){
+    if(!customerQrAccordionOpen)renderCustomerQrPanel();
     setCustomerQrAccordion(!customerQrAccordionOpen);
   });
   $("customerQrClose").addEventListener("click",function(){
