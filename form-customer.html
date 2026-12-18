@@ -45,6 +45,9 @@
   html[data-customer-page="1"] #layoutEditor,
   html[data-customer-page="1"] #customerDonePopup,
   html[data-customer-page="1"] #doneView{display:none!important}
+  /* 重要事項・サインは最後の画面だけ。描画前から隠し、
+     「確認しました」の後（data-customer-sign）だけ出す */
+  html[data-customer-page="1"]:not([data-customer-sign="1"]) #signCard{display:none!important}
   html[data-code-gate="1"] #formView{display:none!important}
   html[data-code-gate="1"] #codeGate{display:block!important}
   html[data-staff-home="1"] #formView{display:none!important}
@@ -209,13 +212,23 @@
     color:var(--on-accent);padding:12px 16px;font-size:16px;font-weight:700}
   .nav-next.staff-next{background:var(--staff);color:#fff}
   .nav-next.submit{background:var(--pink);color:#fff}
-  /* お客様の入力完了：サイン欄の下に大きなボタンを置く（上部には重複させない） */
+  /* お客様の入力完了：「申込書の記入はここまでです」のカード内と、
+     サイン欄の下の両方に大きなボタンを置く（どちらも同じ完了処理） */
   .customer-complete-btn{width:100%;min-height:64px;border:0;border-radius:20px;
     background:var(--pink);color:#fff;padding:14px 24px;font-size:20px;font-weight:800;
     box-shadow:0 8px 24px rgba(232,106,146,.35);margin-bottom:8px}
   .customer-complete-btn:disabled{box-shadow:none}
   .customer-complete-note{margin:0 0 20px;text-align:center;font-size:13px;
     font-weight:700;color:var(--dim);line-height:1.6}
+  .complete-card .customer-complete-btn{max-width:420px;margin:16px auto 0}
+  .complete-card .customer-complete-note{margin:10px auto 0;font-size:13px}
+  /* 入力完了後のお待ちください画面：「確認しました」で重要事項・サイン画面へ */
+  .wait-confirm-btn{width:100%;max-width:440px;min-height:68px;border:0;border-radius:20px;
+    background:var(--pink);color:#fff;padding:14px 24px;font-size:21px;font-weight:800;
+    box-shadow:0 8px 24px rgba(232,106,146,.35);margin:26px auto 0;display:block}
+  .wait-confirm-note{margin:12px auto 0;max-width:440px;text-align:center;font-size:13.5px;
+    font-weight:700;line-height:1.7;color:var(--dim)}
+  #customerDoneTitle{font-size:clamp(20px,5.8vw,28px);line-height:1.5}
   /* スタッフ側ポップアップ：お客様が入力完了を押したら受付番号・名前で知らせる */
   #customerDonePopup{z-index:85}
   .customer-done-dialog{text-align:center;padding:28px 24px calc(24px + var(--bottom-pad))}
@@ -1445,7 +1458,7 @@
 
       <!-- お客様用備考：イレギュラーな事情（未定のお誕生日など）を書ける任意欄。
            スタッフ欄の備考とは別に持ち、申込書・送信内容では【お客様備考】として出す -->
-      <section class="card">
+      <section class="card" id="customerRemarksCard">
         <div class="field">
           <div class="field-label"><label for="customerRemarks">備考（お客様用）</label><span class="badge opt">任意</span></div>
           <textarea class="input" id="customerRemarks" rows="3" placeholder="例：これから生まれるお子様は名前だけ決まっていて、お誕生日は未定です"></textarea>
@@ -1453,15 +1466,22 @@
         </div>
       </section>
 
-      <section class="card complete-card">
+      <section class="card complete-card" id="completeCard">
         <div class="check" aria-hidden="true">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         </div>
         <h2 class="maru" id="completeCardTitle">申込書の記入はここまでです</h2>
         <p id="completeCardText">重要事項をご確認のうえ、サインをお願いします。</p>
         <p class="note" id="completeCardNote">※キャンセルは翌営業日18:00まで。</p>
+        <!-- お客様用：入力完了はこのカードのボタン。
+             押すと「スタッフからご案内がございます そのままお待ちください」になり、
+             「確認しました」を押すと最後に重要事項のチェックとサインの画面が出る -->
+        <button type="button" class="customer-complete-btn hidden" id="customerCompleteBtnTop">✓ 入力完了</button>
+        <p class="customer-complete-note hidden" id="customerCompleteNoteTop">入力が終わったら押してください。スタッフへ完了が伝わります。</p>
       </section>
-      <section class="card">
+      <!-- 重要事項のチェックとサイン：お客様用では入力完了→お待ちください→
+           「確認しました」の後にだけ出す（スタッフ用では今まで通りここに出す） -->
+      <section class="card" id="signCard">
         <h2 class="maru">重要事項のご確認・サイン</h2>
         <div class="field">
           <label class="agree" id="agreeLabel">
@@ -1485,9 +1505,10 @@
           <p class="error hidden" data-error="signature"></p>
         </div>
       </section>
-      <!-- お客様用：押すと「お客様入力済み」になり、スタッフ側にポップアップが出る -->
-      <button type="button" class="customer-complete-btn hidden" id="customerCompleteBtn">✓ 入力完了</button>
-      <p class="customer-complete-note hidden" id="customerCompleteNote">入力が終わったら押してください。スタッフへ完了が伝わります。</p>
+      <!-- お客様用：重要事項・サイン画面の最後のボタン。
+           チェックとサインを保存して完了画面を出す -->
+      <button type="button" class="customer-complete-btn hidden" id="customerCompleteBtn">✓ サイン完了</button>
+      <p class="customer-complete-note hidden" id="customerCompleteNote">チェックとサインが終わったら押してください。</p>
     </div>
 
     <!-- STEP 2 -->
@@ -1577,7 +1598,7 @@
       <p class="flow-error hidden" id="flowError" role="alert"></p>
     </div>
 
-    <nav class="bottom">
+    <nav class="bottom" id="bottomNav">
       <!-- 入力ステップのタブは下部に固定する。ステップ間の移動はこのタブで行う -->
       <ol class="steps" aria-label="入力ステップ" id="stepTabs"></ol>
       <!-- スタッフ用タブ：下書き一覧はこの下部タブから開く（お客様ビューでは非表示） -->
@@ -1631,14 +1652,19 @@
     </div>
   </div>
 
-  <!-- お客様入力完了（この時点では最終送信しない） -->
+  <!-- お客様入力完了（この時点では最終送信しない）。
+       まず「スタッフからご案内がございます そのままお待ちください」を出し、
+       「確認しました」を押すと最後に重要事項のチェックとサインの画面が出る。
+       サインまで終わった後は、同じ画面を完了表示に切り替える -->
   <div id="customerDoneView" class="hidden">
     <div class="done">
       <div class="check" aria-hidden="true">
         <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
       </div>
-      <h2 class="maru">入力が完了しました</h2>
-      <p>ご入力ありがとうございました。<br />スタッフが料金を確認しますので、この画面をスタッフへお見せください。</p>
+      <h2 class="maru" id="customerDoneTitle">スタッフからご案内がございます<br />そのままお待ちください</h2>
+      <p id="customerDoneText">入力が完了しました。スタッフのご案内をお待ちください。</p>
+      <button type="button" class="wait-confirm-btn" id="customerWaitConfirmBtn">確認しました</button>
+      <p class="wait-confirm-note" id="customerWaitConfirmNote">スタッフのご案内がありましたら、<br />「確認しました」を押してください。<br />重要事項のご確認とサインの画面が開きます。</p>
       <section class="card summary-box">
         <h2 class="maru">入力内容</h2>
         <dl class="summary" id="customerDoneList"></dl>
@@ -2264,6 +2290,12 @@ var isStaffMode = false;
 var isCustomerPage = false;
 var draftLoadState = "none"; /* none | loading | loaded | error */
 var serverSaving = false;
+/* お客様の最後の流れ：入力完了 →「スタッフからご案内がございます
+   そのままお待ちください」→「確認しました」→ 重要事項チェックとサイン。
+   customerSignPhase が true の間は、お子様情報などを隠して
+   重要事項・サインだけの画面にする。customerSigned はサイン保存後の完了表示用 */
+var customerSignPhase = false;
+var customerSigned = false;
 var pendingLoad = null;
 (function parseInitialParams(){
   var params = null;
@@ -2990,7 +3022,9 @@ function renderStepTabs(){
     var b=document.createElement("button");
     b.type="button"; if(i===2)b.className="staff-step";
     if(step===i)b.setAttribute("aria-current","step");
-    b.innerHTML='<span class="num">'+(pos+1)+' / '+indices.length+'</span>'+esc(STEPS[i]);
+    /* お客様用ではサインは最後の画面なので、タブ名は「お子様情報」だけにする */
+    b.innerHTML='<span class="num">'+(pos+1)+' / '+indices.length+'</span>'+
+      esc(isCustomerMode&&i===1?"お子様情報":STEPS[i]);
     b.addEventListener("click",function(){goToStep(i);});
     li.appendChild(b); ol.appendChild(li);
   });
@@ -3006,11 +3040,42 @@ function renderBottomSubmit(){
 }
 /* 上部バーの表示：スタッフの最後のステップでは、上の送信／再送信ボタンが
    右下の下タブの確定ボタンと重複するのでバーごと隠す。
-   お客様の最後のステップも、サイン欄の下の「入力完了」ボタンだけにして
-   上部バーは出さない（重複させない） */
+   お客様の最後のステップも、「申込書の記入はここまでです」のカード内と
+   サイン欄の下の「入力完了」ボタンだけにして上部バーは出さない */
 function renderTopNav(){
   var nav=$("topNav"); if(!nav)return;
   nav.classList.toggle("hidden",step===(isCustomerMode?1:2));
+}
+/* お客様の画面の出し分け：
+   入力中 … お子様情報＋「申込書の記入はここまでです」カードの「入力完了」だけ。
+            重要事項チェックとサインはまだ出さない
+   サイン画面（入力完了→お待ちください→「確認しました」の後）
+          … お子様情報などを隠し、重要事項チェックとサイン＋「サイン完了」だけ
+   スタッフ用では今まで通り、全部を同じステップに出す */
+function renderCustomerPhase(){
+  var signPhase=isCustomerMode&&customerSignPhase;
+  if(signPhase)document.documentElement.setAttribute("data-customer-sign","1");
+  else document.documentElement.removeAttribute("data-customer-sign");
+  ["childrenList","addChildBtn","customerRemarksCard","completeCard"]
+    .forEach(function(id){$(id).classList.toggle("hidden",signPhase);});
+  $("signCard").classList.toggle("hidden",isCustomerMode&&!customerSignPhase);
+  $("bottomNav").classList.toggle("hidden",signPhase);
+  $("step1Intro").textContent=signPhase
+    ?"最後に、重要事項のご確認とサインをお願いします。"
+    :"お子様の情報をお願いします（最大4名まで）。";
+  if(isCustomerMode)
+    $("completeCardText").textContent=
+      "入力が終わったら「入力完了」を押してください。スタッフからご案内いたします。";
+  var topBtn=$("customerCompleteBtnTop"),signBtn=$("customerCompleteBtn");
+  topBtn.classList.toggle("hidden",!(isCustomerMode&&!customerSignPhase));
+  $("customerCompleteNoteTop").classList.toggle("hidden",
+    !(isCustomerMode&&!customerSignPhase));
+  signBtn.classList.toggle("hidden",!signPhase);
+  $("customerCompleteNote").classList.toggle("hidden",!signPhase);
+  topBtn.disabled=serverSaving;
+  signBtn.disabled=serverSaving;
+  topBtn.textContent=serverSaving?"送信中…":"✓ 入力完了";
+  signBtn.textContent=serverSaving?"送信中…":"✓ サイン完了";
 }
 function goToStep(i){
   i=Math.min(isCustomerMode?1:2,Math.max(0,i));
@@ -3021,17 +3086,10 @@ function goToStep(i){
   if(step===2){renderItems();refreshStep2();}
   scheduleLivePreview();
   var next=$("nextBtn");
-  /* 入力完了ボタンはお客様モードだけ（スタッフには出さない） */
-  var completeBtn=$("customerCompleteBtn"),completeNote=$("customerCompleteNote");
-  if(completeBtn){
-    completeBtn.classList.toggle("hidden",!isCustomerMode);
-    completeBtn.disabled=serverSaving;
-    completeBtn.textContent=serverSaving?"送信中…":"✓ 入力完了";
-  }
-  if(completeNote)completeNote.classList.toggle("hidden",!isCustomerMode);
+  renderCustomerPhase();
   if(isCustomerMode){
     next.className="nav-next"+(step===1?" submit":"");
-    next.textContent=step===0?NEXT_LABELS[0]
+    next.textContent=step===0?"次へ：お子様情報 →"
       :(serverSaving?"送信中…":"入力完了");
     next.disabled=serverSaving;
   }else{
@@ -3100,7 +3158,10 @@ function scrollToFirstError(){
    リピーターの撮影区分・きっかけ）は、該当する選択をした時に必須になる。
    例外：お客様備考（任意）にイレギュラーな事情が書いてある時は、
    お子様情報の未定分を空欄のまま進める */
-function validateStep(target){
+/* opts.skipSign … お客様の「入力完了」時（重要事項・サインは最後の画面で確認する）
+   opts.signOnly … 最後の重要事項・サイン画面の「サイン完了」時 */
+function validateStep(target,opts){
+  opts=opts||{};
   var errors={};
   if(target===0){
     if(!data.store)errors.store="撮影店舗を選んでください";
@@ -3131,16 +3192,20 @@ function validateStep(target){
     if(!data.postcard)errors.postcard="キャンペーンのハガキについて選んでください";
   }
   if(target===1){
-    /* お客様備考にイレギュラーな事情（未定のお誕生日など）が書いてある場合は、
-       お子様情報の未定分を空欄のまま進めるようにする */
-    if(!String(data.customerRemarks||"").trim()){
-      data.children.forEach(function(child,i){
-        if(!child.furigana.trim()||!child.name.trim()||!child.gender||!child.birthDate)
-          errors["child"+i]="お子様"+(i+1)+"のふりがな・お名前・性別・お誕生日をすべて入力してください（未定の場合は下の備考にご記入ください）";
-      });
+    if(!opts.signOnly){
+      /* お客様備考にイレギュラーな事情（未定のお誕生日など）が書いてある場合は、
+         お子様情報の未定分を空欄のまま進めるようにする */
+      if(!String(data.customerRemarks||"").trim()){
+        data.children.forEach(function(child,i){
+          if(!child.furigana.trim()||!child.name.trim()||!child.gender||!child.birthDate)
+            errors["child"+i]="お子様"+(i+1)+"のふりがな・お名前・性別・お誕生日をすべて入力してください（未定の場合は下の備考にご記入ください）";
+        });
+      }
     }
-    if(!data.agreed)errors.agreed="重要事項をご確認のうえ、チェックをお願いします";
-    if(data.signature.length===0)errors.signature="サインをお願いします";
+    if(!opts.skipSign){
+      if(!data.agreed)errors.agreed="重要事項をご確認のうえ、チェックをお願いします";
+      if(data.signature.length===0)errors.signature="サインをお願いします";
+    }
   }
   if(target===2){
     if(!data.shootDate)errors.shootDate="撮影日を選んでください";
@@ -4519,6 +4584,8 @@ function setFlowError(msg){
 }
 function updateModeBanner(){
   var banner=$("modeBanner"); if(!banner)return;
+  /* 最後の重要事項・サイン画面では、入力済みの案内バナーは出さない */
+  if(isCustomerMode&&customerSignPhase){banner.classList.add("hidden");return;}
   if(!draftId){
     if(!isCustomerMode&&data.receptionCode){
       $("modeBannerTitle").textContent="受付番号 "+data.receptionCode;
@@ -4536,7 +4603,7 @@ function updateModeBanner(){
       text="修正したら、もう一度「入力完了」を押してください。";
     }else{
       title="スタッフが入力した内容を引き継いでいます";
-      text="お名前・お子様情報・ご住所・サインの入力をお願いします。";
+      text="お名前・お子様情報・ご住所の入力をお願いします。サインは最後にご案内します。";
     }
   }else if(draftStatus==="確定済み"){
     /* 確定済みの説明パネルは出さない（再送信ボタンだけで伝わる） */
@@ -4584,13 +4651,15 @@ function applyModeUI(){
   }
   if(isCustomerMode){
     $("headerLead").classList.remove("hidden");
-    $("headerLead").textContent="お名前・ご住所・サインの入力をお願いします。";
+    $("headerLead").textContent="お名前・ご住所などの入力をお願いします。";
     $("step0Intro").textContent="保護者様のお名前・ご住所・ご連絡先をお願いします。";
     $("step1Intro").textContent="お子様の情報をお願いします（最大4名まで）。";
     $("completeCardTitle").textContent="申込書の記入はここまでです";
-    $("completeCardText").textContent="重要事項をご確認のうえ、サインをお願いします。";
+    $("completeCardText").textContent=
+      "入力が終わったら「入力完了」を押してください。スタッフからご案内いたします。";
     $("completeCardNote").textContent="※キャンセルは翌営業日18:00まで。";
   }else{
+    customerSignPhase=false; /* スタッフ用では重要事項・サインも同じ画面に出す */
     $("headerLead").textContent="";
     $("headerLead").classList.add("hidden");
     $("step0Intro").textContent="保護者様のお名前とご連絡先をお願いします。";
@@ -4600,8 +4669,7 @@ function applyModeUI(){
     $("completeCardNote").textContent="※キャンセルは翌営業日18:00まで。";
   }
   $("duplicateDraftBtn").disabled=serverSaving;
-  $("customerCompleteBtn").classList.toggle("hidden",!isCustomerMode);
-  $("customerCompleteNote").classList.toggle("hidden",!isCustomerMode);
+  renderCustomerPhase();
   renderTopNav();
   renderBottomSubmit();
   renderCustomerQrPanel();
@@ -4609,18 +4677,50 @@ function applyModeUI(){
   renderStepTabs();
   scheduleLivePreview(); /* モード切替に合わせてプレビュー表示を更新（お客様では非表示・スタッフでは表示） */
 }
+/* お客様入力完了後の画面を出す。
+   signed=false …「スタッフからご案内がございます そのままお待ちください」
+                   ＋「確認しました」ボタン
+   signed=true  … サインまで終わった完了表示（「確認しました」は出さない） */
+function showCustomerDoneView(signed){
+  customerSigned=!!signed;
+  $("customerDoneTitle").innerHTML=signed
+    ?"ありがとうございました"
+    :"スタッフからご案内がございます<br />そのままお待ちください";
+  $("customerDoneText").textContent=signed
+    ?"重要事項のご確認とサインが完了しました。スタッフへ画面をお見せください。"
+    :"入力が完了しました。スタッフのご案内をお待ちください。";
+  $("customerWaitConfirmBtn").classList.toggle("hidden",!!signed);
+  $("customerWaitConfirmNote").classList.toggle("hidden",!!signed);
+  renderSummary($("customerDoneList"),false);
+  hideCodeGate();
+  $("formView").classList.add("hidden");
+  $("customerDoneView").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+/* お客様の「入力完了」（サイン前）と、最後の「サイン完了」の両方をここで受ける。
+   入力完了では重要事項チェック・サインはまだ確認せず、保存して
+   「スタッフからご案内がございます そのままお待ちください」を出す。
+   「確認しました」を押すと重要事項・サイン画面が出て、
+   そこの「サイン完了」でチェックとサインを保存する */
 function customerSubmit(){
   if(serverSaving||!isCustomerMode)return;
   if(draftStatus==="確定済み"){
     notice("この申込書は確定済みです。スタッフへお声がけください。");
     return;
   }
-  if(!validateStep(0)){
-    notice("入力が足りない項目があります。お客様情報の赤い表示をご確認ください。");
-    goToStep(0); scrollToFirstError(); return;
-  }
-  if(!validateStep(1)){
-    notice("入力が足りない項目があります。赤い表示をご確認ください。");
+  var signing=customerSignPhase;
+  if(!signing){
+    if(!validateStep(0)){
+      notice("入力が足りない項目があります。お客様情報の赤い表示をご確認ください。");
+      goToStep(0); scrollToFirstError(); return;
+    }
+    if(!validateStep(1,{skipSign:true})){
+      notice("入力が足りない項目があります。赤い表示をご確認ください。");
+      scrollToFirstError();
+      return;
+    }
+  }else if(!validateStep(1,{signOnly:true})){
+    notice("重要事項のチェックとサインをお願いします。");
     scrollToFirstError();
     return;
   }
@@ -4628,10 +4728,10 @@ function customerSubmit(){
   serverSaving=true;
   var next=$("nextBtn");
   next.disabled=true; next.textContent="送信中…";
-  var completeBtn=$("customerCompleteBtn");
-  completeBtn.disabled=true; completeBtn.textContent="送信中…";
+  renderCustomerPhase(); /* 入力完了／サイン完了ボタンを「送信中…」にする */
   /* ここでは最終送信はせず、同じ下書きIDのまま「お客様入力済み」に更新するだけ。
-     スタッフ用ページの下書き一覧から同じ内容が開ける。
+     スタッフ用ページの下書き一覧から同じ内容が開ける（入力完了で
+     スタッフ側に受付番号と名前のポップアップが出る）。
      料金確認・追加発注・確定はスタッフが後から行う。 */
   saveServerDraft("お客様入力済み").then(function(id){
     draftId=id;
@@ -4639,14 +4739,12 @@ function customerSubmit(){
     markServerSavedSnapshot();
     serverSaving=false;
     updateUrlForDraft();
-    renderSummary($("customerDoneList"),false);
-    $("formView").classList.add("hidden");
-    $("customerDoneView").classList.remove("hidden");
-    window.scrollTo(0,0);
+    renderCustomerPhase();
+    showCustomerDoneView(signing);
   }).catch(function(err){
     serverSaving=false;
     next.disabled=false; next.textContent="入力完了";
-    completeBtn.disabled=false; completeBtn.textContent="✓ 入力完了";
+    renderCustomerPhase();
     notice("送信できませんでした："+err.message+
       " 入力内容はそのまま残っています。もう一度お試しください。");
   });
@@ -5840,9 +5938,24 @@ function initDraftFlow(){
   $("codeGateSubmit").addEventListener("click",submitReceptionCode);
   $("codeGateNew").addEventListener("click",startNewCustomerInput);
   $("loadingCodeBtn").addEventListener("click",backToCodeGate);
+  /* お待ちください画面の「確認しました」：最後に重要事項のチェックと
+     サインだけの画面を出す */
+  $("customerWaitConfirmBtn").addEventListener("click",function(){
+    customerSignPhase=true;
+    customerSigned=false;
+    hideCodeGate();
+    $("customerDoneView").classList.add("hidden");
+    $("formView").classList.remove("hidden");
+    applyModeUI();
+    goToStep(1);
+    setErrors({});
+  });
   $("customerDoneEditBtn").addEventListener("click",function(){
     /* 送信済みの内容・サインを残したまま入力画面へ戻す。
-       修正して「入力完了」を押すと、同じ下書きに上書き送信される */
+       修正して「入力完了」を押すと、同じ下書きに上書き送信され、
+       またお待ちください画面→「確認しました」→サイン画面の順になる */
+    customerSignPhase=false;
+    customerSigned=false;
     hideCodeGate();
     $("customerDoneView").classList.add("hidden");
     $("formView").classList.remove("hidden");
@@ -6375,8 +6488,11 @@ function init(){
     }
   });
   $("bottomSubmitBtn").addEventListener("click",function(){submitForm();});
-  /* お客様の入力完了（押すとスタッフ側にポップアップが出る） */
-  $("customerCompleteBtn").addEventListener("click",function(){customerSubmit();});
+  /* お客様の入力完了（押すとスタッフ側にポップアップが出る）。
+     「申込書の記入はここまでです」のカード内とサイン欄の下、どちらも同じ処理 */
+  document.querySelectorAll(".customer-complete-btn").forEach(function(btn){
+    btn.addEventListener("click",function(){customerSubmit();});
+  });
   $("customerDoneOpenBtn").addEventListener("click",function(){
     closeCustomerDonePopup(true);
   });
