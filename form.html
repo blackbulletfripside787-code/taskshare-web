@@ -165,10 +165,9 @@
     background:var(--surface);font-size:14px;line-height:1.7}
   .submit-error .t{font-size:16px;font-weight:800;color:var(--danger);margin:0 0 6px}
   .submit-error p{margin:0;word-break:break-word}
-  .name-grid3{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}
-  @media(min-width:640px){.name-grid3{grid-template-columns:1fr 1.2fr 1.2fr}}
-  .name-grid3 .guardian2{grid-column:1/-1}
-  @media(min-width:640px){.name-grid3 .guardian2{grid-column:auto}}
+  /* 保護者：名前の右にふりがな（苗字／保護者1／保護者2の3行） */
+  .guardian-rows{display:grid;gap:10px}
+  .guardian-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .warn{background:var(--surface);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:600;color:var(--staff)}
   .note{font-size:12px;color:var(--dim);margin:16px 0 0}
   dl.summary{margin:0;display:grid;gap:14px;font-size:16px}
@@ -974,7 +973,7 @@
   .hint{margin-top:4px;line-height:1.55}
   .error{margin-top:4px;font-size:13px}
   .grid2{gap:14px}
-  .name-grid3,.name-grid{gap:10px}
+  .guardian-rows,.guardian-row,.name-grid{gap:10px}
   .chips{gap:7px}
   .chip{min-height:42px;padding:7px 14px;font-size:15px;border-width:1.5px}
   .age-pill{margin-top:5px;padding:2px 10px;font-size:13px}
@@ -1280,26 +1279,40 @@
       <section class="card">
         <h2 class="maru">保護者のお名前</h2>
         <div class="field">
-          <div class="field-label">ふりがな<span class="badge opt">任意</span></div>
-          <input class="input" id="customerFurigana" aria-label="ふりがな" placeholder="例：かくう はなこ" />
-        </div>
-        <div class="field">
-          <div class="field-label">苗字・保護者のお名前<span class="badge req">必須</span></div>
-          <div class="name-grid3">
-            <div>
-              <div class="sub-label">苗字</div>
-              <input class="input big" id="customerSurname" aria-label="苗字" placeholder="例：架空" autocomplete="family-name" />
+          <div class="field-label">苗字・保護者のお名前<span class="badge req">必須</span><span class="badge opt">ふりがなは任意</span></div>
+          <div class="guardian-rows">
+            <div class="guardian-row">
+              <div>
+                <div class="sub-label">苗字</div>
+                <input class="input big" id="customerSurname" aria-label="苗字" placeholder="例：架空" autocomplete="family-name" />
+              </div>
+              <div>
+                <div class="sub-label">ふりがな</div>
+                <input class="input" id="surnameFurigana" aria-label="苗字のふりがな" placeholder="例：かくう" />
+              </div>
             </div>
-            <div>
-              <div class="sub-label">保護者1（名前）</div>
-              <input class="input big" id="guardian1GivenName" aria-label="保護者1のお名前" placeholder="例：花子" autocomplete="given-name" />
+            <div class="guardian-row">
+              <div>
+                <div class="sub-label">保護者1（名前）</div>
+                <input class="input big" id="guardian1GivenName" aria-label="保護者1のお名前" placeholder="例：花子" autocomplete="given-name" />
+              </div>
+              <div>
+                <div class="sub-label">ふりがな</div>
+                <input class="input" id="guardian1Furigana" aria-label="保護者1のふりがな" placeholder="例：はなこ" />
+              </div>
             </div>
-            <div class="guardian2">
-              <div class="sub-label">保護者2（名前）<span class="badge opt" style="margin-left:6px">任意</span></div>
-              <input class="input big" id="guardian2GivenName" aria-label="保護者2のお名前" placeholder="例：太郎" />
+            <div class="guardian-row">
+              <div>
+                <div class="sub-label">保護者2（名前）<span class="badge opt" style="margin-left:6px">任意</span></div>
+                <input class="input big" id="guardian2GivenName" aria-label="保護者2のお名前" placeholder="例：太郎" />
+              </div>
+              <div>
+                <div class="sub-label">ふりがな</div>
+                <input class="input" id="guardian2Furigana" aria-label="保護者2のふりがな" placeholder="例：たろう" />
+              </div>
             </div>
           </div>
-          <details class="explain"><summary>説明</summary><p class="hint">苗字は共通です。保護者1・保護者2は名前だけご記入ください。</p></details>
+          <details class="explain"><summary>説明</summary><p class="hint">苗字は共通です。保護者1・保護者2は名前だけご記入ください。ふりがなはそれぞれ右の欄にご記入ください。</p></details>
           <p class="error hidden" data-error="customerName"></p>
         </div>
       </section>
@@ -1338,13 +1351,9 @@
           </div>
         </div>
         <div class="field">
-          <div class="field-label">住所（市区町村・番地）<span class="badge opt">任意</span></div>
-          <input class="input" id="address" aria-label="住所" placeholder="例：架空市架空町1-2-3" autocomplete="street-address" />
-        </div>
-        <div class="field">
-          <div class="field-label">建物名・部屋番号<span class="badge opt">任意</span></div>
-          <input class="input" id="building" aria-label="建物名・部屋番号" />
-          <details class="explain"><summary>説明</summary><p class="hint">建物名、部屋番号までご記入ください。</p></details>
+          <div class="field-label">住所（市区町村・番地・建物名・部屋番号）<span class="badge opt">任意</span></div>
+          <input class="input" id="address" aria-label="住所" placeholder="例：架空市架空町1-2-3 ○○マンション101号室" autocomplete="street-address" />
+          <details class="explain"><summary>説明</summary><p class="hint">建物名・部屋番号も住所と一緒に1つの欄にご記入ください。</p></details>
         </div>
         <div class="grid2">
           <div class="field">
@@ -2112,10 +2121,47 @@ function convertFuriganaInput(input){
   }
   return input.value;
 }
+/* 保護者のふりがなは苗字・保護者1・保護者2ごとに分けて持つ。
+   customerFurigana は従来形式（受付側・旧下書き互換）として3つをつないだ値を保つ */
+function combinedGuardianFurigana(d){
+  return [d.surnameFurigana,d.guardian1Furigana,d.guardian2Furigana]
+    .map(function(v){return toHiragana(String(v||"").trim());})
+    .filter(Boolean).join(" ");
+}
+function syncCustomerFurigana(d){
+  d.surnameFurigana=toHiragana(d.surnameFurigana||"");
+  d.guardian1Furigana=toHiragana(d.guardian1Furigana||"");
+  d.guardian2Furigana=toHiragana(d.guardian2Furigana||"");
+  d.customerFurigana=combinedGuardianFurigana(d);
+  return d;
+}
+/* 旧形式（1欄にまとめたふりがな）を苗字・保護者1・保護者2へ振り分ける */
+function splitLegacyGuardianFurigana(d){
+  if(d.surnameFurigana.trim()||d.guardian1Furigana.trim()||d.guardian2Furigana.trim())
+    return syncCustomerFurigana(d);
+  var parts=toHiragana(d.customerFurigana||"").trim().split(/[\s\u3000]+/).filter(Boolean);
+  if(parts.length){
+    d.surnameFurigana=parts[0]||"";
+    d.guardian1Furigana=parts[1]||"";
+    d.guardian2Furigana=parts.slice(2).join(" ");
+  }
+  return syncCustomerFurigana(d);
+}
+/* 建物名・部屋番号は住所と1つにまとめた。旧下書きの building は住所へ引き継ぐ
+   （building 自体は旧データ読み込み用に残し、引き継いだら空にする） */
+function mergeBuildingIntoAddress(d){
+  var b=String(d.building||"").trim();
+  if(b){
+    if(String(d.address||"").indexOf(b)<0)
+      d.address=[String(d.address||"").trim(),b].filter(Boolean).join(" ");
+    d.building="";
+  }
+  return d;
+}
 function emptyChild(){return{furigana:"",name:"",gender:"",birthDate:""};}
 function emptyForm(){return{
   shootDate:todayLocal(),shootTime:"",staffName:"",staffMemo:"",receptionCode:"",store:"",storeOther:"",
-  customerFurigana:"",customerSurname:"",
+  customerFurigana:"",surnameFurigana:"",guardian1Furigana:"",guardian2Furigana:"",customerSurname:"",
   guardian1GivenName:"",guardian2GivenName:"",
   shootTypes:[],shichigosanAges:[],maternityDue:"",shootOther:"",
   postalCode:"",prefecture:"千葉県",address:"",building:"",landline:"",mobile:"",
@@ -2296,6 +2342,8 @@ function normalizeFormData(src){
   /* スタッフ用メモ（下書きタイトルの末尾に表示）。お客様入力で消えないよう引き継ぐ */
   out.staffMemo=out.staffMemo.slice(0,60);
   out.customerFurigana=toHiragana(out.customerFurigana);
+  splitLegacyGuardianFurigana(out);
+  mergeBuildingIntoAddress(out);
   /* 受付番号（店頭固定QR用・4桁）。お客様入力で消えないよう引き継ぐ */
   out.receptionCode=normalizeReceptionCode(out.receptionCode);
   if(STORES.indexOf(out.store)<0)out.store="";
@@ -3189,7 +3237,12 @@ function renderFormPreview(canvas,skipPrint){
   });
 
   /* ご予約者様お名前 */
-  section("furigana",function(){text(toHiragana(data.customerFurigana),235,217,22,"left",410);});
+  section("furigana",function(){
+    /* 紙面のフリガナ欄も苗字・保護者1・保護者2の区画ごとに置く */
+    text(toHiragana(data.surnameFurigana),235,217,22,"left",122);
+    text(toHiragana(data.guardian1Furigana),378,217,22,"left",110);
+    text(toHiragana(data.guardian2Furigana),508,217,22,"left",135);
+  });
   section("name",function(){
     text(data.customerSurname,172,292,38,"left",185);
     text(data.guardian1GivenName,378,292,38,"left",110);
@@ -3230,8 +3283,9 @@ function renderFormPreview(canvas,skipPrint){
     if(postal.length>3)text(postal.slice(3,7),338,336,28,"center",85);
     else if(data.postalCode.trim())text(data.postalCode.trim(),285,336,26,"center",190);
     ctx.save(); ctx.fillStyle="#ffffff"; ctx.fillRect(163,365,488,55*curK); ctx.restore();
-    text([data.prefecture,data.address.trim()].filter(Boolean).join(" "),172,405,27,"left",475);
-    text(data.building,172,452,25,"left",475);
+    /* 住所は建物名・部屋番号まで1欄。紙面では2行に折り返して置く */
+    var addr=[data.prefecture,data.address.trim(),data.building.trim()].filter(Boolean).join(" ");
+    wrap(addr,172,405,27,475,47,2);
   });
   section("phone",function(){
     text(data.landline,222,488,23,"left",188);
@@ -3403,11 +3457,12 @@ function sampleMergedData(){
   function fill(k,v){if(!String(d[k]||"").trim())d[k]=v;}
   fill("shootTime","10:00"); fill("staffName","架空");
   if(!d.store){d.store="千葉中央店";}
-  fill("customerFurigana","かくう はなこ"); fill("customerSurname","架空");
+  fill("surnameFurigana","かくう"); fill("guardian1Furigana","はなこ"); fill("guardian2Furigana","たろう"); fill("customerSurname","架空");
+  syncCustomerFurigana(d);
   fill("guardian1GivenName","花子"); fill("guardian2GivenName","太郎");
   if(!d.shootTypes.length){d.shootTypes=["七五三","家族写真"];d.shichigosanAges=["3歳"];}
-  fill("postalCode","000-0000"); fill("address","架空市架空町1-2-3");
-  fill("building","○○マンション 101号室");
+  fill("postalCode","000-0000"); fill("address","架空市架空町1-2-3 ○○マンション101号室");
+  mergeBuildingIntoAddress(d);
   fill("landline","000-000-0000"); fill("mobile","090-0000-0000");
   if(!d.visitType){d.visitType="ご新規";if(!d.referral)d.referral="ホームページ";}
   fill("photoUse","全員可能"); fill("postcard","可能");
@@ -4046,6 +4101,8 @@ function postServerDraft(id,status,draftData){
   var copy=JSON.parse(JSON.stringify(draftData));
   copy.staffMemo=String(copy.staffMemo||"").trim().slice(0,60);
   copy.customerFurigana=toHiragana(copy.customerFurigana||"");
+  splitLegacyGuardianFurigana(copy); syncCustomerFurigana(draftData);
+  mergeBuildingIntoAddress(copy); mergeBuildingIntoAddress(draftData);
   if(Array.isArray(copy.children))copy.children.forEach(function(c){
     if(c)c.furigana=toHiragana(c.furigana||"");
   });
@@ -5395,7 +5452,10 @@ function buildPayload(){
     parent2:guardian2FullName(),
     parent2FamilyName:data.guardian2GivenName.trim()?data.customerSurname.trim():"",
     parent2GivenName:data.guardian2GivenName.trim(),
-    furigana:toHiragana(data.customerFurigana.trim()),
+    furigana:combinedGuardianFurigana(data),
+    surnameFurigana:toHiragana(data.surnameFurigana.trim()),
+    guardian1Furigana:toHiragana(data.guardian1Furigana.trim()),
+    guardian2Furigana:toHiragana(data.guardian2Furigana.trim()),
     postal:data.postalCode.trim(),
     address:address,
     phone:phones.join(" / "),
@@ -5670,7 +5730,10 @@ function syncInputsFromData(){
   $("storeOther").value=data.storeOther;
   $("staffName").value=data.staffName;
   $("staffMemo").value=data.staffMemo;
-  $("customerFurigana").value=data.customerFurigana;
+  splitLegacyGuardianFurigana(data);
+  $("surnameFurigana").value=data.surnameFurigana;
+  $("guardian1Furigana").value=data.guardian1Furigana;
+  $("guardian2Furigana").value=data.guardian2Furigana;
   $("customerSurname").value=data.customerSurname;
   $("guardian1GivenName").value=data.guardian1GivenName;
   $("guardian2GivenName").value=data.guardian2GivenName;
@@ -5678,8 +5741,8 @@ function syncInputsFromData(){
   $("shootOther").value=data.shootOther;
   $("postalCode").value=data.postalCode;
   $("prefecture").value=data.prefecture;
+  mergeBuildingIntoAddress(data);
   $("address").value=data.address;
-  $("building").value=data.building;
   $("mobile").value=data.mobile;
   $("landline").value=data.landline;
   $("referralOther").value=data.referralOther;
@@ -5829,17 +5892,19 @@ function init(){
     return '<option value="'+esc(p)+'">'+esc(p)+"</option>";
   }).join("");
 
-  ["storeOther","staffName","staffMemo","customerFurigana","customerSurname",
+  ["storeOther","staffName","staffMemo","surnameFurigana","guardian1Furigana","guardian2Furigana","customerSurname",
    "guardian1GivenName","guardian2GivenName",
-   "maternityDue","shootOther","postalCode","address","building","mobile",
+   "maternityDue","shootOther","postalCode","address","mobile",
    "landline","referralOther","remarks"].forEach(function(id){bindText(id,id);});
   /* ふりがなはひらがな表示（カタカナで入れてもその場で直す。変換中は確定後に直す） */
-  var furiganaEl=$("customerFurigana");
-  furiganaEl.addEventListener("input",function(e){
-    if(!e.isComposing)data.customerFurigana=convertFuriganaInput(furiganaEl);
-  });
-  furiganaEl.addEventListener("compositionend",function(){
-    data.customerFurigana=convertFuriganaInput(furiganaEl);
+  ["surnameFurigana","guardian1Furigana","guardian2Furigana"].forEach(function(id){
+    var el=$(id);
+    el.addEventListener("input",function(e){
+      if(!e.isComposing){data[id]=convertFuriganaInput(el);syncCustomerFurigana(data);}
+    });
+    el.addEventListener("compositionend",function(){
+      data[id]=convertFuriganaInput(el);syncCustomerFurigana(data);
+    });
   });
   $("discountAmount").addEventListener("input",function(){
     data.discountAmount=this.value; updateTotals();
