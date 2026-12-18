@@ -126,6 +126,46 @@
     color:var(--on-accent);padding:12px 16px;font-size:16px;font-weight:700}
   .nav-next.staff-next{background:var(--staff);color:#fff}
   .nav-next.submit{background:var(--pink);color:#fff}
+  .name-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}
+  .sub-label{font-size:12px;font-weight:700;color:var(--dim);margin-bottom:6px}
+  .time-btn{width:100%;min-height:48px;border:1px solid var(--border);background:var(--surface);
+    border-radius:12px;padding:12px 16px;font-size:16px;text-align:left;display:flex;
+    align-items:center;justify-content:space-between;gap:8px}
+  .time-btn .placeholder{color:var(--dim)}
+  .time-btn .chev{color:var(--dim);font-size:13px;flex-shrink:0}
+  .wheel-wrap{position:relative;display:flex;gap:12px;justify-content:center;margin:8px 0 4px}
+  .wheel-col{flex:1;max-width:150px}
+  .wheel-col .wheel-label{text-align:center;font-size:13px;font-weight:700;color:var(--dim);margin:0 0 8px}
+  .wheel{position:relative;height:180px;overflow-y:auto;scroll-snap-type:y mandatory;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:16px;
+    background:var(--surface);border:1px solid var(--border);touch-action:pan-y}
+  .wheel::-webkit-scrollbar{display:none}
+  .wheel ul{list-style:none;margin:0;padding:72px 0}
+  .wheel li{height:36px;display:flex;align-items:center;justify-content:center;
+    scroll-snap-align:center;font-size:19px;font-weight:600;color:var(--dim);cursor:pointer}
+  .wheel li.sel{color:var(--text);font-size:23px;font-weight:800}
+  .wheel-band{position:absolute;left:0;right:0;top:50%;height:36px;transform:translateY(-50%);
+    border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);
+    background:color-mix(in srgb,var(--accent) 10%,transparent);pointer-events:none}
+  .wheel-colon{align-self:center;font-size:24px;font-weight:800;padding-top:28px}
+  .time-dialog-btns{display:flex;gap:12px;margin-top:20px}
+  .time-dialog-btns .clear-btn{flex:1;min-height:52px;border-radius:16px;border:1px solid var(--border);
+    background:var(--surface);padding:12px 16px;font-size:15px;font-weight:700;color:var(--danger)}
+  .time-dialog-btns .ok-btn{flex:2;min-height:52px;border:0;border-radius:16px;background:var(--accent);
+    color:var(--on-accent);padding:12px 16px;font-size:16px;font-weight:700}
+  .plan-search{margin-bottom:16px}
+  .plan-results{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .plan-result{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:100%;
+    min-height:52px;border:1px solid color-mix(in srgb,var(--staff) 45%,transparent);
+    background:var(--surface);border-radius:14px;padding:10px 16px;text-align:left}
+  .plan-result .pname{flex:1 1 100%;font-size:15px;font-weight:700;line-height:1.45}
+  .plan-result .pprice{margin-left:auto;font-size:15px;font-weight:700;color:var(--staff);white-space:nowrap}
+  .plan-result .padd{font-size:12px;font-weight:700;color:#fff;background:var(--staff);
+    border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .plan-none{margin:10px 0 0;font-size:13px;color:var(--dim)}
+  .plan-result.match{border:2px solid var(--staff);background:var(--staff-bg)}
+  .plan-result .pmatch{font-size:11px;font-weight:800;color:var(--staff);
+    border:1px solid var(--staff);border-radius:999px;padding:2px 8px;white-space:nowrap}
   .hidden{display:none!important}
   .done{text-align:center;padding:40px 0 8px}
   .done .check{width:88px;height:88px;margin:0 auto;border-radius:50%;background:var(--accent);
@@ -190,7 +230,10 @@
           </div>
           <div class="field">
             <div class="field-label">撮影開始時間<span class="badge opt">任意</span></div>
-            <input class="input" type="time" id="shootTime" aria-label="撮影開始時間" />
+            <button type="button" class="time-btn" id="shootTimeBtn" aria-label="撮影開始時間を選ぶ">
+              <span id="shootTimeText" class="placeholder">時間を選ぶ</span>
+              <span class="chev">上下スワイプで選択 ▾</span>
+            </button>
           </div>
         </div>
         <div class="field">
@@ -209,21 +252,48 @@
         <h2 class="maru">ご予約者様のお名前</h2>
         <div class="field">
           <div class="field-label">フリガナ<span class="badge opt">任意</span></div>
-          <input class="input" id="customerFurigana" aria-label="フリガナ" placeholder="例：ミヤナガ ユウタ" />
+          <input class="input" id="customerFurigana" aria-label="フリガナ" placeholder="例：カワナ シュウ" />
         </div>
         <div class="field">
           <div class="field-label">お名前<span class="badge req">必須</span></div>
-          <input class="input big" id="customerName" aria-label="ご予約者様お名前" placeholder="例：宮鍋 優太" autocomplete="name" />
+          <div class="name-grid">
+            <div>
+              <div class="sub-label">苗字</div>
+              <input class="input big" id="customerSurname" aria-label="ご予約者様の苗字" placeholder="例：川名" autocomplete="family-name" />
+            </div>
+            <div>
+              <div class="sub-label">名前</div>
+              <input class="input big" id="customerGivenName" aria-label="ご予約者様のお名前" placeholder="例：修右" autocomplete="given-name" />
+            </div>
+          </div>
           <p class="error hidden" data-error="customerName"></p>
         </div>
         <div class="grid2">
           <div class="field">
             <div class="field-label">保護者1 お名前<span class="badge opt">任意</span></div>
-            <input class="input" id="guardian1" aria-label="保護者1お名前" />
+            <div class="name-grid">
+              <div>
+                <div class="sub-label">苗字</div>
+                <input class="input" id="guardian1Surname" aria-label="保護者1の苗字" placeholder="苗字" />
+              </div>
+              <div>
+                <div class="sub-label">名前</div>
+                <input class="input" id="guardian1GivenName" aria-label="保護者1のお名前" placeholder="名前" />
+              </div>
+            </div>
           </div>
           <div class="field">
             <div class="field-label">保護者2 お名前<span class="badge opt">任意</span></div>
-            <input class="input" id="guardian2" aria-label="保護者2お名前" />
+            <div class="name-grid">
+              <div>
+                <div class="sub-label">苗字</div>
+                <input class="input" id="guardian2Surname" aria-label="保護者2の苗字" placeholder="苗字" />
+              </div>
+              <div>
+                <div class="sub-label">名前</div>
+                <input class="input" id="guardian2GivenName" aria-label="保護者2のお名前" placeholder="名前" />
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -274,7 +344,6 @@
           <div class="field">
             <div class="field-label">携帯電話<span class="badge opt">任意</span></div>
             <input class="input" id="mobile" aria-label="携帯電話" type="tel" inputmode="tel" placeholder="090-0000-0000" autocomplete="tel" />
-            <p class="error hidden" data-error="phone"></p>
           </div>
           <div class="field">
             <div class="field-label">固定電話<span class="badge opt">任意</span></div>
@@ -291,8 +360,8 @@
         </div>
         <div class="field">
           <div class="field-label">ご来店のきっかけは何ですか？<span class="badge opt">任意</span></div>
-          <input class="input" id="referral" aria-label="ご来店のきっかけ" placeholder="例：紹介、ホームページ、イベント など" />
-          <p class="hint">別紙の選択肢から、または自由にご記入ください。</p>
+          <div class="chips" role="group" aria-label="ご来店のきっかけ" id="referralChips"></div>
+          <input class="input hidden" id="referralOther" aria-label="ご来店のきっかけ（その他）" placeholder="きっかけをご記入ください" style="margin-top:12px" />
         </div>
         <div class="field">
           <div class="field-label">写真の使用について<span class="badge opt">任意</span></div>
@@ -321,6 +390,12 @@
       </div>
       <section class="card staff-card">
         <h2 class="maru">料金明細</h2>
+        <div class="plan-search">
+          <div class="field-label">プラン・商品を検索して追加<span class="badge opt">任意</span></div>
+          <input class="input" id="planSearch" aria-label="プラン・商品検索" placeholder="例：七五三、バースデー、アルバム、着付け" autocomplete="off" />
+          <div class="plan-results" id="planResults"></div>
+          <p class="hint">候補をタップすると料金明細に追加されます。月・平日／土日祝で価格が変わるものは、撮影日に該当する候補が先に表示されます。下の欄への手入力もできます。</p>
+        </div>
         <div id="itemsList"></div>
         <button type="button" class="add-btn staff-add" id="addItemBtn">＋ 項目を追加する</button>
         <p class="hint" style="margin-top:12px">値引きは、マイナス金額の単価で項目を追加してください。</p>
@@ -369,7 +444,7 @@
         <div class="field">
           <label class="agree" id="agreeLabel">
             <input type="checkbox" id="agreed" aria-label="重要事項を了承しました" />
-            <span>お客様控え裏面の重要事項を確認し、了承しました。</span>
+            <span>お客様控え裏面の重要事項を確認し、了承しました。<span class="badge req" style="margin-left:8px">必須</span></span>
           </label>
           <p class="error hidden" data-error="agreed"></p>
         </div>
@@ -417,6 +492,31 @@
   <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
 </button>
 
+<div id="timeDialog" class="dialog-back hidden" role="dialog" aria-modal="true" aria-label="撮影開始時間を選ぶ">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h2 class="maru">撮影開始時間</h2>
+      <button type="button" class="close-btn" id="timeClose" aria-label="閉じる">×</button>
+    </div>
+    <p class="lbl" style="text-align:center;color:var(--dim);font-weight:600">時と分を上下にスワイプして選んでください（5分刻み）</p>
+    <div class="wheel-wrap">
+      <div class="wheel-col">
+        <p class="wheel-label">時</p>
+        <div class="wheel" id="hourWheel"><ul id="hourList"></ul><div class="wheel-band"></div></div>
+      </div>
+      <div class="wheel-colon">:</div>
+      <div class="wheel-col">
+        <p class="wheel-label">分</p>
+        <div class="wheel" id="minuteWheel"><ul id="minuteList"></ul><div class="wheel-band"></div></div>
+      </div>
+    </div>
+    <div class="time-dialog-btns">
+      <button type="button" class="clear-btn" id="timeClear">時間を消す</button>
+      <button type="button" class="ok-btn" id="timeOk">この時間にする</button>
+    </div>
+  </div>
+</div>
+
 <div id="requestDialog" class="dialog-back hidden" role="dialog" aria-modal="true" aria-label="改善リクエスト">
   <div class="dialog" id="requestDialogInner">
     <div class="dialog-head">
@@ -448,6 +548,97 @@ var STORES = ["千葉中央店","新松戸店","袖ヶ浦店","その他"];
 var SHOOT_TYPES = ["七五三","マタニティ","家族写真","お宮参り","初節句","100日記念","ベビーフォト","バースデー","入園・卒業","ハーフ成人式","成人式","イベント","その他"];
 var SHICHIGOSAN_AGES = ["3歳","5歳","7歳","その他"];
 var PREFECTURES = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+var REFERRALS = ["ホームページ","Instagram","ご紹介","通りがかり","三つ折りパンフ","リピーター","その他"];
+var PLAN_CATALOG = [
+  ["七五三・基本撮影（1〜6月・平日）", 34800, "m1-6w"], ["七五三・基本撮影（1〜6月・土日祝）", 39800, "m1-6h"],
+  ["七五三・基本撮影（7〜9月・平日）", 39800, "m7-9w"], ["七五三・基本撮影（7〜9月・土日祝）", 44800, "m7-9h"],
+  ["七五三・基本撮影（10〜12月・平日）", 44800, "m10-12w"], ["七五三・基本撮影（10〜12月・土日祝）", 49800, "m10-12h"],
+  ["七五三・パックSET（1月・平日）", 75000, "m1w"], ["七五三・パックSET（1月・土日祝）", 75000, "m1h"],
+  ["七五三・パックSET（2〜6月・平日）", 70000, "m2-6w"], ["七五三・パックSET（2〜6月・土日祝）", 75000, "m2-6h"],
+  ["七五三・パックSET（7〜9月・平日）", 75000, "m7-9w"], ["七五三・パックSET（7〜9月・土日祝）", 80000, "m7-9h"],
+  ["七五三・パックSET（10〜12月・平日）", 80000, "m10-12w"], ["七五三・パックSET（10〜12月・土日祝）", 85000, "m10-12h"],
+  ["七五三パックSET・2人同時追加（1〜9月・平日）", 25000, "m1-9w"], ["七五三パックSET・2人同時追加（1〜9月・土日祝）", 30000, "m1-9h"],
+  ["七五三パックSET・2人同時追加（10〜12月・平日）", 30000, "m10-12w"], ["七五三パックSET・2人同時追加（10〜12月・土日祝）", 35000, "m10-12h"],
+  ["お参りレンタル割引（1月・平日）", -10000, "m1w"], ["お参りレンタル割引（1月・土日祝）", -5000, "m1h"],
+  ["お参りレンタル割引（2〜3月・平日）", -15000, "m2-3w"], ["お参りレンタル割引（2〜3月・土日祝）", -10000, "m2-3h"],
+  ["お参りレンタル割引（4〜10月・平日）", -10000, "m4-10w"], ["お参りレンタル割引（4〜10月・土日祝）", -5000, "m4-10h"],
+  ["お参りレンタル割引（11月・平日）", -5000, "m11w"], ["お参りレンタル割引（11月・土日祝）", 0, "m11h"],
+  ["お参りレンタル割引（12月）", 0, "m12"], ["七五三・2人同時（平日）", 64800, "w"],
+  ["七五三・2人同時（土日祝）", 69800, "h"], ["七五三・3人（平日）", 89800, "w"],
+  ["七五三・3人（土日祝）", 94800, "h"], ["七五三以外・100カット（平日）", 39800, "w"],
+  ["七五三以外・100カット（土日祝）", 44800, "h"], ["七五三以外・2人同時（平日）", 64800, "w"],
+  ["七五三以外・2人同時（土日祝）", 69800, "h"], ["七五三以外・3人（平日）", 89800, "w"],
+  ["七五三以外・3人（土日祝）", 94800, "h"], ["50カット・2着（和装レンタルなし）（平日）", 34800, "w"],
+  ["50カット・2着（和装レンタルなし）（土日祝）", 37800, "h"], ["50カット・パックSET（平日）", 75000, "w"],
+  ["50カット・パックSET（土日祝）", 80000, "h"], ["30カット撮影（平日）", 24800, "w"],
+  ["30カット撮影（土日祝）", 29800, "h"], ["振袖撮影・着付け済み来店（平日）", 33500, "w"],
+  ["振袖撮影・着付け済み来店（土日祝）", 38500, "h"], ["振袖撮影・持込み（平日）", 43500, "w"],
+  ["振袖撮影・持込み（土日祝）", 48500, "h"], ["振袖撮影・レンタルあり（平日）", 43500, "w"],
+  ["振袖撮影・レンタルあり（土日祝）", 48500, "h"], ["バースデー100カット（スマッシュケーキ付き・全日）", 39800],
+  ["バースデー50カット（スマッシュケーキ付き）（平日）", 34800, "w"], ["バースデー50カット（スマッシュケーキ付き）（土日祝）", 37800, "h"],
+  ["お宮参り・100日祝い50カット（平日）", 34800, "w"], ["お宮参り・100日祝い50カット（土日祝）", 37800, "h"],
+  ["パパ・ママ和装（1人）", 10000], ["二十歳の集い当日・着付け", 19800],
+  ["二十歳の集い当日・ヘア", 5000], ["二十歳の集い当日・メイク", 6000],
+  ["データ再発行（30デイズ）", 9800], ["イベント・個別データ渡し", 1650],
+  ["イベント参加料", 500], ["イベントデータ5カット", 2500],
+  ["キャンバスA4Q（イベント用）", 9300], ["ハーフ成人式（30c）", 24800],
+  ["バースデー持込プラン（30カット）", 24800], ["バースデー洋装プラン（30カット）", 29800],
+  ["バースデー持洋プラン（50カット）", 34800], ["お宮参り撮影", 34800],
+  ["百日祝い撮影", 34800], ["プロフィール撮影", 24800],
+  ["パスポート・履歴書撮影", 3200], ["マタニティ撮影", 0],
+  ["マタニティ撮影（30c）", 24800], ["ニューボーン(30c)", 24800],
+  ["洋装2着目（七五三）", 1000], ["3歳着付け", 3000],
+  ["5歳7歳着付け", 6000], ["8歳12歳着付け", 8000],
+  ["主役ヘアセット（付け毛）", 0], ["主役ヘアセット（地毛）", 2500],
+  ["主役ヘアセット（日本髪）", 6500], ["兄弟洋装衣装代", 1000],
+  ["姉妹洋装衣装代（付け毛）", 2500], ["姉妹洋装衣装代（地毛）", 3500],
+  ["兄弟和装衣装代（2歳～4歳）", 3000], ["兄弟和装衣装代（5歳～7歳）", 6000],
+  ["兄弟和装衣装代（8歳～12歳）", 10000], ["姉妹和装衣装代（2歳～4歳・付け毛）", 4500],
+  ["姉妹和装衣装代（2歳～4歳・地毛）", 5500], ["姉妹和装衣装代（5歳～7歳・付け毛）", 7500],
+  ["姉妹和装衣装代（5歳～7歳・地毛）", 8500], ["姉妹和装衣装代（8歳～12歳・付け毛）", 11500],
+  ["姉妹和装衣装代（8歳～12歳・地毛）", 12500], ["大人和装（持込）", 8000],
+  ["大人和装持込着付け", 8000], ["大人和装持込着付け（別コード）", 8800],
+  ["地毛ヘアメイク（2歳～中学生）", 2500], ["ヘア（高校生以上）", 4000],
+  ["メイク（高校生以上）", 4000], ["8歳以上着付け", 11000],
+  ["お参りレンタル（7歳）", 30000], ["お参りレンタル（5歳）", 25000],
+  ["お参りレンタル（3歳）", 28000], ["地毛", 2500],
+  ["足袋", 800], ["たびのお守り", 1000],
+  ["日本髪※事前予約", 6500], ["付け毛", 1100],
+  ["クリスタルブック（16P）", 139000], ["クリスタルブック（14P）", 122000],
+  ["クリスタルブック（12P）", 105000], ["クリスタルブック（10P）", 88000],
+  ["クリスタルブック（16P）+ミニ1冊", 157500], ["クリスタルブック（14P）+ミニ1冊", 140500],
+  ["クリスタルブック（12P）+ミニ1冊", 123500], ["クリスタルブック（10P）+ミニ1冊", 106500],
+  ["クリスタルブック（16P）+ミニ2冊", 159000], ["クリスタルブック（14P）+ミニ2冊", 142000],
+  ["クリスタルブック（12P）+ミニ2冊", 125000], ["クリスタルブック（10P）+ミニ2冊", 108000],
+  ["プレミアムブック（20P）", 123500], ["プレミアムブック（18P）", 112000],
+  ["プレミアムブック（16P）", 100500], ["プレミアムブック（14P）", 89000],
+  ["プレミアムブック（12P）", 77500], ["プレミアムブック（10P）", 66000],
+  ["プレミアムブック（20P）+ミニ1冊", 137000], ["プレミアムブック（18P）+ミニ1冊", 125500],
+  ["プレミアムブック（16P）+ミニ1冊", 114000], ["プレミアムブック（14P）+ミニ1冊", 102500],
+  ["プレミアムブック（12P）+ミニ1冊", 91000], ["プレミアムブック（10P）+ミニ1冊", 79500],
+  ["プレミアムブック（20P）+ミニ2冊", 138500], ["プレミアムブック（18P）+ミニ2冊", 127000],
+  ["プレミアムブック（16P）+ミニ2冊", 115500], ["プレミアムブック（14P）+ミニ2冊", 104000],
+  ["プレミアムブック（12P）+ミニ2冊", 92500], ["プレミアムブック（10P）+ミニ2冊", 81000],
+  ["cotowa（8P）", 59000], ["cotowa（6P）", 48000],
+  ["cotowa（8P）＋ミニ1冊", 72500], ["cotowa（6P）＋ミニ1冊", 61500],
+  ["cotowa（8P）＋ミニ2冊", 74000], ["cotowa（6P）＋ミニ2冊", 63000],
+  ["バースデーブック", 24800], ["スクエアアルバム（6P）", 39000],
+  ["スクエアアルバム（8P）", 49000], ["スクエアアルバム（10P）", 59000],
+  ["スクエアアルバム（6P）+ミニ1冊", 52500], ["スクエアアルバム（8P）+ミニ1冊", 62500],
+  ["スクエアアルバム（10P）+ミニ1冊", 72500], ["スクエアアルバム（6P）+ミニ2冊", 54000],
+  ["スクエアアルバム（8P）+ミニ2冊", 64000], ["スクエアアルバム（10P）+ミニ2冊", 74000],
+  ["データディスク代", 1650], ["ラミカード", 19800],
+  ["フォトミルフィーユ", 19800], ["キャンバスプリント", 26500],
+  ["ミニキャンバスセット", 24800], ["ギャラリーボックス", 41800],
+  ["ギャラリーボックス（スクエア）", 41800], ["30Qパネル", 57800],
+  ["30Qボードブック", 41800], ["データ50カット（ハーフ成人式）", 5500],
+  ["六切単台紙", 12000], ["六切2面台紙", 18000],
+  ["六切3面台紙", 24000], ["七五三幸せセット", 329000],
+  ["幸せセット", 218000], ["フォトフラット", 19800],
+  ["データ（30カット）", 11000], ["LINEスタンプ（自由メッセージ）", 5980],
+  ["LINEスタンプ（固定メッセージ）", 3980], ["スライドショー", 9800],
+  ["キャンバス（中）", 22800], ["ｐａｓｔａ", 19800]
+];
 var STEPS = ["お客様情報","お子様情報","スタッフ欄","確認・サイン"];
 var NEXT_LABELS = ["次へ：お子様情報 →","次へ：スタッフ記入欄へ →","次へ：お客様の確認・サインへ →"];
 
@@ -458,10 +649,11 @@ function todayLocal(){
 function emptyChild(){return{furigana:"",romaji:"",name:"",gender:"",birthDate:""};}
 function emptyForm(){return{
   shootDate:todayLocal(),shootTime:"",staffName:"",store:"",storeOther:"",
-  customerFurigana:"",customerName:"",guardian1:"",guardian2:"",
+  customerFurigana:"",customerSurname:"",customerGivenName:"",
+  guardian1Surname:"",guardian1GivenName:"",guardian2Surname:"",guardian2GivenName:"",
   shootTypes:[],shichigosanAges:[],maternityDue:"",shootOther:"",
   postalCode:"",prefecture:"千葉県",address:"",building:"",landline:"",mobile:"",
-  visitType:"",referral:"",photoUse:"",postcard:"",
+  visitType:"",referral:"",referralOther:"",photoUse:"",postcard:"",
   children:[emptyChild()],priceItems:[{label:"",qty:"1",unitPrice:""}],
   todayAmount:"",todayMethod:"",deliveryAmount:"",deliveryMethod:"",
   remarks:"",agreed:false,signature:[]
@@ -503,6 +695,12 @@ function itemSubtotal(item){
 function totalAmount(){return data.priceItems.reduce(function(s,i){return s+itemSubtotal(i);},0);}
 function formatYen(n){return n.toLocaleString("ja-JP");}
 function effectiveStore(){return data.store==="その他"?data.storeOther:data.store;}
+function fullName(surname,given){return [surname.trim(),given.trim()].filter(Boolean).join(" ");}
+function customerFullName(){return fullName(data.customerSurname,data.customerGivenName);}
+function referralLabel(){
+  if(data.referral==="その他")return data.referralOther.trim()?"その他（"+data.referralOther.trim()+"）":"その他";
+  return data.referral;
+}
 function shootTypesLabel(){
   return data.shootTypes.map(function(t){
     if(t==="七五三"&&data.shichigosanAges.length)return "七五三（"+data.shichigosanAges.join("・")+"）";
@@ -551,6 +749,8 @@ function refreshStep0(){
       refreshStep0();
     });
   singleChips("visitTypeChips",["ご新規","リピーター"],"visitType");
+  singleChips("referralChips",REFERRALS,"referral");
+  $("referralOther").classList.toggle("hidden",data.referral!=="その他");
   singleChips("photoUseChips",["全員可能","お子様のみ可能","不可能"],"photoUse");
   singleChips("postcardChips",["可能","不可能"],"postcard");
 }
@@ -654,12 +854,159 @@ function updateTotals(){
   }else warn.classList.add("hidden");
 }
 
+/* ---------- plan search ---------- */
+function normalizeSearch(s){
+  return String(s||"").toLowerCase()
+    .replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);})
+    .replace(/[０-９ａ-ｚ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+    .replace(/[\s　・（）()〜~+\-]/g,"");
+}
+function planCondMatches(cond){
+  if(!cond)return false;
+  var p=parseDate(data.shootDate); if(!p)return false;
+  var m=/^m(\d+)(?:-(\d+))?([wh])?$/.exec(cond);
+  var dayCond=null;
+  if(m){
+    var from=+m[1],to=m[2]?+m[2]:from;
+    if(p.m<from||p.m>to)return false;
+    dayCond=m[3]||null;
+  }else if(cond==="w"||cond==="h")dayCond=cond;
+  else return false;
+  if(!dayCond)return true;
+  var dow=new Date(p.y,p.m-1,p.d).getDay();
+  var weekend=(dow===0||dow===6);
+  return dayCond==="h"?weekend:!weekend;
+}
+function renderPlanResults(){
+  var box=$("planResults"); if(!box)return;
+  var q=normalizeSearch($("planSearch").value);
+  box.innerHTML="";
+  if(!q)return;
+  var hits=PLAN_CATALOG.filter(function(p){return normalizeSearch(p[0]).indexOf(q)>=0;});
+  hits.sort(function(a,b){
+    return (planCondMatches(b[2])?1:0)-(planCondMatches(a[2])?1:0);
+  });
+  hits=hits.slice(0,20);
+  if(!hits.length){
+    var p=document.createElement("p"); p.className="plan-none";
+    p.textContent="候補が見つかりませんでした。下の欄に手入力してください。";
+    box.appendChild(p); return;
+  }
+  hits.forEach(function(plan){
+    var match=planCondMatches(plan[2]);
+    var b=document.createElement("button");
+    b.type="button"; b.className="plan-result"+(match?" match":"");
+    b.setAttribute("aria-label",plan[0]+" ¥"+formatYen(plan[1])+" を追加");
+    b.innerHTML='<span class="pname">'+esc(plan[0])+'</span>'+
+      (match?'<span class="pmatch">撮影日に該当</span>':"")+
+      '<span class="pprice">¥'+formatYen(plan[1])+'</span><span class="padd">＋ 追加</span>';
+    b.addEventListener("click",function(){addPlan(plan[0],plan[1]);});
+    box.appendChild(b);
+  });
+}
+function addPlan(label,price){
+  var existing=null;
+  data.priceItems.forEach(function(i){if(i.label.trim()===label)existing=i;});
+  if(existing){
+    existing.qty=String((parseAmount(existing.qty)||0)+1);
+  }else{
+    var empty=null;
+    data.priceItems.forEach(function(i){if(!empty&&!i.label.trim()&&!i.unitPrice.trim())empty=i;});
+    if(empty){empty.label=label;empty.qty="1";empty.unitPrice=String(price);}
+    else if(data.priceItems.length<12)data.priceItems.push({label:label,qty:"1",unitPrice:String(price)});
+    else{notice("料金明細は12項目までです。不要な項目を削除してください。");return;}
+  }
+  $("planSearch").value="";
+  renderPlanResults();
+  renderItems(); updateTotals();
+  notice(label+" を料金明細に追加しました。");
+}
+
+/* ---------- time wheel ---------- */
+var wheelHour=10,wheelMinute=0;
+function pad2(n){return String(n).padStart(2,"0");}
+function updateTimeButton(){
+  var el=$("shootTimeText");
+  if(data.shootTime){el.textContent=data.shootTime+" 〜";el.classList.remove("placeholder");}
+  else{el.textContent="時間を選ぶ";el.classList.add("placeholder");}
+}
+function buildWheel(listId,values,pad){
+  var ul=$(listId); ul.innerHTML="";
+  values.forEach(function(v,i){
+    var li=document.createElement("li");
+    li.textContent=pad?pad2(v):String(v);
+    li.setAttribute("data-index",i);
+    li.addEventListener("click",function(){
+      var wheel=ul.parentNode;
+      wheel.scrollTo({top:i*36,behavior:"smooth"});
+    });
+    ul.appendChild(li);
+  });
+}
+function markWheel(listId,index){
+  var items=$(listId).children;
+  for(var i=0;i<items.length;i++)items[i].classList.toggle("sel",i===index);
+}
+function wheelIndex(wheel,count){
+  return Math.min(count-1,Math.max(0,Math.round(wheel.scrollTop/36)));
+}
+function initTimePicker(){
+  var hours=[],minutes=[],i;
+  for(i=0;i<24;i++)hours.push(i);
+  for(i=0;i<60;i+=5)minutes.push(i);
+  buildWheel("hourList",hours,false);
+  buildWheel("minuteList",minutes,true);
+  var hw=$("hourWheel"),mw=$("minuteWheel"),timer=null;
+  function onScroll(){
+    wheelHour=wheelIndex(hw,24);
+    wheelMinute=wheelIndex(mw,12)*5;
+    markWheel("hourList",wheelHour);
+    markWheel("minuteList",wheelMinute/5);
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      hw.scrollTo({top:wheelHour*36,behavior:"smooth"});
+      mw.scrollTo({top:(wheelMinute/5)*36,behavior:"smooth"});
+    },140);
+  }
+  hw.addEventListener("scroll",onScroll,{passive:true});
+  mw.addEventListener("scroll",onScroll,{passive:true});
+  $("shootTimeBtn").addEventListener("click",function(){
+    var m=/^(\d{1,2}):(\d{2})$/.exec(data.shootTime||"");
+    wheelHour=m?+m[1]:10;
+    wheelMinute=m?Math.round(+m[2]/5)*5%60:0;
+    $("timeDialog").classList.remove("hidden");
+    void hw.offsetHeight;
+    hw.scrollTop=wheelHour*36;
+    mw.scrollTop=(wheelMinute/5)*36;
+    markWheel("hourList",wheelHour);
+    markWheel("minuteList",wheelMinute/5);
+    setTimeout(function(){
+      if($("timeDialog").classList.contains("hidden"))return;
+      if(Math.abs(hw.scrollTop-wheelHour*36)>2)hw.scrollTop=wheelHour*36;
+      if(Math.abs(mw.scrollTop-(wheelMinute/5)*36)>2)mw.scrollTop=(wheelMinute/5)*36;
+    },80);
+  });
+  function close(){$("timeDialog").classList.add("hidden");}
+  $("timeClose").addEventListener("click",close);
+  $("timeDialog").addEventListener("click",function(e){if(e.target===$("timeDialog"))close();});
+  $("timeClear").addEventListener("click",function(){
+    data.shootTime=""; updateTimeButton(); close();
+  });
+  $("timeOk").addEventListener("click",function(){
+    wheelHour=wheelIndex(hw,24);
+    wheelMinute=wheelIndex(mw,12)*5;
+    data.shootTime=pad2(wheelHour)+":"+pad2(wheelMinute);
+    updateTimeButton(); close();
+  });
+  updateTimeButton();
+}
+
 /* ---------- confirm ---------- */
 function summaryRows(){
   var rows=[
     ["撮影日",(data.shootDate?formatDateJa(data.shootDate):"未入力")+(data.shootTime?" "+data.shootTime+"〜":"")],
     ["撮影店舗",effectiveStore()||"未入力"],
-    ["お名前",data.customerName?data.customerName+" 様":"未入力"],
+    ["お名前",customerFullName()?customerFullName()+" 様":"未入力"],
     ["撮影内容",shootTypesLabel()||"未入力"],
     ["合計（税込）","¥"+formatYen(totalAmount())]
   ];
@@ -708,8 +1055,8 @@ function setErrors(errors){
     else el.classList.add("hidden");
   });
   $("shootDate").classList.toggle("err",!!errors.shootDate);
-  $("customerName").classList.toggle("err",!!errors.customerName);
-  $("mobile").classList.toggle("err",!!errors.phone);
+  $("customerSurname").classList.toggle("err",!!errors.customerName&&!data.customerSurname.trim());
+  $("customerGivenName").classList.toggle("err",!!errors.customerName&&!data.customerGivenName.trim());
 }
 function validateStep(target){
   var errors={};
@@ -717,9 +1064,10 @@ function validateStep(target){
     if(!data.shootDate)errors.shootDate="撮影日を選んでください";
     if(!data.store)errors.store="撮影店舗を選んでください";
     if(data.store==="その他"&&!data.storeOther.trim())errors.store="店舗名を入力してください";
-    if(!data.customerName.trim())errors.customerName="お名前を入力してください";
+    if(!data.customerSurname.trim()||!data.customerGivenName.trim())
+      errors.customerName="苗字と名前の両方を入力してください";
     if(data.shootTypes.length===0)errors.shootTypes="撮影内容を1つ以上選んでください";
-    if(!data.mobile.trim()&&!data.landline.trim())errors.phone="携帯電話か固定電話のどちらかを入力してください";
+    /* 任意項目（時間・電話番号・住所・きっかけ等）は空欄のまま進める */
   }
   if(target===3){
     if(!data.agreed)errors.agreed="重要事項をご確認のうえ、チェックをお願いします";
@@ -815,16 +1163,23 @@ function buildPayload(){
     time:data.shootTime,
     store:effectiveStore(),
     staff:data.staffName.trim(),
-    surname:data.customerName.trim(),
-    parent1:data.guardian1.trim(),
-    parent2:data.guardian2.trim(),
+    surname:customerFullName(),
+    familyName:data.customerSurname.trim(),
+    givenName:data.customerGivenName.trim(),
+    parent1:fullName(data.guardian1Surname,data.guardian1GivenName),
+    parent1FamilyName:data.guardian1Surname.trim(),
+    parent1GivenName:data.guardian1GivenName.trim(),
+    parent2:fullName(data.guardian2Surname,data.guardian2GivenName),
+    parent2FamilyName:data.guardian2Surname.trim(),
+    parent2GivenName:data.guardian2GivenName.trim(),
     furigana:data.customerFurigana.trim(),
     postal:data.postalCode.trim(),
     address:address,
     phone:phones.join(" / "),
     shootType:shootTypesLabel(),
+    maternityDue:data.shootTypes.indexOf("マタニティ")>=0?data.maternityDue:"",
     visitType:data.visitType,
-    trigger:data.referral.trim(),
+    trigger:referralLabel(),
     photoUse:data.photoUse,
     postcard:data.postcard,
     children:data.children
@@ -1011,13 +1366,16 @@ function bindText(id,key){
 }
 function syncInputsFromData(){
   $("shootDate").value=data.shootDate;
-  $("shootTime").value=data.shootTime;
+  updateTimeButton();
   $("storeOther").value=data.storeOther;
   $("staffName").value=data.staffName;
   $("customerFurigana").value=data.customerFurigana;
-  $("customerName").value=data.customerName;
-  $("guardian1").value=data.guardian1;
-  $("guardian2").value=data.guardian2;
+  $("customerSurname").value=data.customerSurname;
+  $("customerGivenName").value=data.customerGivenName;
+  $("guardian1Surname").value=data.guardian1Surname;
+  $("guardian1GivenName").value=data.guardian1GivenName;
+  $("guardian2Surname").value=data.guardian2Surname;
+  $("guardian2GivenName").value=data.guardian2GivenName;
   $("maternityDue").value=data.maternityDue;
   $("shootOther").value=data.shootOther;
   $("postalCode").value=data.postalCode;
@@ -1026,7 +1384,9 @@ function syncInputsFromData(){
   $("building").value=data.building;
   $("mobile").value=data.mobile;
   $("landline").value=data.landline;
-  $("referral").value=data.referral;
+  $("referralOther").value=data.referralOther;
+  $("planSearch").value="";
+  renderPlanResults();
   $("todayAmount").value=data.todayAmount;
   $("deliveryAmount").value=data.deliveryAmount;
   $("remarks").value=data.remarks;
@@ -1039,9 +1399,11 @@ function init(){
     return '<option value="'+esc(p)+'">'+esc(p)+"</option>";
   }).join("");
 
-  ["shootTime","storeOther","staffName","customerFurigana","customerName","guardian1",
-   "guardian2","maternityDue","shootOther","postalCode","address","building","mobile",
-   "landline","referral","remarks"].forEach(function(id){bindText(id,id);});
+  ["storeOther","staffName","customerFurigana","customerSurname","customerGivenName",
+   "guardian1Surname","guardian1GivenName","guardian2Surname","guardian2GivenName",
+   "maternityDue","shootOther","postalCode","address","building","mobile",
+   "landline","referralOther","remarks"].forEach(function(id){bindText(id,id);});
+  $("planSearch").addEventListener("input",renderPlanResults);
   $("shootDate").addEventListener("input",function(){data.shootDate=this.value;});
   $("prefecture").addEventListener("change",function(){data.prefecture=this.value;});
   $("postalCode").addEventListener("blur",function(){
@@ -1089,6 +1451,7 @@ function init(){
     goToStep(0);
   });
 
+  initTimePicker();
   syncInputsFromData();
   refreshStep0();
   renderChildren();
