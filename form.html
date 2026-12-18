@@ -193,6 +193,21 @@
   .plan-result.match{border:2px solid var(--staff);background:var(--staff-bg)}
   .plan-result .pmatch{font-size:11px;font-weight:800;color:var(--staff);
     border:1px solid var(--staff);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .complete-card{text-align:center;padding:32px 20px}
+  .complete-card .check{width:72px;height:72px;margin:0 auto;border-radius:50%;
+    background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center}
+  .complete-card h2{font-size:24px;margin:18px 0 0}
+  .complete-card p{margin:10px auto 0;max-width:480px;font-size:15px;line-height:1.8;color:var(--dim)}
+  .complete-card .note{margin-top:16px}
+  .item-results{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .item-results:empty{margin-top:0}
+  .item-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    font-size:13px;font-weight:700;color:var(--staff)}
+  .item-results-close{min-height:36px;border:1px solid var(--border);background:var(--surface);
+    border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700;color:var(--dim)}
+  .submit-error .copy-btn{margin-top:12px;min-height:48px;border-radius:12px;
+    border:1px solid var(--border);background:var(--surface);padding:8px 18px;
+    font-size:14px;font-weight:700}
   .hidden{display:none!important}
   .done{text-align:center;padding:40px 0 8px}
   .done .check{width:88px;height:88px;margin:0 auto;border-radius:50%;background:var(--accent);
@@ -243,7 +258,7 @@
       <p class="brand">PIC photo &amp; cinema</p>
       <h1 class="maru">撮影申込書</h1>
       <p class="lead">紙の申込書と同じ項目を、タブレットやスマートフォンで入力できます。<br />
-      お子様情報の入力後に内容確認と手書きサインをお願いします。その後、スタッフが撮影日時・料金を入力して送信します。</p>
+      お子様情報の入力後に重要事項のご確認と手書きサインをお願いします。その後、スタッフが撮影日時・料金を入力して送信します。</p>
     </header>
 
     <ol class="steps" aria-label="入力ステップ" id="stepTabs"></ol>
@@ -349,6 +364,11 @@
           <div class="field-label">ご来店区分<span class="badge opt">任意</span></div>
           <div class="chips" role="group" aria-label="ご来店区分" id="visitTypeChips"></div>
         </div>
+        <div class="field hidden" id="repeaterCategoryField">
+          <div class="field-label">リピーターの撮影区分<span class="badge opt">任意</span></div>
+          <div class="chips" role="group" aria-label="リピーターの撮影区分" id="repeaterCategoryChips"></div>
+          <p class="hint">イベント撮影か、本番撮影かをお選びください。</p>
+        </div>
         <div class="field">
           <div class="field-label">ご来店のきっかけは何ですか？<span class="badge opt">任意</span></div>
           <div class="chips" role="group" aria-label="ご来店のきっかけ" id="referralChips"></div>
@@ -368,13 +388,17 @@
     <!-- STEP 1 -->
     <div id="step1" class="hidden">
       <p class="intro">撮影されるお子様の情報をお願いします（最大4名まで）。<br />
-      入力が終わったら、この下で内容確認とサインをお願いします。</p>
+      入力が終わったら、この下で重要事項のご確認とサインをお願いします。</p>
       <div id="childrenList"></div>
       <button type="button" class="add-btn" id="addChildBtn"></button>
 
-      <section class="card">
-        <h2 class="maru">お申し込み内容の確認</h2>
-        <dl class="summary" id="confirmList"></dl>
+      <section class="card complete-card">
+        <div class="check" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <h2 class="maru">申込書の記入はここまでです</h2>
+        <p>ご記入ありがとうございました。<br />
+        最後に、下の重要事項をご確認のうえサインをお願いします。サインが終わったらスタッフへお渡しください。</p>
         <p class="note">※撮影日時・料金は、この後のスタッフ記入欄でスタッフが入力します。商品のキャンセルは翌営業日18:00までの受付となります。</p>
       </section>
       <section class="card">
@@ -430,12 +454,7 @@
       </section>
       <section class="card staff-card">
         <h2 class="maru">料金明細</h2>
-        <div class="plan-search">
-          <div class="field-label">プラン・商品を検索して追加<span class="badge opt">任意</span></div>
-          <input class="input" id="planSearch" aria-label="プラン・商品検索" placeholder="例：七五三、バースデー、アルバム、着付け" autocomplete="off" />
-          <div class="plan-results" id="planResults"></div>
-          <p class="hint">候補をタップすると料金明細に追加されます。月・平日／土日祝で価格が変わるものは、撮影日に該当する候補が先に表示されます。追加した後も、各行の名称・単価・数量は自由に書き換えられます。</p>
-        </div>
+        <p class="hint" style="margin:0 0 16px;font-size:13px;line-height:1.7">各項目の名称欄に文字を入れると候補が検索されます。候補をタップすると、その項目に名称と料金が反映されます。候補にないものは、そのまま名称を打って単価を手入力してください。月・平日／土日祝で価格が変わるものは、撮影日に該当する候補が先に表示されます。</p>
         <div id="itemsList"></div>
         <button type="button" class="add-btn staff-add" id="addItemBtn">＋ カスタム項目を追加する（名称・料金を自由入力）</button>
         <p class="hint" style="margin-top:12px">カスタム項目は、プラン名の文字も料金も自由に設定できます。</p>
@@ -491,7 +510,8 @@
       <div class="submit-error hidden" id="submitError" role="alert">
         <p class="t">送信できませんでした</p>
         <p id="submitErrorDetail"></p>
-        <p style="margin-top:8px">入力内容はそのまま残っています。下の「再送する」を押してもう一度お試しください。</p>
+        <p style="margin-top:8px">入力内容はそのまま残っています。下の「再送する」を押してもう一度お試しください。再送しても送れない場合は、入力内容をコピーして控えてください。</p>
+        <button type="button" class="copy-btn" id="copySubmitBtn">入力内容をコピーする</button>
       </div>
       <section class="card">
         <h2 class="maru">最終確認</h2>
@@ -694,7 +714,7 @@ function emptyForm(){return{
   guardian1GivenName:"",guardian2GivenName:"",
   shootTypes:[],shichigosanAges:[],maternityDue:"",shootOther:"",
   postalCode:"",prefecture:"千葉県",address:"",building:"",landline:"",mobile:"",
-  visitType:"",referral:"",referralOther:"",photoUse:"",postcard:"",
+  visitType:"",repeaterShootCategory:"",referral:"",referralOther:"",photoUse:"",postcard:"",
   children:[emptyChild()],priceItems:[{label:"",qty:"1",unitPrice:""}],discountAmount:"",
   todayAmount:"",todayMethod:"",deliveryAmount:"",deliveryMethod:"",
   remarks:"",agreed:false,signature:[]
@@ -800,7 +820,21 @@ function refreshStep0(){
       if(i>=0)data.shichigosanAges.splice(i,1); else data.shichigosanAges.push(o);
       refreshStep0();
     });
-  singleChips("visitTypeChips",["ご新規","リピーター"],"visitType");
+  renderChips("visitTypeChips",["ご新規","リピーター"],
+    function(o){return data.visitType===o;},
+    function(o){
+      data.visitType=(data.visitType===o?"":o);
+      if(data.visitType!=="リピーター")data.repeaterShootCategory="";
+      refreshStep0();
+    });
+  $("repeaterCategoryField").classList.toggle("hidden",data.visitType!=="リピーター");
+  renderChips("repeaterCategoryChips",
+    ["イベント（テディベア・クリスマスなど）","本番撮影（七五三・バースデーなど）"],
+    function(o){return data.repeaterShootCategory===o;},
+    function(o){
+      data.repeaterShootCategory=(data.repeaterShootCategory===o?"":o);
+      refreshStep0();
+    });
   singleChips("referralChips",REFERRALS,"referral");
   $("referralOther").classList.toggle("hidden",data.referral!=="その他");
   singleChips("photoUseChips",["全員可能","お子様のみ可能","不可能"],"photoUse");
@@ -845,13 +879,11 @@ function renderChildren(){
     input.addEventListener("input",function(){
       data.children[+input.getAttribute("data-child")][input.getAttribute("data-key")]=input.value;
       if(input.getAttribute("data-key")==="birthDate")renderChildren();
-      if(input.getAttribute("data-key")==="name")renderSummary($("confirmList"),false);
     });
   });
   box.querySelectorAll("[data-del-child]").forEach(function(btn){
     btn.addEventListener("click",function(){
       data.children.splice(+btn.getAttribute("data-del-child"),1); renderChildren();
-      renderSummary($("confirmList"),false);
     });
   });
   var add=$("addChildBtn");
@@ -867,11 +899,12 @@ function renderItems(){
   data.priceItems.forEach(function(item,i){
     var div=document.createElement("div"); div.className="item-box";
     div.innerHTML=
-      '<div class="sub-label">名称（自由に入力・変更できます）</div>'+
+      '<div class="sub-label">名称（検索できます・候補にないものはそのまま入力）</div>'+
       '<div class="item-top">'+
-        '<input class="input" data-item="'+i+'" data-key="label" aria-label="項目'+(i+1)+'の名称" placeholder="プラン名・項目名を自由に入力" value="'+esc(item.label)+'">'+
+        '<input class="input" data-item="'+i+'" data-key="label" aria-label="項目'+(i+1)+'の名称" placeholder="例：七五三、バースデー、アルバム" autocomplete="off" value="'+esc(item.label)+'">'+
         (data.priceItems.length>1?'<button type="button" class="del-btn" data-del-item="'+i+'" aria-label="項目'+(i+1)+'を削除">削除</button>':"")+
       '</div>'+
+      '<div class="item-results" id="itemResults'+i+'"></div>'+
       '<div class="item-nums">'+
         '<div class="field"><div class="field-label">数量</div>'+
         '<input class="input right" data-item="'+i+'" data-key="qty" aria-label="項目'+(i+1)+'数量" inputmode="numeric" value="'+esc(item.qty)+'"></div>'+
@@ -887,7 +920,13 @@ function renderItems(){
       data.priceItems[i][input.getAttribute("data-key")]=input.value;
       $("subtotal"+i).textContent="¥"+formatYen(itemSubtotal(data.priceItems[i]));
       updateTotals();
+      if(input.getAttribute("data-key")==="label")renderItemResults(i);
     });
+    if(input.getAttribute("data-key")==="label"){
+      input.addEventListener("focus",function(){
+        if(input.value.trim())renderItemResults(+input.getAttribute("data-item"));
+      });
+    }
   });
   box.querySelectorAll("[data-del-item]").forEach(function(btn){
     btn.addEventListener("click",function(){
@@ -937,49 +976,48 @@ function planCondMatches(cond){
   var weekend=(dow===0||dow===6);
   return dayCond==="h"?weekend:!weekend;
 }
-function renderPlanResults(){
-  var box=$("planResults"); if(!box)return;
-  var q=normalizeSearch($("planSearch").value);
+function renderItemResults(i){
+  var box=$("itemResults"+i); if(!box)return;
+  var q=normalizeSearch(data.priceItems[i].label);
   box.innerHTML="";
   if(!q)return;
   var hits=PLAN_CATALOG.filter(function(p){return normalizeSearch(p[0]).indexOf(q)>=0;});
   hits.sort(function(a,b){
     return (planCondMatches(b[2])?1:0)-(planCondMatches(a[2])?1:0);
   });
-  hits=hits.slice(0,20);
+  hits=hits.slice(0,12);
+  var head=document.createElement("div"); head.className="item-results-head";
+  head.innerHTML="<span>"+(hits.length?"候補をタップするとこの項目に名称と料金が反映されます":"候補がありません")+"</span>";
+  var close=document.createElement("button");
+  close.type="button"; close.className="item-results-close"; close.textContent="候補を閉じる";
+  close.setAttribute("aria-label","項目"+(i+1)+"の候補を閉じる");
+  close.addEventListener("click",function(){box.innerHTML="";});
+  head.appendChild(close);
+  box.appendChild(head);
   if(!hits.length){
     var p=document.createElement("p"); p.className="plan-none";
-    p.textContent="候補が見つかりませんでした。下の欄に手入力してください。";
+    p.textContent="候補にないものは、そのまま名称として入力できます。下の単価欄に料金を手入力してください。";
     box.appendChild(p); return;
   }
   hits.forEach(function(plan){
     var match=planCondMatches(plan[2]);
     var b=document.createElement("button");
     b.type="button"; b.className="plan-result"+(match?" match":"");
-    b.setAttribute("aria-label",plan[0]+" ¥"+formatYen(plan[1])+" を追加");
+    b.setAttribute("aria-label",plan[0]+" ¥"+formatYen(plan[1])+" を項目"+(i+1)+"に反映");
     b.innerHTML='<span class="pname">'+esc(plan[0])+'</span>'+
       (match?'<span class="pmatch">撮影日に該当</span>':"")+
-      '<span class="pprice">¥'+formatYen(plan[1])+'</span><span class="padd">＋ 追加</span>';
-    b.addEventListener("click",function(){addPlan(plan[0],plan[1]);});
+      '<span class="pprice">¥'+formatYen(plan[1])+'</span><span class="padd">この項目に反映</span>';
+    b.addEventListener("click",function(){applyPlanToItem(i,plan[0],plan[1]);});
     box.appendChild(b);
   });
 }
-function addPlan(label,price){
-  var existing=null;
-  data.priceItems.forEach(function(i){if(i.label.trim()===label)existing=i;});
-  if(existing){
-    existing.qty=String((parseAmount(existing.qty)||0)+1);
-  }else{
-    var empty=null;
-    data.priceItems.forEach(function(i){if(!empty&&!i.label.trim()&&!i.unitPrice.trim())empty=i;});
-    if(empty){empty.label=label;empty.qty="1";empty.unitPrice=String(price);}
-    else if(data.priceItems.length<12)data.priceItems.push({label:label,qty:"1",unitPrice:String(price)});
-    else{notice("料金明細は12項目までです。不要な項目を削除してください。");return;}
-  }
-  $("planSearch").value="";
-  renderPlanResults();
+function applyPlanToItem(i,label,price){
+  var item=data.priceItems[i]; if(!item)return;
+  item.label=label;
+  item.unitPrice=String(price);
+  if(!item.qty.trim()||parseAmount(item.qty)===0)item.qty="1";
   renderItems(); updateTotals();
-  notice(label+" を料金明細に追加しました。");
+  notice(label+"（¥"+formatYen(price)+"）を項目"+(i+1)+"に反映しました。");
 }
 
 /* ---------- time wheel ---------- */
@@ -1072,6 +1110,9 @@ function summaryRows(final){
   rows.push(["保護者1",customerFullName()?customerFullName()+" 様":"未入力"]);
   if(guardian2FullName())rows.push(["保護者2",guardian2FullName()+" 様"]);
   rows.push(["撮影内容",shootTypesLabel()||"未入力"]);
+  if(data.visitType)rows.push(["ご来店区分",
+    data.visitType==="リピーター"&&data.repeaterShootCategory
+      ?"リピーター（"+data.repeaterShootCategory+"）":data.visitType]);
   rows.push(["お子様",childrenLabel()]);
   if(final){
     rows.push(["小計","¥"+formatYen(subtotalAmount())]);
@@ -1107,7 +1148,7 @@ function goToStep(i){
   step=i;
   [0,1,2,3].forEach(function(n){$("step"+n).classList.toggle("hidden",n!==step);});
   renderStepTabs();
-  if(step===1){renderChildren();renderSummary($("confirmList"),false);drawSignature();}
+  if(step===1){renderChildren();drawSignature();}
   if(step===2){renderItems();refreshStep2();}
   if(step===3){renderSummary($("finalList"),true);renderSignStatus();}
   var back=$("backBtn"),next=$("nextBtn");
@@ -1265,6 +1306,9 @@ function buildPayload(){
     shootType:shootTypesLabel(),
     maternityDue:data.shootTypes.indexOf("マタニティ")>=0?data.maternityDue:"",
     visitType:data.visitType,
+    repeaterShootCategory:data.visitType==="リピーター"?data.repeaterShootCategory:"",
+    repeaterCategory:data.visitType==="リピーター"?data.repeaterShootCategory:"",
+    shootCategory:data.visitType==="リピーター"?data.repeaterShootCategory:"",
     trigger:referralLabel(),
     photoUse:data.photoUse,
     postcard:data.postcard,
@@ -1337,7 +1381,7 @@ function submitForm(){
     if(parsed&&parsed.ok===false)
       throw new Error("受付側でエラーになりました"+(parsed.error||parsed.message?"："+(parsed.error||parsed.message):""));
     if(!parsed&&(/access denied|you need access|sign in|ログイン|権限/i.test(trimmed)||/^</.test(trimmed)))
-      throw new Error("Google側で受付が拒否されました（承認・公開設定の可能性があります）。応答："+(responseSnippet(trimmed)||"HTMLページが返りました"));
+      throw new Error("原因：Google側で受付が拒否されました。受付用スクリプトの承認・公開設定（アクセスできるユーザーを「全員」にすること）が未完了の可能性が高いです。設定が終わるまで再送しても送信できません。応答："+(responseSnippet(trimmed)||"HTMLページが返りました"));
     submitting=false;
     showSubmitError("");
     renderSummary($("doneList"),true);
@@ -1346,9 +1390,13 @@ function submitForm(){
     window.scrollTo(0,0);
   }).catch(function(err){
     submitting=false;
-    var detail=(err&&err.name==="AbortError")
-      ?"30秒以内に応答がありませんでした（タイムアウト）。"
-      :"エラー内容："+((err&&err.message)?err.message:String(err));
+    var detail;
+    if(err&&err.name==="AbortError")
+      detail="原因：30秒以内に応答がありませんでした（タイムアウト）。通信環境を確認して再送してください。";
+    else if(err&&/failed to fetch|load failed|network/i.test(err.message||""))
+      detail="原因：受付先に接続できませんでした。通信環境の問題か、Google側の承認・公開設定が未完了で応答が返っていない可能性があります。通信を確認して再送し、それでも送れない場合は受付用スクリプトの公開設定をご確認ください。（"+err.message+"）";
+    else
+      detail="エラー内容："+((err&&err.message)?err.message:String(err));
     showSubmitError(detail);
     next.disabled=false; next.textContent="再送する";
     notice("送信に失敗しました。エラー内容を画面に表示しています。");
@@ -1501,8 +1549,6 @@ function syncInputsFromData(){
   $("mobile").value=data.mobile;
   $("landline").value=data.landline;
   $("referralOther").value=data.referralOther;
-  $("planSearch").value="";
-  renderPlanResults();
   $("discountAmount").value=data.discountAmount;
   $("todayAmount").value=data.todayAmount;
   $("deliveryAmount").value=data.deliveryAmount;
@@ -1530,8 +1576,13 @@ function init(){
   $("discountAmount").addEventListener("input",function(){
     data.discountAmount=this.value; updateTotals();
   });
-  $("planSearch").addEventListener("input",renderPlanResults);
-  $("shootDate").addEventListener("input",function(){data.shootDate=this.value;});
+  $("shootDate").addEventListener("input",function(){
+    data.shootDate=this.value;
+    data.priceItems.forEach(function(_,i){
+      var box=$("itemResults"+i);
+      if(box&&box.children.length)renderItemResults(i);
+    });
+  });
   $("prefecture").addEventListener("change",function(){data.prefecture=this.value;});
   $("postalCode").addEventListener("blur",function(){
     var digits=this.value.replace(/\D/g,"");
@@ -1567,6 +1618,27 @@ function init(){
       setErrors({});
       goToStep(step+1);
     }else submitForm();
+  });
+  $("copySubmitBtn").addEventListener("click",function(){
+    var lines=summaryRows(true).map(function(r){return r[0]+"："+r[1];});
+    data.priceItems.forEach(function(it){
+      if(it.label.trim()||it.unitPrice.trim())
+        lines.push("料金明細："+it.label.trim()+" ×"+(it.qty||"0")+" ¥"+formatYen(parseAmount(it.unitPrice)));
+    });
+    if(data.remarks.trim())lines.push("備考："+data.remarks.trim());
+    var text=lines.join("\n");
+    function done(){notice("入力内容をコピーしました。");}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy();});
+    }else fallbackCopy();
+    function fallbackCopy(){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{document.execCommand("copy");done();}
+      catch(_){notice("コピーできませんでした。画面の内容を控えてください。");}
+      document.body.removeChild(ta);
+    }
   });
   $("newFormBtn").addEventListener("click",function(){
     data=emptyForm(); submitting=false;
