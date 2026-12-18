@@ -29,6 +29,7 @@
 })();
 </script>
 <style>
+  html[data-customer-page="1"] #topTools,
   html[data-customer-page="1"] .test-toggle,
   html[data-customer-page="1"] #helpBtn,
   html[data-customer-page="1"] #helpDialog,
@@ -51,6 +52,7 @@
   html[data-staff-home="1"] #formView{display:none!important}
   html[data-staff-home="1"] #staffHomeView{display:block!important}
   html[data-staff-home="1"] #fab{display:none!important}
+  html[data-staff-home="1"] #staffTitleBar{display:none!important}
   :root{
     color-scheme: light dark;
     --bg:#f4f2fa; --surface:#ffffff; --surface-alt:#ece8f7; --text:#2b2733;
@@ -78,16 +80,20 @@
   header .brand{font-size:14px;font-weight:600;letter-spacing:.18em;color:var(--dim);margin:0}
   header h1{font-size:30px;margin:8px 0 0}
   header p.lead{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--dim)}
-  .test-toggle{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:70;
+  /* 使い方／テスト中：下書きタイトルバーの下（元のタイトルバーの位置）に置く */
+  .top-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin:0 0 6px}
+  .test-toggle{
     display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;
     border:2px solid var(--border);background:var(--surface);font-size:14px;font-weight:800;
     color:var(--dim);box-shadow:0 4px 16px rgba(43,39,51,.18);cursor:pointer;user-select:none}
   .test-toggle input{width:22px;height:22px;margin:0;accent-color:var(--danger)}
   .test-toggle.on{border-color:var(--danger);background:var(--danger);color:#fff}
   .test-toggle.on input{accent-color:#fff}
-  .notice{position:fixed;left:16px;right:16px;top:64px;z-index:60;max-width:576px;margin:0 auto;
+  .notice{position:fixed;left:16px;right:16px;top:calc(76px + env(safe-area-inset-top,0px));z-index:60;max-width:576px;margin:0 auto;
     background:var(--text);color:var(--bg);border-radius:16px;padding:14px 20px;text-align:center;
     font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  body.has-staff-tabs .notice{top:calc(128px + env(safe-area-inset-top,0px))}
   .draft-banner{border:2px solid var(--accent);background:var(--surface-alt);
     border-radius:20px;padding:16px 20px;margin:0 0 20px;text-align:center}
   .draft-banner .t{font-size:16px;font-weight:800;color:var(--accent);margin:0}
@@ -96,14 +102,14 @@
     border:1px solid var(--border);background:var(--surface);padding:10px 20px;
     font-size:14px;font-weight:700;color:var(--danger)}
   .draft-banner button.confirm{border-color:var(--danger);background:var(--danger);color:#fff}
-  .draft-status{margin:-12px 0 20px;text-align:right;font-size:12px;font-weight:600;color:var(--dim)}
-  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;margin:0 0 24px;padding:0}
+  .draft-status{margin:-8px 0 16px;text-align:right;font-size:12px;font-weight:600;color:var(--dim)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;margin:0;padding:0}
   .steps button{width:100%;border:0;border-radius:16px;padding:10px 4px;text-align:center;
     font-size:12px;font-weight:700;line-height:1.35;background:var(--surface-alt);color:var(--dim);min-height:52px}
   @media(min-width:640px){.steps button{font-size:14px}}
   .steps button .num{display:block;font-size:11px;font-weight:600;opacity:.8}
   .steps button[aria-current="step"]{background:var(--accent);color:var(--on-accent)}
-  .steps button[aria-current="step"].staff-tab{background:var(--staff);color:#fff}
+  .steps button[aria-current="step"].staff-step{background:var(--staff);color:#fff}
   .intro{text-align:center;font-size:14px;line-height:1.7;color:var(--dim);margin:0 0 20px}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:24px;
     padding:20px;margin-bottom:20px;box-shadow:0 1px 3px rgba(43,39,51,.06)}
@@ -199,7 +205,15 @@
     background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(8px);
     padding:12px 16px calc(12px + var(--bottom-pad))}
   @media(min-width:640px){nav.bottom{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
-  nav.bottom .row{display:flex;gap:12px}
+  /* 戻る／次へ：元のステップタブの位置（上部）に置き、上部に固定する。
+     スタッフ用では最上部の下書きタイトルバーの下に付く */
+  nav.top{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:35;
+    margin:0 -16px 18px;border-bottom:1px solid var(--border);
+    background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(8px);
+    padding:10px 16px}
+  body.has-staff-tabs nav.top{top:calc(62px + env(safe-area-inset-top,0px))}
+  @media(min-width:640px){nav.top{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
+  nav.top .row{display:flex;gap:12px}
   .nav-back{flex:1;min-height:56px;border-radius:16px;border:1px solid var(--border);
     background:var(--surface);padding:12px 16px;font-size:16px;font-weight:700}
   .nav-next{flex:2;min-height:56px;border:0;border-radius:16px;background:var(--accent);
@@ -446,17 +460,27 @@
   .le-one-reset{margin-left:auto;min-height:44px;border:0;background:none;padding:4px 8px;
     font-size:13px;font-weight:700;color:var(--dim);text-decoration:underline}
   /* スタッフ用：開いている下書きのタイトル（受付番号：メモ：お客様名）を常時表示 */
-  .staff-title-bar{position:sticky;top:calc(62px + env(safe-area-inset-top,0px));z-index:40;
-    margin:44px 0 0;padding:10px 18px;border-radius:999px;text-align:center;
+  .staff-title-bar{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:45;
+    display:flex;align-items:center;gap:8px;width:100%;
+    margin:0 0 10px;padding:10px 18px;border-radius:999px;text-align:center;
     background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);
     border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);
     box-shadow:0 8px 24px rgba(43,39,51,.16);
-    font-size:15px;font-weight:800;line-height:1.5;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    font-size:15px;font-weight:800;line-height:1.5}
+  .staff-title-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .staff-title-state{flex-shrink:0;font-size:12.5px;font-weight:800;color:var(--accent)}
+  .staff-title-chev{flex-shrink:0;color:var(--accent);transition:transform .3s ease}
+  .staff-title-bar[aria-expanded="true"] .staff-title-chev{transform:rotate(180deg)}
+  @media(prefers-reduced-motion:reduce){.staff-title-chev{transition:none}}
+  /* タイトルバーは申込書を開いている間だけ最上部に出す（ホーム・完了画面では出さない） */
+  main:not(:has(> #formView:not(.hidden))) > #staffTitleBar,
+  main:not(:has(> #formView:not(.hidden))) > #customerQrPanel{display:none!important}
   .staff-title-bar .reception-code{color:var(--accent);font-variant-numeric:tabular-nums}
   .staff-title-bar .memo{color:var(--staff)}
   .customer-qr-panel{border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);
-    background:var(--surface);border-radius:24px;margin:14px 0 8px;overflow:hidden}
+    background:var(--surface);border-radius:24px;margin:0 0 10px;overflow:hidden;
+    transition:border-color .32s ease,margin-bottom .32s ease}
+  .customer-qr-panel.closed{border-color:transparent;margin-bottom:0}
   .customer-qr-head{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;
     border:0;background:color-mix(in srgb,var(--accent) 8%,var(--surface));
     padding:12px 20px;text-align:left;color:var(--text)}
@@ -476,7 +500,7 @@
   .customer-qr-panel.closed .customer-qr-body{grid-template-rows:0fr;opacity:0;visibility:hidden;
     transition:grid-template-rows .32s ease,opacity .25s ease,visibility 0s .32s}
   .customer-qr-body-inner{overflow:hidden;min-height:0}
-  .customer-qr-body-content{padding:18px 20px;border-top:1px solid var(--border)}
+  .customer-qr-body-content{padding:18px 20px}
   @media(prefers-reduced-motion:reduce){
     .customer-qr-body,.customer-qr-panel.closed .customer-qr-body,.customer-qr-chev{transition:none}
   }
@@ -649,7 +673,7 @@
   .dialog-submit{margin-top:20px;width:100%;min-height:56px;border:0;border-radius:16px;
     background:var(--accent);color:var(--on-accent);padding:12px 16px;font-size:16px;font-weight:700}
   /* ---------- 使い方スライド（スタッフ用のみ）：画面イメージ中心 ---------- */
-  .help-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:70;
+  .help-btn{
     display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border-radius:999px;
     border:2px solid var(--border);background:var(--surface);font-size:14px;font-weight:800;
     color:var(--accent);box-shadow:0 4px 16px rgba(43,39,51,.18);cursor:pointer}
@@ -875,13 +899,54 @@
 </head>
 <body>
 <main>
-  <button type="button" class="help-btn" id="helpBtn" aria-haspopup="dialog">
-    <span class="q" aria-hidden="true">?</span><span>使い方</span>
+  <!-- 下書きタイトルは最上部に固定表示。その下（元のタイトルバーの位置）に使い方／テスト中 -->
+  <button type="button" class="staff-title-bar hidden" id="staffTitleBar"
+    aria-expanded="false" aria-controls="customerQrPanel" aria-label="開いている下書き（タップで受付番号・QR・リンクを開閉）">
+    <span class="staff-title-text" id="staffTitleText"></span>
+    <span class="staff-title-state" id="staffTitleState">開く</span>
+    <svg class="staff-title-chev" width="20" height="20" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+      aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
   </button>
-  <label class="test-toggle" id="testToggleLabel">
-    <input type="checkbox" id="testMode" aria-label="テスト中（必須チェックをスキップ）" />
-    <span>テスト中</span>
-  </label>
+  <section class="customer-qr-panel closed hidden" id="customerQrPanel" aria-label="お客様用ページのQRコードとリンク">
+    <div class="customer-qr-body" id="customerQrBody">
+      <div class="customer-qr-body-inner">
+        <div class="customer-qr-body-content">
+          <div class="customer-qr-layout">
+            <div class="customer-qr-box" id="customerQrBox" aria-label="お客様用リンクのQRコード"></div>
+            <div class="customer-qr-text">
+              <h2 class="maru" id="customerQrTitle">お客様用ページ</h2>
+              <p id="customerQrText">お客様の端末で読み取ってもらうQRコードです。</p>
+              <span class="customer-qr-badge hidden" id="customerQrBadge"></span>
+              <div class="customer-qr-code hidden" id="customerQrCode">
+                <span>受付番号<br />（お客様へお伝えください）</span>
+                <strong id="customerQrCodeValue"></strong>
+              </div>
+            </div>
+          </div>
+          <div class="link-row customer-qr-link">
+            <input class="input" id="customerQrLinkInput" readonly aria-label="お客様用リンク" />
+            <button type="button" id="copyCustomerQrLinkBtn">コピー</button>
+          </div>
+          <div class="top-memo">
+            <label for="staffMemo">下書きタイトル（メモ）</label>
+            <input class="input" id="staffMemo" aria-label="下書きタイトル（メモ）" maxlength="60"
+              placeholder="例：七五三・午前／要確認" />
+            <p class="hint">自由に付けられるスタッフ用メモです。リンク発行・下書き保存の時に4桁の受付番号が自動で付き、下書き一覧で「受付番号：メモ：お客様名」の形でタイトルの先頭に表示されます。メモ自体はお客様用ページには表示されません。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="top-tools" id="topTools">
+    <button type="button" class="help-btn" id="helpBtn" aria-haspopup="dialog">
+      <span class="q" aria-hidden="true">?</span><span>使い方</span>
+    </button>
+    <label class="test-toggle" id="testToggleLabel">
+      <input type="checkbox" id="testMode" aria-label="テスト中（必須チェックをスキップ）" />
+      <span>テスト中</span>
+    </label>
+  </div>
   <div id="notice" class="notice hidden" role="status"></div>
 
   <div id="loadingView" class="hidden">
@@ -945,48 +1010,6 @@
   </div>
 
   <div id="formView">
-    <div class="staff-title-bar hidden" id="staffTitleBar" role="status" aria-label="開いている下書き"></div>
-    <section class="customer-qr-panel hidden" id="customerQrPanel" aria-label="お客様用ページのQRコードとリンク">
-      <button type="button" class="customer-qr-head" id="customerQrToggle"
-        aria-expanded="true" aria-controls="customerQrBody">
-        <span class="customer-qr-head-text">
-          <span class="customer-qr-head-title maru">お客様用QR・リンク／受付番号・下書きタイトル</span>
-          <span class="customer-qr-head-summary" id="customerQrHeadSummary"></span>
-        </span>
-        <span class="customer-qr-head-state" id="customerQrToggleState">閉じる</span>
-        <svg class="customer-qr-chev" width="22" height="22" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-          aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <div class="customer-qr-body" id="customerQrBody">
-        <div class="customer-qr-body-inner">
-          <div class="customer-qr-body-content">
-            <div class="customer-qr-layout">
-              <div class="customer-qr-box" id="customerQrBox" aria-label="お客様用リンクのQRコード"></div>
-              <div class="customer-qr-text">
-                <h2 class="maru" id="customerQrTitle">お客様用ページ</h2>
-                <p id="customerQrText">お客様の端末で読み取ってもらうQRコードです。</p>
-                <span class="customer-qr-badge hidden" id="customerQrBadge"></span>
-                <div class="customer-qr-code hidden" id="customerQrCode">
-                  <span>受付番号<br />（お客様へお伝えください）</span>
-                  <strong id="customerQrCodeValue"></strong>
-                </div>
-              </div>
-            </div>
-            <div class="link-row customer-qr-link">
-              <input class="input" id="customerQrLinkInput" readonly aria-label="お客様用リンク" />
-              <button type="button" id="copyCustomerQrLinkBtn">コピー</button>
-            </div>
-            <div class="top-memo">
-              <label for="staffMemo">下書きタイトル（メモ）</label>
-              <input class="input" id="staffMemo" aria-label="下書きタイトル（メモ）" maxlength="60"
-                placeholder="例：七五三・午前／要確認" />
-              <p class="hint">自由に付けられるスタッフ用メモです。リンク発行・下書き保存の時に4桁の受付番号が自動で付き、下書き一覧で「受付番号：メモ：お客様名」の形でタイトルの先頭に表示されます。メモ自体はお客様用ページには表示されません。</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <header>
       <p class="brand">PIC photo &amp; cinema</p>
@@ -1005,7 +1028,13 @@
       <button type="button" id="draftClearBtn">下書きを消して最初から入力する</button>
     </div>
 
-    <ol class="steps" aria-label="入力ステップ" id="stepTabs"></ol>
+    <!-- 戻る／次へは上部（元のステップタブの位置）に置く -->
+    <nav class="top" aria-label="ステップ移動">
+      <div class="row">
+        <button type="button" class="nav-back" id="backBtn">← 戻る</button>
+        <button type="button" class="nav-next" id="nextBtn"></button>
+      </div>
+    </nav>
     <p class="draft-status hidden" id="draftStatus" role="status"></p>
 
     <!-- STEP 0 -->
@@ -1292,10 +1321,8 @@
     </div>
 
     <nav class="bottom">
-      <div class="row">
-        <button type="button" class="nav-back" id="backBtn">← 戻る</button>
-        <button type="button" class="nav-next" id="nextBtn"></button>
-      </div>
+      <!-- 入力ステップのタブは下部に固定する（元の戻る／次への位置） -->
+      <ol class="steps" aria-label="入力ステップ" id="stepTabs"></ol>
       <!-- スタッフ用タブ：下書き一覧はこの下部タブから開く（お客様ビューでは非表示） -->
       <div class="staff-tab-row" id="staffTabRow" role="tablist" aria-label="スタッフ用タブ">
         <button type="button" class="staff-tab is-active" id="formTabBtn" role="tab"
@@ -2525,7 +2552,7 @@ function renderStepTabs(){
   indices.forEach(function(i,pos){
     var li=document.createElement("li");
     var b=document.createElement("button");
-    b.type="button"; if(i===2)b.className="staff-tab";
+    b.type="button"; if(i===2)b.className="staff-step";
     if(step===i)b.setAttribute("aria-current","step");
     b.innerHTML='<span class="num">'+(pos+1)+' / '+indices.length+'</span>'+esc(STEPS[i]);
     b.addEventListener("click",function(){goToStep(i);});
@@ -3528,20 +3555,21 @@ function copyText(text,msg){
   else fallback();
 }
 /* スタッフ用ページ先頭のお客様用QR・リンク・下書きタイトル欄。
-   アコーディオンで表示・非表示を切り替えられる（初期状態は開いた状態）。
-   閉じている間は、ヘッダーに下書きタイトル・お客様名・状態だけを表示する。
+   最上部のタイトルバーをタップするとアコーディオンで下に広がる（初期状態は閉じた状態。
+   新規作成した時だけ受付番号・QRが見えるよう開く）。
+   閉じている間は、タイトルバーに受付番号・下書きタイトル・お客様名だけを表示する。
    下書き未発行の間はお客様用ページ（form-customer.html）のQR・リンクを出し、
    下書き発行後（または下書きを開いた時）はその下書き専用リンク（?id=付き）に
    切り替わる。お客様モードでは表示しない。 */
 var customerQrRenderedLink="";
-var customerQrAccordionOpen=true;
+var customerQrAccordionOpen=false;
 function setCustomerQrAccordion(open){
   customerQrAccordionOpen=!!open;
   var panel=$("customerQrPanel"); if(!panel)return;
   panel.classList.toggle("closed",!customerQrAccordionOpen);
-  var toggle=$("customerQrToggle");
+  var toggle=$("staffTitleBar");
   if(toggle)toggle.setAttribute("aria-expanded",customerQrAccordionOpen?"true":"false");
-  var state=$("customerQrToggleState");
+  var state=$("staffTitleState");
   if(state)state.textContent=customerQrAccordionOpen?"閉じる":"開く";
   var body=$("customerQrBody");
   if(body){
@@ -3559,8 +3587,8 @@ function updateStaffTitleBar(){
       ?'<span class="reception-code">受付番号 '+esc(data.receptionCode)+'</span>：':"")+
     (memo?'<span class="memo">'+esc(memo)+'</span>：':"")+
     esc(name||((data.receptionCode||memo)?"お客様名未入力":"新規申込書"));
-  bar.innerHTML=html;
-  bar.title=bar.textContent;
+  $("staffTitleText").innerHTML=html;
+  bar.title=$("staffTitleText").textContent;
   bar.classList.remove("hidden");
 }
 function renderCustomerQrPanel(){
@@ -3583,7 +3611,6 @@ function renderCustomerQrPanel(){
     if(badgeText&&draftStatus&&who)badgeText+="）";
     badge.textContent=badgeText;
     badge.classList.toggle("hidden",!badgeText);
-    $("customerQrHeadSummary").textContent=badgeText||"この下書き専用リンク";
     $("customerQrCodeValue").textContent=data.receptionCode||"";
     codeBox.classList.toggle("hidden",!data.receptionCode);
   }else if(data.receptionCode){
@@ -3596,8 +3623,6 @@ function renderCustomerQrPanel(){
     badge.classList.remove("hidden");
     $("customerQrCodeValue").textContent=data.receptionCode;
     codeBox.classList.remove("hidden");
-    $("customerQrHeadSummary").textContent="受付番号 "+data.receptionCode+
-      (serverSaving?"（発行中…）":"（保存未完了）");
   }else{
     $("customerQrTitle").textContent="お客様用ページ（店頭固定QR用）";
     $("customerQrText").textContent=
@@ -3606,9 +3631,6 @@ function renderCustomerQrPanel(){
     badge.classList.add("hidden");
     codeBox.classList.add("hidden");
     var memo=String(data.staffMemo||"").trim();
-    $("customerQrHeadSummary").textContent=memo
-      ?memo+"（受付番号未発行）"
-      :"お客様用ページ共通リンク（店頭固定QR用・受付番号未発行）";
   }
   $("customerQrLinkInput").value=link;
   if(link===customerQrRenderedLink)return;
@@ -3746,6 +3768,7 @@ function applyModeUI(){
   $("staffTabRow").classList.toggle("hidden",isCustomerMode);
   document.body.classList.toggle("has-staff-tabs",!isCustomerMode);
   if(isCustomerMode)setStaffTabActive("form");
+  $("topTools").classList.toggle("hidden",isCustomerMode);
   $("testToggleLabel").classList.toggle("hidden",isCustomerMode);
   $("helpBtn").classList.toggle("hidden",isCustomerMode);
   if(isCustomerMode)$("helpDialog").classList.add("hidden");
@@ -4431,7 +4454,7 @@ function createNewStaffDraft(btn,skipConfirm){
   $("customerDoneView").classList.add("hidden");
   $("loadingView").classList.add("hidden");
   $("formView").classList.remove("hidden");
-  setCustomerQrAccordion(true); /* 受付番号が見えるよう先頭パネルを開く */
+  setCustomerQrAccordion(true); /* 受付番号が見えるようタイトルバーのアコーディオンを開く */
   serverSaving=true;
   updateUrlForDraft();
   applyModeUI();
@@ -4638,8 +4661,11 @@ function loadDraftById(id,staff){
 }
 function initDraftFlow(){
   setCustomerQrAccordion(customerQrAccordionOpen);
-  $("customerQrToggle").addEventListener("click",function(){
-    setCustomerQrAccordion(!customerQrAccordionOpen);
+  /* 上部のタイトルバーをタップすると、受付番号・QR・リンク・メモが下に広がる */
+  $("staffTitleBar").addEventListener("click",function(){
+    var opening=!customerQrAccordionOpen;
+    setCustomerQrAccordion(opening);
+    if(opening)window.scrollTo({top:0,behavior:"smooth"});
   });
   $("copyCustomerQrLinkBtn").addEventListener("click",function(){
     copyText($("customerQrLinkInput").value,
@@ -5065,7 +5091,7 @@ function resetForm(){
 }
 /* ---------- 使い方スライド（スタッフ用ページのみ） ----------
    初回アクセス時に自動表示し、「次回から表示しない」にチェックして閉じると
-   次回以降は自動表示しない。左上の「使い方」ボタンからいつでも再表示できる。
+   次回以降は自動表示しない。上部の「使い方」ボタンからいつでも再表示できる。
    お客様モード（お客様用ページ・旧お客様用リンク）では一切出さない。 */
 var HELP_KEY="dezitaru-form-help-dont-show-v1";
 var HELP_TOTAL=6;
