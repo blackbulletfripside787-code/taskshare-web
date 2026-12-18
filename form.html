@@ -572,7 +572,6 @@
   .draft-item-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
   .draft-item-btns button{flex:1 1 150px;min-height:48px;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:800}
   .draft-open-btn{border:0;background:var(--staff);color:#fff}
-  .draft-copy-btn{border:1px solid var(--border);background:var(--surface);color:var(--text)}
   .list-msg{font-size:14px;line-height:1.75;color:var(--dim);margin:14px 0 0}
   /* スタッフ用ホーム：下書き一覧から新規作成／既存の件を選んで始める */
   .staff-home-new{width:100%;min-height:72px;border:0;border-radius:24px;
@@ -3279,7 +3278,8 @@ function initLayoutEditor(){
 
 /* ---------- ライブプレビュー（入力中にリアルタイム反映） ---------- */
 var livePreviewTimer=null;
-var livePreviewMinimized=false;
+/* 最初は非表示（「申込書プレビュー」のボタンだけ出し、タップした時に開く） */
+var livePreviewMinimized=true;
 function livePreviewVisible(){
   if(isCustomerMode||isCustomerPage)return false; /* お客様ビューには申込書プレビューを出さない（スタッフ用のみ） */
   if(step>=3)return false; /* 最終確認では横幅いっぱいのプレビューが既にある */
@@ -3992,7 +3992,7 @@ function fetchDraftList(target){
       var memoMsg=document.createElement("p");
       memoMsg.className="draft-memo-msg hidden"; memoMsg.setAttribute("role","status");
 
-      var displayName="",currentMemo="",currentCode="",copyCodeBtn=null;
+      var displayName="",currentMemo="",currentCode="";
       var detailState="unloaded"; /* unloaded | loading | loaded | error */
       var memoSaving=false,memoTouched=false;
       function renderTitle(){
@@ -4003,7 +4003,6 @@ function fetchDraftList(target){
           (currentCode?'<span class="reception-code">受付番号 '+esc(currentCode)+'</span>：':"")+
           (memo?'<span class="memo">'+esc(memo)+'</span>：':"")+
           esc(displayName||"お客様名未入力");
-        if(copyCodeBtn)copyCodeBtn.disabled=!currentCode;
       }
       function setMemoMsg(text,isError){
         memoMsg.textContent=text||"";
@@ -4130,22 +4129,7 @@ function fetchDraftList(target){
         hideStaffHome();
         loadDraftById(id,true);
       });
-      var copyBtn=document.createElement("button");
-      copyBtn.type="button"; copyBtn.className="draft-copy-btn";
-      copyBtn.textContent="お客様用リンクをコピー";
-      copyBtn.disabled=!id;
-      copyBtn.addEventListener("click",function(){
-        copyText(draftUrl(id,false),"お客様用リンクをコピーしました。");
-      });
-      copyCodeBtn=document.createElement("button");
-      copyCodeBtn.type="button"; copyCodeBtn.className="draft-copy-btn";
-      copyCodeBtn.textContent="受付番号をコピー";
-      copyCodeBtn.disabled=!currentCode;
-      copyCodeBtn.addEventListener("click",function(){
-        if(currentCode)
-          copyText(currentCode,"受付番号 "+currentCode+" をコピーしました。お客様へお伝えください。");
-      });
-      btns.appendChild(openBtn); btns.appendChild(copyCodeBtn); btns.appendChild(copyBtn);
+      btns.appendChild(openBtn);
       div.appendChild(title);
       div.appendChild(did);
       div.appendChild(memoRow);
