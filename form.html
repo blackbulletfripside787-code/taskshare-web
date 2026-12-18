@@ -1415,6 +1415,16 @@
       <div id="childrenList"></div>
       <button type="button" class="add-btn" id="addChildBtn"></button>
 
+      <!-- お客様用備考：イレギュラーな事情（未定のお誕生日など）を書ける任意欄。
+           スタッフ欄の備考とは別に持ち、申込書・送信内容では【お客様備考】として出す -->
+      <section class="card">
+        <div class="field">
+          <div class="field-label"><label for="customerRemarks">備考（お客様用）</label><span class="badge opt">任意</span></div>
+          <textarea class="input" id="customerRemarks" rows="3" placeholder="例：これから生まれるお子様は名前だけ決まっていて、お誕生日は未定です"></textarea>
+          <p class="hint">通常の欄に入らないこと・未定のことがあれば、こちらにご記入ください。備考に書いていただければ、未定のお子様情報は空欄のままで大丈夫です。</p>
+        </div>
+      </section>
+
       <section class="card complete-card">
         <div class="check" aria-hidden="true">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -2189,7 +2199,7 @@ function emptyForm(){return{
   visitType:"",repeaterShootCategory:"",referral:"",referralOther:"",photoUse:"",postcard:"",
   children:[emptyChild()],priceItems:[{label:"",qty:"1",unitPrice:""}],discountAmount:"",
   todayAmount:"",todayMethod:"",
-  remarks:"",agreed:false,signature:[]
+  customerRemarks:"",remarks:"",agreed:false,signature:[]
 };}
 
 var data = emptyForm();
@@ -2491,6 +2501,17 @@ function guardian2FullName(){
 function childrenLabel(){
   var names=data.children.map(function(c){return c.name.trim();}).filter(Boolean);
   return names.length?names.join("、"):"未入力";
+}
+/* 申込書プレビュー・送信の備考：お客様備考がある時は、スタッフ備考と区別して
+   両方出す（スタッフ備考が「なし」だけの時は省く）。
+   お客様備考がない時は従来通りスタッフ備考だけをそのまま出す */
+function combinedRemarksText(){
+  var customer=String(data.customerRemarks||"").trim();
+  var staff=String(data.remarks||"").trim();
+  if(!customer)return staff;
+  var parts=["【お客様備考】"+customer];
+  if(staff&&staff!=="なし")parts.push("【スタッフ備考】"+staff);
+  return parts.join("\n");
 }
 function referralLabel(){
   if(data.visitType==="リピーター")return "";
@@ -2869,6 +2890,8 @@ function summaryRows(final){
     data.visitType==="リピーター"&&data.repeaterShootCategory
       ?"リピーター（"+data.repeaterShootCategory+"）":data.visitType]);
   rows.push(["お子様",childrenLabel()]);
+  if(String(data.customerRemarks||"").trim())
+    rows.push(["お客様備考",String(data.customerRemarks).trim()]);
   if(final){
     rows.push(["小計","¥"+formatYen(subtotalAmount())]);
     if(discountValue()>0)rows.push(["値引き","−¥"+formatYen(discountValue())]);
@@ -3002,7 +3025,9 @@ function scrollToFirstError(){
 }
 /* 固定電話と保護者2（名前・ふりがな）以外はすべて必須。
    条件付きの項目（七五三の年齢・出産予定日・その他の撮影内容・
-   リピーターの撮影区分・きっかけ）は、該当する選択をした時に必須になる */
+   リピーターの撮影区分・きっかけ）は、該当する選択をした時に必須になる。
+   例外：お客様備考（任意）にイレギュラーな事情が書いてある時は、
+   お子様情報の未定分を空欄のまま進める */
 function validateStep(target){
   var errors={};
   if(target===0){
@@ -3034,10 +3059,14 @@ function validateStep(target){
     if(!data.postcard)errors.postcard="キャンペーンのハガキについて選んでください";
   }
   if(target===1){
-    data.children.forEach(function(child,i){
-      if(!child.furigana.trim()||!child.name.trim()||!child.gender||!child.birthDate)
-        errors["child"+i]="お子様"+(i+1)+"のふりがな・お名前・性別・お誕生日をすべて入力してください";
-    });
+    /* お客様備考にイレギュラーな事情（未定のお誕生日など）が書いてある場合は、
+       お子様情報の未定分を空欄のまま進めるようにする */
+    if(!String(data.customerRemarks||"").trim()){
+      data.children.forEach(function(child,i){
+        if(!child.furigana.trim()||!child.name.trim()||!child.gender||!child.birthDate)
+          errors["child"+i]="お子様"+(i+1)+"のふりがな・お名前・性別・お誕生日をすべて入力してください（未定の場合は下の備考にご記入ください）";
+      });
+    }
     if(!data.agreed)errors.agreed="重要事項をご確認のうえ、チェックをお願いします";
     if(data.signature.length===0)errors.signature="サインをお願いします";
   }
@@ -3490,7 +3519,7 @@ function renderFormPreview(canvas,skipPrint){
 
   /* 合計・備考 */
   section("total",function(){text(formatYen(totalAmount()),912,1658,42,"right",245);});
-  section("remarks",function(){wrap(data.remarks,56,1628,24,465,32,2);});
+  section("remarks",function(){wrap(combinedRemarksText(),56,1628,24,465,32,3);});
 
   /* 当日お支払額と方法（方法は○で囲む） */
   function payBox(amount,method,amountY,methodY,methodPos){
@@ -3613,6 +3642,7 @@ function sampleMergedData(){
     ];
   }
   fill("todayAmount","62600"); fill("todayMethod","カード");
+  fill("customerRemarks","お客様備考のサンプルです。");
   fill("remarks","サンプルの備考です。");
   if(!d.signature.length){
     var stroke=[];
@@ -5610,7 +5640,12 @@ function buildPayload(){
     testMode:false,
     payToday:pay(data.todayAmount,data.todayMethod),
     payDelivery:"", /* 納品時お支払いは廃止。受付側互換のため空で送る */
-    notes:data.remarks.trim(),
+    /* 備考はお客様分・スタッフ分を区別して notes にまとめる（受付側の列は従来のまま）。
+       個別の値も併せて送る */
+    notes:combinedRemarksText(),
+    customerNotes:String(data.customerRemarks||"").trim(),
+    customerRemarks:String(data.customerRemarks||"").trim(),
+    staffNotes:data.remarks.trim(),
     receptionCode:data.receptionCode||"",
     draftId:draftId||"",
     /* 確定済みの再送信は、同じ draftId／受付番号の件を上書き更新する */
@@ -5872,6 +5907,7 @@ function syncInputsFromData(){
   $("referralOther").value=data.referralOther;
   $("discountAmount").value=data.discountAmount;
   $("todayAmount").value=data.todayAmount;
+  $("customerRemarks").value=data.customerRemarks||"";
   $("remarks").value=data.remarks;
   $("agreed").checked=data.agreed;
   $("agreeLabel").classList.toggle("checked",data.agreed);
@@ -6018,7 +6054,7 @@ function init(){
   ["storeOther","staffName","staffMemo","surnameFurigana","guardian1Furigana","guardian2Furigana","customerSurname",
    "guardian1GivenName","guardian2GivenName",
    "maternityDue","shootOther","postalCode","address","mobile",
-   "landline","referralOther","remarks"].forEach(function(id){bindText(id,id);});
+   "landline","referralOther","customerRemarks","remarks"].forEach(function(id){bindText(id,id);});
   /* ふりがなはひらがな表示（カタカナで入れてもその場で直す。変換中は確定後に直す） */
   ["surnameFurigana","guardian1Furigana","guardian2Furigana"].forEach(function(id){
     var el=$(id);
@@ -6103,12 +6139,17 @@ function init(){
     }else submitForm();
   });
   $("copySubmitBtn").addEventListener("click",function(){
-    var lines=summaryRows(true).map(function(r){return r[0]+"："+r[1];});
+    /* お客様備考は概要行にも出るが、控えではスタッフ備考と並べて明示する */
+    var lines=summaryRows(true)
+      .filter(function(r){return r[0]!=="お客様備考";})
+      .map(function(r){return r[0]+"："+r[1];});
     data.priceItems.forEach(function(it){
       if(it.label.trim()||it.unitPrice.trim())
         lines.push("料金明細："+it.label.trim()+" ×"+(it.qty||"0")+" ¥"+formatYen(parseAmount(it.unitPrice)));
     });
-    if(data.remarks.trim())lines.push("備考："+data.remarks.trim());
+    if(String(data.customerRemarks||"").trim())
+      lines.push("お客様備考："+String(data.customerRemarks).trim());
+    if(data.remarks.trim())lines.push("スタッフ備考："+data.remarks.trim());
     var text=lines.join("\n");
     function done(){notice("入力内容をコピーしました。");}
     if(navigator.clipboard&&navigator.clipboard.writeText){
