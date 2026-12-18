@@ -33,7 +33,7 @@
   html[data-customer-page="1"] #helpBtn,
   html[data-customer-page="1"] #helpDialog,
   html[data-customer-page="1"] #customerQrPanel,
-  html[data-customer-page="1"] #flowPanel,
+  html[data-customer-page="1"] #staffTitleBar,
   html[data-customer-page="1"] #fab,
   html[data-customer-page="1"] #step2,
   html[data-customer-page="1"] #step3,
@@ -445,8 +445,18 @@
   .le-step button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
   .le-one-reset{margin-left:auto;min-height:44px;border:0;background:none;padding:4px 8px;
     font-size:13px;font-weight:700;color:var(--dim);text-decoration:underline}
+  /* スタッフ用：開いている下書きのタイトル（受付番号：メモ：お客様名）を常時表示 */
+  .staff-title-bar{position:sticky;top:calc(62px + env(safe-area-inset-top,0px));z-index:40;
+    margin:44px 0 0;padding:10px 18px;border-radius:999px;text-align:center;
+    background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);
+    border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);
+    box-shadow:0 8px 24px rgba(43,39,51,.16);
+    font-size:15px;font-weight:800;line-height:1.5;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .staff-title-bar .reception-code{color:var(--accent);font-variant-numeric:tabular-nums}
+  .staff-title-bar .memo{color:var(--staff)}
   .customer-qr-panel{border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);
-    background:var(--surface);border-radius:24px;margin:34px 0 8px;overflow:hidden}
+    background:var(--surface);border-radius:24px;margin:14px 0 8px;overflow:hidden}
   .customer-qr-head{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;
     border:0;background:color-mix(in srgb,var(--accent) 8%,var(--surface));
     padding:12px 20px;text-align:left;color:var(--text)}
@@ -486,14 +496,6 @@
     .customer-qr-layout{flex-direction:column;text-align:center}
     .customer-qr-text p{text-align:left}
   }
-  .flow-panel{border:2px solid color-mix(in srgb,var(--staff) 55%,transparent);background:var(--staff-bg);
-    border-radius:24px;padding:18px 20px;margin:0 0 20px}
-  .flow-panel h2{font-size:17px;margin:0 0 8px;color:var(--staff)}
-  .flow-panel p{margin:0;}
-  .flow-panel p:empty{display:none}
-  .flow-panel p{font-size:14px;line-height:1.75;color:var(--text)}
-  .flow-panel .hint{color:var(--dim)}
-  .flow-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
   .flow-btn{flex:1 1 160px;min-height:52px;border-radius:14px;border:1px solid var(--border);
     background:var(--surface);padding:10px 16px;font-size:15px;font-weight:800;color:var(--text)}
   .flow-btn.primary{border:0;background:var(--staff);color:#fff}
@@ -928,6 +930,7 @@
   </div>
 
   <div id="formView">
+    <div class="staff-title-bar hidden" id="staffTitleBar" role="status" aria-label="開いている下書き"></div>
     <section class="customer-qr-panel hidden" id="customerQrPanel" aria-label="お客様用ページのQRコードとリンク">
       <button type="button" class="customer-qr-head" id="customerQrToggle"
         aria-expanded="true" aria-controls="customerQrBody">
@@ -975,18 +978,6 @@
       <h1 class="maru">撮影申込書</h1>
       <p class="lead hidden" id="headerLead"></p>
     </header>
-
-    <section class="flow-panel hidden" id="flowPanel" aria-label="スタッフ用メニュー">
-      <h2 class="maru" id="flowPanelTitle">スタッフ用：お客様の端末で入力してもらう</h2>
-      <p id="flowPanelText"></p>
-      <div class="flow-btns">
-        <button type="button" class="flow-btn" id="gotoStaffStepBtn">スタッフ欄（料金）を入力する</button>
-        <button type="button" class="flow-btn primary" id="issueLinkBtn">お客様用リンクを発行する</button>
-        <button type="button" class="flow-btn hidden" id="saveServerDraftBtn">現在の内容で下書きを保存</button>
-      </div>
-      <p class="hint" id="flowPanelHint" style="margin-top:12px">同じ端末で続けて入力する場合は、リンクを発行せずそのまま下へ進んでください。</p>
-      <p class="flow-error hidden" id="flowError" role="alert"></p>
-    </section>
 
     <div class="mode-banner hidden" id="modeBanner" role="status">
       <p class="t maru" id="modeBannerTitle"></p>
@@ -1242,9 +1233,12 @@
         <p class="note">※商品のキャンセルは翌営業日18:00までの受付となります。</p>
       </section>
       <section class="card staff-card" id="issueCard">
-        <h2 class="maru">お客様用リンクの発行</h2>
+        <h2 class="maru">お客様用リンクの発行・下書き保存</h2>
         <p class="hint" style="margin:0 0 16px;font-size:14px;line-height:1.8">プラン・料金など分かる分を入力したら、お客様用ページのリンク／QRコードを発行してお客様へお渡しください。お客様用ページは見た目がほぼ同じで、お客様入力欄だけが表示されます（スタッフ欄・下書き一覧は見えません）。お客様はご自身の端末で、お名前・お子様情報・ご住所・サインを入力します。入力内容は同じ下書きに保存されるので、お客様の入力後は「下書き一覧」からこの件を開き、料金確認・追加発注を入れて最終送信してください。</p>
         <button type="button" class="flow-btn primary full" id="issueLinkBtn2">お客様用リンクを発行する</button>
+        <button type="button" class="flow-btn full hidden" id="saveServerDraftBtn" style="margin-top:10px">現在の内容で下書きを保存</button>
+        <p class="hint" style="margin-top:12px">料金の追加・修正を途中で保存したい場合は「現在の内容で下書きを保存」を押してください。同じ端末で続けて入力する場合は、リンクを発行せずそのまま進んでください。</p>
+        <p class="flow-error hidden" id="flowError" role="alert"></p>
       </section>
     </div>
 
@@ -3538,7 +3532,22 @@ function setCustomerQrAccordion(open){
     if("inert" in body)body.inert=!customerQrAccordionOpen;
   }
 }
+/* スタッフ用タイトルバー：「受付番号：メモ：お客様名」を常時表示（無い部分は省略） */
+function updateStaffTitleBar(){
+  var bar=$("staffTitleBar"); if(!bar)return;
+  if(isCustomerMode){bar.classList.add("hidden");return;}
+  var memo=String(data.staffMemo||"").trim();
+  var name=customerFullName();
+  var html=(data.receptionCode
+      ?'<span class="reception-code">受付番号 '+esc(data.receptionCode)+'</span>：':"")+
+    (memo?'<span class="memo">'+esc(memo)+'</span>：':"")+
+    esc(name||((data.receptionCode||memo)?"お客様名未入力":"新規申込書"));
+  bar.innerHTML=html;
+  bar.title=bar.textContent;
+  bar.classList.remove("hidden");
+}
 function renderCustomerQrPanel(){
+  updateStaffTitleBar();
   var panel=$("customerQrPanel"); if(!panel)return;
   panel.classList.toggle("hidden",isCustomerMode);
   if(isCustomerMode)return;
@@ -3565,7 +3574,7 @@ function renderCustomerQrPanel(){
     $("customerQrTitle").textContent="受付番号を発行しました";
     $("customerQrText").textContent=serverSaving
       ?"受付番号 "+data.receptionCode+" を発行しています。保存が終わると、下のQRがこの件専用リンクに切り替わります。番号をお客様へお伝えし、店頭の固定QRコードから入力してもらってください。"
-      :"受付番号 "+data.receptionCode+" は発行済みですが、まだサーバーに保存できていません。「お客様用リンクを発行する」を押して保存を完了してください。保存が終わると、下のQRがこの件専用リンクに切り替わります。";
+      :"受付番号 "+data.receptionCode+" は発行済みですが、まだサーバーに保存できていません。スタッフ欄（料金）の「お客様用リンクを発行する」を押して保存を完了してください。保存が終わると、下のQRがこの件専用リンクに切り替わります。";
     badge.textContent="受付番号 "+data.receptionCode;
     badge.classList.remove("hidden");
     $("customerQrCodeValue").textContent=data.receptionCode;
@@ -3575,7 +3584,7 @@ function renderCustomerQrPanel(){
   }else{
     $("customerQrTitle").textContent="お客様用ページ（店頭固定QR用）";
     $("customerQrText").textContent=
-      "店頭に固定印刷するQRコードは、このお客様用ページ共通リンクです。プラン・料金など分かる分を入力して「お客様用リンクを発行する」を押すと4桁の受付番号が自動で付くので、番号をお客様へお伝えください。お客様が固定QRから受付番号を入力すると、入力内容を引き継いで開きます。発行後は下のQRがこの件専用リンクに切り替わります。";
+      "店頭に固定印刷するQRコードは、このお客様用ページ共通リンクです。プラン・料金など分かる分を入力して、スタッフ欄（料金）の「お客様用リンクを発行する」を押すと4桁の受付番号が自動で付くので、番号をお客様へお伝えください。お客様が固定QRから受付番号を入力すると、入力内容を引き継いで開きます。発行後は下のQRがこの件専用リンクに切り替わります。";
     badge.textContent="";
     badge.classList.add("hidden");
     codeBox.classList.add("hidden");
@@ -3680,7 +3689,7 @@ function updateModeBanner(){
       $("modeBannerTitle").textContent="受付番号 "+data.receptionCode;
       $("modeBannerText").textContent=serverSaving
         ?"新規作成した申込書です。受付番号を発行しています。プラン・料金など分かる分を先に入力しておくと、お客様が受付番号を入力した時にその内容を引き継げるので便利です。"
-        :"受付番号は発行済みですが、まだサーバーに保存できていません。「お客様用リンクを発行する」を押して保存を完了してください。";
+        :"受付番号は発行済みですが、まだサーバーに保存できていません。スタッフ欄（料金）の「お客様用リンクを発行する」を押して保存を完了してください。";
       banner.classList.remove("hidden");
     }else banner.classList.add("hidden");
     return;
@@ -3706,7 +3715,7 @@ function updateModeBanner(){
     text=(data.receptionCode
         ?"受付番号 "+data.receptionCode+" をお客様へお伝えし、店頭の固定QRコードから入力してもらってください。"
         :"")+
-      "お客様が入力を終えたら、下書き一覧（またはスタッフ用リンク）から開き直して料金確認・確定を行ってください。この画面で再発行・保存すると、現在の画面の内容で上書きされます。";
+      "お客様が入力を終えたら、下書き一覧（またはスタッフ用リンク）から開き直して料金確認・確定を行ってください。スタッフ欄（料金）で再発行・保存すると、現在の画面の内容で上書きされます。";
   }
   $("modeBannerTitle").textContent=title;
   $("modeBannerText").textContent=text;
@@ -3715,7 +3724,6 @@ function updateModeBanner(){
 function applyModeUI(){
   /* お客様モード（お客様用ページ）では、スタッフ欄・下書き一覧・発行ボタン・
      テスト表示・申込書プレビューを一切出さず、お客様入力欄だけを表示する */
-  $("flowPanel").classList.toggle("hidden",isCustomerMode);
   if(isCustomerMode)hideStaffHome();
   /* 下書き一覧の下部タブはスタッフ用だけ。お客様ビューでは出さない */
   $("staffTabRow").classList.toggle("hidden",isCustomerMode);
@@ -3767,32 +3775,11 @@ function applyModeUI(){
       "最後に、下の重要事項をご確認のうえサインをお願いします。サインが終わったらスタッフへお渡しください。";
     $("completeCardNote").textContent="※撮影日時・料金は、この後のスタッフ記入欄でスタッフが入力します。商品のキャンセルは翌営業日18:00までの受付となります。";
   }
-  if(draftId&&isStaffMode){
-    $("flowPanelTitle").textContent="スタッフ用：下書きの確認・確定";
-    $("flowPanelText").textContent=draftStatus==="確定済み"
-      ?"この件は確定済みです。内容の確認のみできます。別の件は下書き一覧から開けます。"
-      :draftStatus==="お客様入力済み"
-        ?"お客様の入力が終わっています。料金を確認し、追加の発注があれば料金明細に追加して、最終確認から送信してください。"
-        :"お客様の入力待ちです。"+(data.receptionCode?"受付番号 "+data.receptionCode+" をお客様へ伝え、店頭の固定QRコードから入力してもらってください。":"")+"入力が終わったら下書き一覧から開き直してください。リンクをもう一度渡す場合は再発行できます。";
-    $("flowPanelHint").textContent="料金の追加・修正を途中で保存したい場合は「現在の内容で下書きを保存」を押してください。";
-  }else if(data.receptionCode){
-    $("flowPanelTitle").textContent="スタッフ用：受付番号 "+data.receptionCode;
-    $("flowPanelText").textContent=serverSaving
-      ?"受付番号を発行しています。スタッフ欄でプラン・料金など分かる分を先に入力しておくと、お客様が店頭の固定QRコードから受付番号を入力した時に、その内容を引き継げます。"
-      :"受付番号は発行済みですが、まだサーバーに保存できていません。「お客様用リンクを発行する」を押して保存を完了してください。";
-    $("flowPanelHint").textContent="同じ端末で続けて入力する場合は、そのまま下へ進んでください。";
-  }else{
-    $("flowPanelTitle").textContent="スタッフ用：お客様の端末で入力してもらう";
-    $("flowPanelText").textContent="";
-    $("flowPanelHint").textContent="同じ端末で続けて入力する場合は、リンクを発行せずそのまま下へ進んでください。";
-  }
   var issueLabel=serverSaving?"処理中…"
     :(draftId?"お客様用リンクを再発行する":"お客様用リンクを発行する");
-  ["issueLinkBtn","issueLinkBtn2"].forEach(function(id){
-    var b=$(id); if(!b)return;
-    b.textContent=issueLabel;
-    b.disabled=serverSaving||draftStatus==="確定済み";
-  });
+  var issueBtn=$("issueLinkBtn2");
+  issueBtn.textContent=issueLabel;
+  issueBtn.disabled=serverSaving||draftStatus==="確定済み";
   var saveBtn=$("saveServerDraftBtn");
   saveBtn.classList.toggle("hidden",!draftId);
   saveBtn.disabled=serverSaving||draftStatus==="確定済み";
@@ -3870,7 +3857,7 @@ function issueCustomerLink(){
     setFlowError("お客様用リンクを発行できませんでした："+err.message+
       " 入力内容はそのまま残っています。");
     notice("お客様用リンクを発行できませんでした。画面のエラー内容をご確認ください。");
-    $("flowPanel").scrollIntoView({block:"start"});
+    $("issueCard").scrollIntoView({block:"start"});
   });
 }
 function staffSaveDraft(){
@@ -4302,7 +4289,7 @@ function createNewStaffDraft(btn,skipConfirm){
     if(data!==createdData)return;
     applyModeUI();
     setFlowError("受付番号 "+data.receptionCode+" は発行しましたが、サーバーに保存できませんでした："+
-      err.message+" 「お客様用リンクを発行する」を押すと同じ受付番号で保存を再試行できます。");
+      err.message+" スタッフ欄（料金）の「お客様用リンクを発行する」を押すと同じ受付番号で保存を再試行できます。");
     notice("受付番号 "+data.receptionCode+" の保存に失敗しました。画面のエラー内容をご確認ください。");
   });
 }
@@ -4491,7 +4478,6 @@ function initDraftFlow(){
   ["staffMemo","customerSurname","guardian1GivenName"].forEach(function(id){
     $(id).addEventListener("input",renderCustomerQrPanel);
   });
-  $("issueLinkBtn").addEventListener("click",issueCustomerLink);
   $("issueLinkBtn2").addEventListener("click",issueCustomerLink);
   $("saveServerDraftBtn").addEventListener("click",staffSaveDraft);
   $("draftListBtn").addEventListener("click",openDraftList);
@@ -4504,7 +4490,6 @@ function initDraftFlow(){
     }
   });
   $("doneDraftListBtn").addEventListener("click",openDraftList);
-  $("gotoStaffStepBtn").addEventListener("click",function(){goToStep(2);});
   function closeIssued(){$("issuedDialog").classList.add("hidden");}
   $("issuedClose").addEventListener("click",closeIssued);
   $("issuedDoneBtn").addEventListener("click",closeIssued);
