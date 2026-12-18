@@ -8,7 +8,7 @@
 <title>デジタル申込書（共有版）</title>
 <script>
 /* お客様用ページ（ファイル名に customer を含む、または ?customer=1）では、
-   本文の描画前からスタッフ欄・下書き一覧・発行・テスト表示を隠す。
+   本文の描画前からスタッフ欄・下書き一覧・発行・テスト表示・申込書プレビューを隠す。
    スタッフ用ページ form.html では何もしない（全部見れる）。 */
 (function(){
   try{
@@ -35,6 +35,10 @@
   html[data-customer-page="1"] #step3,
   html[data-customer-page="1"] #issuedDialog,
   html[data-customer-page="1"] #draftListDialog,
+  html[data-customer-page="1"] #livePreview,
+  html[data-customer-page="1"] #livePreviewPill,
+  html[data-customer-page="1"] #livePreviewDialog,
+  html[data-customer-page="1"] #layoutEditor,
   html[data-customer-page="1"] #doneView{display:none!important}
   html[data-code-gate="1"] #formView{display:none!important}
   html[data-code-gate="1"] #codeGate{display:block!important}
@@ -1248,7 +1252,7 @@
         <h2 class="maru">入力内容</h2>
         <dl class="summary" id="customerDoneList"></dl>
       </section>
-      <button type="button" class="new-btn alt" id="customerDoneNextBtn">次のお客様の入力へ（受付番号入力に戻る）</button>
+      <button type="button" class="new-btn alt" id="customerDoneEditBtn">入力内容を編集する</button>
     </div>
   </div>
 </main>
@@ -3185,6 +3189,7 @@ function initLayoutEditor(){
 var livePreviewTimer=null;
 var livePreviewMinimized=false;
 function livePreviewVisible(){
+  if(isCustomerMode||isCustomerPage)return false; /* お客様ビューには申込書プレビューを出さない（スタッフ用のみ） */
   if(step>=3)return false; /* 最終確認では横幅いっぱいのプレビューが既にある */
   if($("formView").classList.contains("hidden"))return false;
   if(document.documentElement.hasAttribute("data-code-gate"))return false;
@@ -3196,6 +3201,7 @@ function renderLivePreview(){
   var show=livePreviewVisible();
   $("livePreview").classList.toggle("hidden",!show||livePreviewMinimized);
   $("livePreviewPill").classList.toggle("hidden",!show||!livePreviewMinimized);
+  if(isCustomerMode||isCustomerPage)$("livePreviewDialog").classList.add("hidden");
   if(!show)return;
   renderFormPreview($("livePreviewCanvas"),true);
   if(!$("livePreviewDialog").classList.contains("hidden"))
@@ -3241,6 +3247,7 @@ function lpSetScale(next,cx,cy){
 }
 function lpResetView(){lpScale=1;lpTx=0;lpTy=0;lpApplyTransform();}
 function openLivePreviewViewer(){
+  if(isCustomerMode||isCustomerPage)return; /* お客様ビューでは全画面プレビューも開かない */
   $("livePreviewDialog").classList.remove("hidden");
   renderFormPreview($("livePreviewBigCanvas"),true);
   lpResetView();
@@ -3586,7 +3593,7 @@ function updateModeBanner(){
 }
 function applyModeUI(){
   /* お客様モード（お客様用ページ）では、スタッフ欄・下書き一覧・発行ボタン・
-     テスト表示を一切出さず、お客様入力欄だけを表示する */
+     テスト表示・申込書プレビューを一切出さず、お客様入力欄だけを表示する */
   $("flowPanel").classList.toggle("hidden",isCustomerMode);
   $("testToggleLabel").classList.toggle("hidden",isCustomerMode);
   $("helpBtn").classList.toggle("hidden",isCustomerMode);
@@ -3600,6 +3607,10 @@ function applyModeUI(){
     $("step3").classList.add("hidden");
     $("issuedDialog").classList.add("hidden");
     $("draftListDialog").classList.add("hidden");
+    $("livePreview").classList.add("hidden");
+    $("livePreviewPill").classList.add("hidden");
+    $("livePreviewDialog").classList.add("hidden");
+    $("layoutEditor").classList.add("hidden");
     $("doneView").classList.add("hidden");
     $("draftBanner").classList.add("hidden");
     $("draftStatus").classList.add("hidden");
@@ -3657,6 +3668,7 @@ function applyModeUI(){
   renderCustomerQrPanel();
   updateModeBanner();
   renderStepTabs();
+  scheduleLivePreview(); /* モード切替に合わせてプレビュー表示を更新（お客様では非表示・スタッフでは表示） */
 }
 function showIssuedDialog(id){
   var customerLink=draftUrl(id,false);
@@ -4265,9 +4277,14 @@ function initDraftFlow(){
   $("codeGateSubmit").addEventListener("click",submitReceptionCode);
   $("codeGateNew").addEventListener("click",startNewCustomerInput);
   $("loadingCodeBtn").addEventListener("click",backToCodeGate);
-  $("customerDoneNextBtn").addEventListener("click",function(){
-    if(isCustomerPage)backToCodeGate();
-    else resetForm();
+  $("customerDoneEditBtn").addEventListener("click",function(){
+    /* 送信済みの内容・サインを残したまま入力画面へ戻す。
+       修正して「入力を送信する」を押すと、同じ下書きに上書き送信される */
+    hideCodeGate();
+    $("customerDoneView").classList.add("hidden");
+    $("formView").classList.remove("hidden");
+    applyModeUI();
+    goToStep(0);
   });
 }
 
