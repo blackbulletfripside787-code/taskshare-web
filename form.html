@@ -94,10 +94,11 @@
   .draft-banner button.confirm{border-color:var(--danger);background:var(--danger);color:#fff}
   .draft-status{margin:-8px 0 16px;text-align:right;font-size:12px;font-weight:600;color:var(--dim)}
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;margin:0;padding:0}
-  .steps button{width:100%;border:0;border-radius:16px;padding:10px 4px;text-align:center;
-    font-size:12px;font-weight:700;line-height:1.35;background:var(--surface-alt);color:var(--dim);min-height:52px}
+  .steps button{width:100%;border:0;border-radius:12px;padding:5px 2px;text-align:center;
+    font-size:11px;font-weight:700;line-height:1.25;white-space:nowrap;
+    background:var(--surface-alt);color:var(--dim);min-height:40px}
   @media(min-width:640px){.steps button{font-size:14px}}
-  .steps button .num{display:block;font-size:11px;font-weight:600;opacity:.8}
+  .steps button .num{display:block;font-size:10px;font-weight:600;opacity:.8}
   .steps button[aria-current="step"]{background:var(--accent);color:var(--on-accent)}
   .steps button[aria-current="step"].staff-step{background:var(--staff);color:#fff}
   .intro{text-align:center;font-size:14px;line-height:1.7;color:var(--dim);margin:0 0 20px}
@@ -188,10 +189,12 @@
     background:var(--surface);padding:8px 16px;font-size:14px;font-weight:600}
   nav.bottom{position:sticky;bottom:0;margin:28px -16px 0;border-top:1px solid var(--border);
     background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(8px);
-    padding:12px 16px calc(12px + var(--bottom-pad))}
+    padding:8px 16px calc(8px + var(--bottom-pad))}
   @media(min-width:640px){nav.bottom{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
-  /* 次へ／送信する：元のステップタブの位置（上部）に置き、上部に固定する。
+  /* 次へ（スタッフ用）／入力を送信する（お客様用）：上部に固定する。
      スタッフ用では最上部の下書きタイトルバーの下に付く。
+     スタッフの送信／再送信は右下の下タブだけに置くので、最後のステップでは
+     この上部バー自体を出さない（renderTopNav）。
      前のステップへは下部のステップタブで戻れるので、戻るボタンは置かない */
   nav.top{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:35;
     margin:0 -16px 18px;border-bottom:1px solid var(--border);
@@ -205,17 +208,17 @@
   .nav-next.staff-next{background:var(--staff);color:#fff}
   .nav-next.submit{background:var(--pink);color:#fff}
   /* スタッフ用：下部タブ（申込書／下書き一覧）。下書き一覧の入口はここだけに置く */
-  .staff-tab-row{display:flex;gap:4px;margin-top:10px;padding:4px;border-radius:999px;
+  .staff-tab-row{display:flex;gap:4px;margin-top:6px;padding:3px;border-radius:999px;
     border:1px solid var(--border);
     background:linear-gradient(120deg,
       color-mix(in srgb,var(--accent) 16%,var(--surface)),
       color-mix(in srgb,var(--pink) 10%,var(--surface)));
     box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent),
       0 6px 18px rgba(43,39,51,.10)}
-  .staff-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
-    min-height:46px;border:0;border-radius:999px;background:transparent;
-    color:var(--dim);padding:8px 6px;font-size:14px;font-weight:800;line-height:1.3;white-space:nowrap}
-  .staff-tab svg{flex-shrink:0}
+  .staff-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+    min-height:38px;border:0;border-radius:999px;background:transparent;
+    color:var(--dim);padding:4px 6px;font-size:14px;font-weight:800;line-height:1.3;white-space:nowrap}
+  .staff-tab svg{flex-shrink:0;width:18px;height:18px}
   .staff-tab.is-active{background:var(--surface);color:var(--accent);
     box-shadow:0 3px 10px rgba(43,39,51,.16)}
   .staff-tab:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);
@@ -226,8 +229,8 @@
   .staff-tab.bottom-submit:disabled{opacity:.45;box-shadow:none}
   /* タブ行の分だけ、浮いているプレビュー／改善リクエストボタンを上へ逃がす */
   body.has-staff-tabs .live-preview,
-  body.has-staff-tabs .live-preview-pill{bottom:calc(160px + var(--bottom-pad))}
-  body.has-staff-tabs #fab{bottom:calc(166px + var(--bottom-pad))}
+  body.has-staff-tabs .live-preview-pill{bottom:calc(126px + var(--bottom-pad))}
+  body.has-staff-tabs #fab{bottom:calc(132px + var(--bottom-pad))}
   .name-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}
   .sub-label{font-size:12px;font-weight:700;color:var(--dim);margin-bottom:6px}
   .time-btn{width:100%;min-height:48px;border:1px solid var(--border);background:var(--surface);
@@ -615,7 +618,6 @@
   .staff-home-local .flow-btn{width:100%;margin-top:12px}
   .staff-home-list-head{display:flex;align-items:center;gap:12px;margin:28px 0 0}
   .staff-home-list-head h2{flex:1;font-size:20px;margin:0}
-  .staff-home-list-head .flow-btn{flex:0 0 auto;min-height:48px}
   .staff-home-lead{margin:10px 0 0;font-size:14px;line-height:1.8;color:var(--dim)}
   .draft-list-new{width:100%;margin-bottom:14px}
   .draft-list-new.confirm{background:var(--danger);color:#fff;border-color:var(--danger)}
@@ -884,7 +886,6 @@
   .help-nav{display:flex;gap:10px;margin-top:10px}
   .help-nav button{min-height:56px;border-radius:16px;padding:12px 10px;font-size:16px;font-weight:800;white-space:nowrap}
   .help-back{flex:1;border:1px solid var(--border);background:var(--surface);color:var(--text)}
-  .help-skip{flex:1;border:0;background:none;color:var(--dim);text-decoration:underline}
   .help-next{flex:2;border:0;background:var(--accent);color:var(--on-accent)}
   .help-dontshow{display:flex;align-items:center;gap:10px;margin-top:14px;min-height:44px;
     font-size:14px;font-weight:700;color:var(--dim);cursor:pointer}
@@ -1004,7 +1005,6 @@
 
     <div class="staff-home-list-head">
       <h2 class="maru">下書き一覧</h2>
-      <button type="button" class="flow-btn" id="homeDraftListRefresh">一覧を更新する</button>
     </div>
     <p class="list-msg" id="homeDraftListMsg" role="status">読み込んでいます…</p>
     <p class="draft-live" id="homeDraftListLive"><span class="dot" aria-hidden="true"></span><span>自動更新中（5秒ごと）</span></p>
@@ -1030,8 +1030,9 @@
       <button type="button" id="draftClearBtn">下書きを消して最初から入力する</button>
     </div>
 
-    <!-- 次へ／送信するは上部（元のステップタブの位置）に置く。前のステップへは下部のタブで戻る -->
-    <nav class="top" aria-label="ステップ移動">
+    <!-- 次へ／お客様の入力送信は上部に置く。スタッフの送信／再送信は右下の下タブだけ
+         （最後のステップではこのバーを出さない）。前のステップへは下部のタブで戻る -->
+    <nav class="top" id="topNav" aria-label="ステップ移動">
       <div class="row">
         <button type="button" class="nav-next" id="nextBtn"></button>
       </div>
@@ -1054,8 +1055,8 @@
       <section class="card">
         <h2 class="maru">保護者のお名前</h2>
         <div class="field">
-          <div class="field-label">フリガナ<span class="badge opt">任意</span></div>
-          <input class="input" id="customerFurigana" aria-label="フリガナ" placeholder="例：カクウ ハナコ" />
+          <div class="field-label">ふりがな<span class="badge opt">任意</span></div>
+          <input class="input" id="customerFurigana" aria-label="ふりがな" placeholder="例：かくう はなこ" />
         </div>
         <div class="field">
           <div class="field-label">苗字・保護者のお名前<span class="badge req">必須</span></div>
@@ -1202,7 +1203,7 @@
       <div class="submit-error hidden" id="submitError" role="alert">
         <p class="t">送信できませんでした</p>
         <p id="submitErrorDetail"></p>
-        <p style="margin-top:8px">入力内容はそのまま残っています。<strong>Google側の承認・公開設定が未完了の場合は、設定が終わるまで再送しても送信できません。</strong>その場合は入力内容をコピーして控えてください。通信の問題の場合は、「再送する」でもう一度お試しください。</p>
+        <p style="margin-top:8px">入力内容はそのまま残っています。<strong>Google側の承認・公開設定が未完了の場合は、設定が終わるまで再送しても送信できません。</strong>その場合は入力内容をコピーして控えてください。通信の問題の場合は、右下の「再送する」でもう一度お試しください。</p>
         <button type="button" class="copy-btn" id="copySubmitBtn">入力内容をコピーする</button>
       </div>
       <div class="staff-banner">
@@ -1484,7 +1485,7 @@
     </div>
     <div class="draft-list-body">
       <button type="button" class="flow-btn primary draft-list-new" id="draftListNewBtn">＋ 新規作成（受付番号が自動で発行されます）</button>
-      <button type="button" class="flow-btn" id="draftListRefresh" style="width:100%">一覧を更新する</button>
+      <!-- 一覧は5秒ごとに自動更新するので、手動の「一覧を更新する」は置かない -->
       <p class="list-msg" id="draftListMsg" role="status">読み込んでいます…</p>
       <p class="draft-live" id="draftListLive"><span class="dot" aria-hidden="true"></span><span>自動更新中（5秒ごと）</span></p>
       <div class="draft-list" id="draftListItems"></div>
@@ -1705,7 +1706,6 @@
     <div class="help-dots" id="helpDots" role="group" aria-label="スライドを選ぶ"></div>
     <div class="help-nav">
       <button type="button" class="help-back" id="helpBack">戻る</button>
-      <button type="button" class="help-skip" id="helpSkip">スキップ</button>
       <button type="button" class="help-next" id="helpNext">次へ</button>
     </div>
     <label class="help-dontshow">
@@ -1822,6 +1822,22 @@ var NEXT_LABELS = ["次へ：お子様情報・サイン →","次へ：スタ�
 function todayLocal(){
   var n=new Date(),p=function(x){return String(x).padStart(2,"0")};
   return n.getFullYear()+"-"+p(n.getMonth()+1)+"-"+p(n.getDate());
+}
+/* ふりがなはひらがなで表示する（カタカナで入れた分もひらがなに直す） */
+function toHiragana(str){
+  return String(str==null?"":str).replace(/[ァ-ヶ]/g,function(c){
+    return String.fromCharCode(c.charCodeAt(0)-0x60);
+  });
+}
+/* 入力欄の中身もその場でひらがなに直す（カーソル位置は保つ） */
+function convertFuriganaInput(input){
+  var v=toHiragana(input.value);
+  if(v!==input.value){
+    var pos=input.selectionStart;
+    input.value=v;
+    if(pos!=null){try{input.setSelectionRange(pos,pos);}catch(_){}}
+  }
+  return input.value;
 }
 function emptyChild(){return{furigana:"",romaji:"",name:"",gender:"",birthDate:""};}
 function emptyForm(){return{
@@ -2006,6 +2022,7 @@ function normalizeFormData(src){
   });
   /* スタッフ用メモ（下書きタイトルの末尾に表示）。お客様入力で消えないよう引き継ぐ */
   out.staffMemo=out.staffMemo.slice(0,60);
+  out.customerFurigana=toHiragana(out.customerFurigana);
   /* 受付番号（店頭固定QR用・4桁）。お客様入力で消えないよう引き継ぐ */
   out.receptionCode=normalizeReceptionCode(out.receptionCode);
   if(STORES.indexOf(out.store)<0)out.store="";
@@ -2020,7 +2037,7 @@ function normalizeFormData(src){
   function str(v){return typeof v==="string"?v:(typeof v==="number"?String(v):"");}
   out.children=(Array.isArray(src.children)?src.children:[]).slice(0,4).map(function(c){
     c=(c&&typeof c==="object")?c:{};
-    return{furigana:str(c.furigana),romaji:str(c.romaji),name:str(c.name),
+    return{furigana:toHiragana(str(c.furigana)),romaji:str(c.romaji),name:str(c.name),
            gender:(c.gender==="男"||c.gender==="女")?c.gender:"",
            birthDate:str(c.birthDate)};
   });
@@ -2222,8 +2239,8 @@ function renderChildren(){
     sec.innerHTML=
       '<h2 class="maru">お子様 '+(i+1)+'</h2>'+
       '<div class="grid2">'+
-        '<div class="field"><div class="field-label">フリガナ<span class="badge opt">任意</span></div>'+
-        '<input class="input" data-child="'+i+'" data-key="furigana" aria-label="お子様'+(i+1)+'フリガナ" value="'+esc(child.furigana)+'"></div>'+
+        '<div class="field"><div class="field-label">ふりがな<span class="badge opt">任意</span></div>'+
+        '<input class="input" data-child="'+i+'" data-key="furigana" aria-label="お子様'+(i+1)+'ふりがな" placeholder="例：かくう はな" value="'+esc(toHiragana(child.furigana))+'"></div>'+
         '<div class="field"><div class="field-label">ローマ字<span class="badge opt">任意</span></div>'+
         '<input class="input" data-child="'+i+'" data-key="romaji" aria-label="お子様'+(i+1)+'ローマ字" value="'+esc(child.romaji)+'"></div>'+
       '</div>'+
@@ -2243,9 +2260,16 @@ function renderChildren(){
       function(o){data.children[i].gender=(data.children[i].gender===o?"":o);renderChildren();});
   });
   box.querySelectorAll("[data-child]").forEach(function(input){
-    input.addEventListener("input",function(){
-      data.children[+input.getAttribute("data-child")][input.getAttribute("data-key")]=input.value;
-      if(input.getAttribute("data-key")==="birthDate")renderChildren();
+    var key=input.getAttribute("data-key");
+    input.addEventListener("input",function(e){
+      var value=input.value;
+      /* ふりがなはひらがな表示（変換中は欄を書き換えず、確定後に直す） */
+      if(key==="furigana")value=e.isComposing?toHiragana(value):convertFuriganaInput(input);
+      data.children[+input.getAttribute("data-child")][key]=value;
+      if(key==="birthDate")renderChildren();
+    });
+    if(key==="furigana")input.addEventListener("compositionend",function(){
+      data.children[+input.getAttribute("data-child")].furigana=convertFuriganaInput(input);
     });
   });
   box.querySelectorAll("[data-del-child]").forEach(function(btn){
@@ -2514,7 +2538,7 @@ function renderStepTabs(){
     li.appendChild(b); ol.appendChild(li);
   });
 }
-/* 下タブの確定ボタン：上の「送信する」と同じ状態表示にする */
+/* 下タブの確定ボタン（右下）：スタッフの送信／再送信はここだけに置く */
 function renderBottomSubmit(){
   var btn=$("bottomSubmitBtn"); if(!btn)return;
   $("bottomSubmitLabel").textContent=submitting?"送信中…"
@@ -2522,6 +2546,13 @@ function renderBottomSubmit(){
     :draftStatus==="確定済み"?"再送信する":"送信する";
   btn.disabled=submitting;
   btn.title=draftStatus==="確定済み"?"再送信して上書き更新します":"送信して確定します";
+}
+/* 上部バーの表示：スタッフの最後のステップでは、上の送信／再送信ボタンが
+   右下の下タブの確定ボタンと重複するのでバーごと隠す。
+   次へ（入力チェック付き）と、お客様の「入力を送信する」は上だけなので残す */
+function renderTopNav(){
+  var nav=$("topNav"); if(!nav)return;
+  nav.classList.toggle("hidden",!isCustomerMode&&step===2);
 }
 function goToStep(i){
   i=Math.min(isCustomerMode?1:2,Math.max(0,i));
@@ -2538,13 +2569,12 @@ function goToStep(i){
       :(serverSaving?"送信中…":"入力を送信する");
     next.disabled=serverSaving;
   }else{
-    /* スタッフ欄が最後のステップ。ここからそのまま送信して確定する */
-    next.className="nav-next"+(step===1?" staff-next":step===2?" submit":"");
-    next.textContent=step<2?NEXT_LABELS[step]
-      :(submitting?"送信中…":submitErrorMessage?"再送する"
-        :draftStatus==="確定済み"?"再送信する（上書き更新）":"送信する");
+    /* スタッフ欄が最後のステップ。送信／再送信は右下の下タブだけ（上は出さない） */
+    next.className="nav-next"+(step===1?" staff-next":"");
+    next.textContent=step<2?NEXT_LABELS[step]:"";
     next.disabled=submitting;
   }
+  renderTopNav();
   renderBottomSubmit();
   window.scrollTo(0,0);
 }
@@ -2672,7 +2702,7 @@ templateImg.src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBA
 var LAYOUT_FIELDS=[
   ["shootDate","撮影日",224,85,30,222,98,30],["shootTime","撮影時間",640,89,30,650,103,30],
   ["staff","担当",916,85,30,921,98,30],["store","店舗",355,170,30,355,170,30],
-  ["furigana","フリガナ",235,217,22,235,217,22],["name","名前",172,292,38,172,292,38],
+  ["furigana","ふりがな",235,217,22,235,217,22],["name","名前",172,292,38,172,292,38],
   ["shootChecks","撮影内容チェック",670,237,26,670,237,26],["address","住所",230,336,28,230,336,28],
   ["phone","電話",222,488,23,222,488,23],["visit","来店区分チェック",670,368,26,670,368,26],
   ["referral","きっかけ",992,400,32,992,400,32],["photoPost","写真使用・ハガキ",839,453,26,839,453,26],
@@ -2813,7 +2843,7 @@ function renderFormPreview(canvas,skipPrint){
   });
 
   /* ご予約者様お名前 */
-  section("furigana",function(){text(data.customerFurigana,235,217,22,"left",410);});
+  section("furigana",function(){text(toHiragana(data.customerFurigana),235,217,22,"left",410);});
   section("name",function(){
     text(data.customerSurname,172,292,38,"left",185);
     text(data.guardian1GivenName,378,292,38,"left",110);
@@ -2886,7 +2916,7 @@ function renderFormPreview(canvas,skipPrint){
     var x0=(i%2===0)?42:620;
     var y0=(i<2)?545:735;
     section("child"+(i+1),function(){
-    text(child.furigana,x0+118,y0+30,23,"left",450);
+    text(toHiragana(child.furigana),x0+118,y0+30,23,"left",450);
     text(child.romaji,x0+118,y0+60,23,"left",450);
     text(child.name,x0+300,y0+125,44,"center",500);
     if(child.gender==="男")circle(x0+508,y0+157,22,16);
@@ -3028,7 +3058,7 @@ function sampleMergedData(){
   function fill(k,v){if(!String(d[k]||"").trim())d[k]=v;}
   fill("shootTime","10:00"); fill("staffName","架空");
   if(!d.store){d.store="千葉中央店";}
-  fill("customerFurigana","カクウ ハナコ"); fill("customerSurname","架空");
+  fill("customerFurigana","かくう はなこ"); fill("customerSurname","架空");
   fill("guardian1GivenName","花子"); fill("guardian2GivenName","太郎");
   if(!d.shootTypes.length){d.shootTypes=["七五三","家族写真"];d.shichigosanAges=["3歳"];}
   fill("postalCode","000-0000"); fill("address","架空市架空町1-2-3");
@@ -3037,10 +3067,10 @@ function sampleMergedData(){
   if(!d.visitType){d.visitType="ご新規";if(!d.referral)d.referral="ホームページ";}
   fill("photoUse","全員可能"); fill("postcard","可能");
   var kids=[
-    {furigana:"カクウ ハナ",romaji:"HANA KAKUU",name:"花",gender:"女",birthDate:"2023-04-01"},
-    {furigana:"カクウ ソラ",romaji:"SORA KAKUU",name:"空",gender:"男",birthDate:"2021-06-15"},
-    {furigana:"カクウ ユキ",romaji:"YUKI KAKUU",name:"雪",gender:"女",birthDate:"2025-01-20"},
-    {furigana:"カクウ リク",romaji:"RIKU KAKUU",name:"陸",gender:"男",birthDate:"2019-09-09"}
+    {furigana:"かくう はな",romaji:"HANA KAKUU",name:"花",gender:"女",birthDate:"2023-04-01"},
+    {furigana:"かくう そら",romaji:"SORA KAKUU",name:"空",gender:"男",birthDate:"2021-06-15"},
+    {furigana:"かくう ゆき",romaji:"YUKI KAKUU",name:"雪",gender:"女",birthDate:"2025-01-20"},
+    {furigana:"かくう りく",romaji:"RIKU KAKUU",name:"陸",gender:"男",birthDate:"2019-09-09"}
   ];
   while(d.children.length<4)d.children.push(emptyChild());
   d.children=d.children.slice(0,4).map(function(c,i){
@@ -3593,6 +3623,10 @@ function gasFetchJson(url,options){
 function postServerDraft(id,status,draftData){
   var copy=JSON.parse(JSON.stringify(draftData));
   copy.staffMemo=String(copy.staffMemo||"").trim().slice(0,60);
+  copy.customerFurigana=toHiragana(copy.customerFurigana||"");
+  if(Array.isArray(copy.children))copy.children.forEach(function(c){
+    if(c)c.furigana=toHiragana(c.furigana||"");
+  });
   copy.receptionCode=normalizeReceptionCode(copy.receptionCode)||generateReceptionCode();
   /* 画面側のデータにも番号を反映し、次の保存・表示で番号が変わらないようにする */
   draftData.receptionCode=copy.receptionCode;
@@ -3648,7 +3682,7 @@ function updateModeBanner(){
     return;
   }else if(draftStatus==="お客様入力済み"){
     title="お客様入力済みです";
-    text="料金を確認して、上の「送信する」を押してください。";
+    text="料金を確認して、右下の「送信する」を押してください。";
   }else{
     title="お客様入力待ちの下書きです";
     text=data.receptionCode
@@ -3703,6 +3737,7 @@ function applyModeUI(){
   saveBtn.disabled=serverSaving;
   saveBtn.textContent=serverSaving?"処理中…":"現在の内容で下書きを保存";
   $("duplicateDraftBtn").disabled=serverSaving;
+  renderTopNav();
   renderBottomSubmit();
   renderCustomerQrPanel();
   updateModeBanner();
@@ -3802,7 +3837,6 @@ var draftListHasLoaded=false;  /* 初回読み込みでは変化通知を出さ�
 function draftListTargetIds(target){
   target=target||{};
   return {msg:target.msg||"draftListMsg",items:target.items||"draftListItems",
-          refresh:target.refresh||"draftListRefresh",
           live:target.live||"draftListLive"};
 }
 function setDraftLive(target,text,failed){
@@ -3844,13 +3878,12 @@ function fetchDraftList(target,opts){
   target=target||{};
   var ids=draftListTargetIds(target);
   var generation=++draftListGeneration;
-  var msg=$(ids.msg),box=$(ids.items),refresh=$(ids.refresh);
+  var msg=$(ids.msg),box=$(ids.items);
   draftListFetching=true;
   if(!silent){
     msg.textContent="読み込んでいます…";
     msg.classList.remove("error");
     box.innerHTML="";
-    refresh.disabled=true;
   }
   gasFetchJson(SUBMIT_URL+"?list=1",{method:"GET"}).then(function(parsed){
     if(generation!==draftListGeneration)return;
@@ -4230,10 +4263,7 @@ function fetchDraftList(target,opts){
     msg.classList.add("error");
     setDraftLive(target,"自動更新中（5秒ごと）");
   }).then(function(){
-    if(generation===draftListGeneration){
-      draftListFetching=false;
-      refresh.disabled=false;
-    }
+    if(generation===draftListGeneration)draftListFetching=false;
   });
 }
 /* 自動更新の対象：一覧ダイアログが開いていればそちら、無ければスタッフ用ホーム */
@@ -4242,7 +4272,7 @@ function visibleDraftListTarget(){
   if(!$("draftListDialog").classList.contains("hidden"))return {};
   if(!$("staffHomeView").classList.contains("hidden"))
     return {msg:"homeDraftListMsg",items:"homeDraftListItems",
-            refresh:"homeDraftListRefresh",live:"homeDraftListLive"};
+            live:"homeDraftListLive"};
   return null;
 }
 function pollDraftList(){
@@ -4310,7 +4340,7 @@ function showStaffHome(){
   $("staffHomeView").classList.remove("hidden");
   window.scrollTo(0,0);
   fetchDraftList({msg:"homeDraftListMsg",items:"homeDraftListItems",
-                  refresh:"homeDraftListRefresh",live:"homeDraftListLive"},
+                  live:"homeDraftListLive"},
                  {silent:$("homeDraftListItems").children.length>0});
 }
 /* 複製：既存の申込書の内容を引き継いで、新しい受付番号の別件として作る。
@@ -4693,11 +4723,7 @@ function initDraftFlow(){
   $("draftListDialog").addEventListener("click",function(e){
     if(e.target===$("draftListDialog"))closeDraftList();
   });
-  $("draftListRefresh").addEventListener("click",function(){fetchDraftList();});
-  $("homeDraftListRefresh").addEventListener("click",function(){
-    fetchDraftList({msg:"homeDraftListMsg",items:"homeDraftListItems",
-                    refresh:"homeDraftListRefresh",live:"homeDraftListLive"});
-  });
+  /* 一覧の更新は5秒ごとの自動更新だけ（手動ボタンは重複するので置かない） */
   startDraftListPolling(); /* 下書き一覧を5秒ごとに自動更新する */
   $("homeNewBtn").addEventListener("click",function(){createNewStaffDraft(this,false);});
   $("draftListNewBtn").addEventListener("click",function(){createNewStaffDraft(this,false);});
@@ -4760,7 +4786,7 @@ function buildPayload(){
     parent2:guardian2FullName(),
     parent2FamilyName:data.guardian2GivenName.trim()?data.customerSurname.trim():"",
     parent2GivenName:data.guardian2GivenName.trim(),
-    furigana:data.customerFurigana.trim(),
+    furigana:toHiragana(data.customerFurigana.trim()),
     postal:data.postalCode.trim(),
     address:address,
     phone:phones.join(" / "),
@@ -4776,7 +4802,7 @@ function buildPayload(){
     children:data.children
       .filter(function(c){return c.name.trim()||c.furigana.trim()||c.romaji.trim()||c.gender||c.birthDate;})
       .map(function(c){return{
-        name:c.name.trim(),furigana:c.furigana.trim(),romaji:c.romaji.trim(),
+        name:c.name.trim(),furigana:toHiragana(c.furigana.trim()),romaji:c.romaji.trim(),
         gender:c.gender,birthDate:c.birthDate,age:ageAtShoot(c.birthDate,data.shootDate)
       };}),
     items:data.priceItems
@@ -4827,7 +4853,6 @@ function submitForm(){
   submitting=true;
   showSubmitError("");
   renderBottomSubmit();
-  var next=$("nextBtn"); next.disabled=true; next.textContent="送信中…";
   var controller=(typeof AbortController!=="undefined")?new AbortController():null;
   /* 申込書プレビュー画像（PNG）も一緒に送るため、応答待ちは60秒まで許容する */
   var timer=controller?setTimeout(function(){controller.abort();},60000):null;
@@ -4874,7 +4899,6 @@ function submitForm(){
           updateError.message+" 下書き一覧で状態をご確認ください。");
     }
     if(draftId){
-      next.textContent="確定を記録中…";
       saveServerDraft("確定済み").then(function(){
         draftStatus="確定済み";
         finishSubmit(null);
@@ -4891,7 +4915,6 @@ function submitForm(){
       detail="エラー内容："+((err&&err.message)?err.message:String(err));
     showSubmitError(detail);
     renderBottomSubmit();
-    next.disabled=false; next.textContent="再送する";
     notice("送信に失敗しました。エラー内容を画面に表示しています。");
     var errBox=$("submitError");
     if(errBox&&errBox.scrollIntoView)errBox.scrollIntoView({block:"start"});
@@ -5104,7 +5127,6 @@ function renderHelp(){
     vp.style.height=slides[helpIndex].offsetHeight+"px";
   $("helpBack").disabled=helpIndex===0;
   var last=helpIndex===HELP_TOTAL-1;
-  $("helpSkip").classList.toggle("hidden",last);
   $("helpNext").textContent=last?"使い方を理解しました":"次へ";
 }
 function openHelp(){
@@ -5135,8 +5157,7 @@ function initHelp(){
     })(i);
   }
   $("helpBtn").addEventListener("click",openHelp);
-  $("helpClose").addEventListener("click",closeHelp);
-  $("helpSkip").addEventListener("click",closeHelp);
+  $("helpClose").addEventListener("click",closeHelp); /* 閉じるのは×だけ（スキップと重複するため置かない） */
   $("helpBack").addEventListener("click",function(){
     if(helpIndex>0){helpIndex--;renderHelp();}
   });
@@ -5188,6 +5209,14 @@ function init(){
    "guardian1GivenName","guardian2GivenName",
    "maternityDue","shootOther","postalCode","address","building","mobile",
    "landline","referralOther","remarks"].forEach(function(id){bindText(id,id);});
+  /* ふりがなはひらがな表示（カタカナで入れてもその場で直す。変換中は確定後に直す） */
+  var furiganaEl=$("customerFurigana");
+  furiganaEl.addEventListener("input",function(e){
+    if(!e.isComposing)data.customerFurigana=convertFuriganaInput(furiganaEl);
+  });
+  furiganaEl.addEventListener("compositionend",function(){
+    data.customerFurigana=convertFuriganaInput(furiganaEl);
+  });
   $("discountAmount").addEventListener("input",function(){
     data.discountAmount=this.value; updateTotals();
   });
