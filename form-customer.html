@@ -20,6 +20,10 @@
          描画前から受付番号入力画面を出し、入力フォームは隠しておく */
       if(!params.get("id"))
         document.documentElement.setAttribute("data-code-gate","1");
+    }else if(!params.get("id")){
+      /* スタッフ用ページは下書き一覧（ホーム）から始める。
+         描画前から申込書フォームを隠し、ホームを出しておく */
+      document.documentElement.setAttribute("data-staff-home","1");
     }
   }catch(_){}
 })();
@@ -34,6 +38,7 @@
   html[data-customer-page="1"] #step2,
   html[data-customer-page="1"] #step3,
   html[data-customer-page="1"] #issuedDialog,
+  html[data-customer-page="1"] #staffHomeView,
   html[data-customer-page="1"] #staffTabRow,
   html[data-customer-page="1"] #draftListDialog,
   html[data-customer-page="1"] #livePreview,
@@ -43,6 +48,9 @@
   html[data-customer-page="1"] #doneView{display:none!important}
   html[data-code-gate="1"] #formView{display:none!important}
   html[data-code-gate="1"] #codeGate{display:block!important}
+  html[data-staff-home="1"] #formView{display:none!important}
+  html[data-staff-home="1"] #staffHomeView{display:block!important}
+  html[data-staff-home="1"] #fab{display:none!important}
   :root{
     color-scheme: light dark;
     --bg:#f4f2fa; --surface:#ffffff; --surface-alt:#ece8f7; --text:#2b2733;
@@ -564,6 +572,23 @@
   .draft-open-btn{border:0;background:var(--staff);color:#fff}
   .draft-copy-btn{border:1px solid var(--border);background:var(--surface);color:var(--text)}
   .list-msg{font-size:14px;line-height:1.75;color:var(--dim);margin:14px 0 0}
+  /* スタッフ用ホーム：下書き一覧から新規作成／既存の件を選んで始める */
+  .staff-home-new{width:100%;min-height:72px;border:0;border-radius:24px;
+    background:var(--staff);color:#fff;padding:16px 24px;text-align:center;
+    box-shadow:0 8px 24px color-mix(in srgb,var(--staff) 35%,transparent)}
+  .staff-home-new .t{display:block;font-size:20px;font-weight:800;line-height:1.4}
+  .staff-home-new .sub{display:block;margin-top:4px;font-size:13px;font-weight:700;opacity:.92;line-height:1.6}
+  .staff-home-new.confirm{background:var(--danger)}
+  .staff-home-local{margin-top:16px}
+  .staff-home-local .flow-btn{width:100%;margin-top:12px}
+  .staff-home-list-head{display:flex;align-items:center;gap:12px;margin:28px 0 0}
+  .staff-home-list-head h2{flex:1;font-size:20px;margin:0}
+  .staff-home-list-head .flow-btn{flex:0 0 auto;min-height:48px}
+  .staff-home-lead{margin:10px 0 0;font-size:14px;line-height:1.8;color:var(--dim)}
+  .draft-list-new{width:100%;margin-bottom:14px}
+  .draft-list-new.confirm{background:var(--danger);color:#fff;border-color:var(--danger)}
+  .draft-list-new .t{display:block;font-size:16px;font-weight:800;line-height:1.5}
+  .draft-list-new .sub{display:block;margin-top:2px;font-size:13px;font-weight:700;line-height:1.6}
   .list-msg.error{color:var(--danger);font-weight:700}
   .new-btn.alt{background:var(--surface);border:1px solid var(--border);color:var(--text)}
   .hidden{display:none!important}
@@ -871,6 +896,35 @@
       <button type="button" class="code-gate-new" id="codeGateNew">受付番号なしで新規入力する</button>
       <p class="hint">受付番号が分からない場合は、スタッフへお声がけください。受付番号なしの新規入力でも申込書を作成できます（料金は後からスタッフが確認します）。</p>
     </section>
+  </div>
+
+  <!-- スタッフ用ホーム：開いたらまず下書き一覧。新規作成か既存の件を選んで始める
+       （お客様用ページでは表示しない） -->
+  <div id="staffHomeView" class="hidden">
+    <header>
+      <p class="brand">PIC photo &amp; cinema</p>
+      <h1 class="maru">撮影申込書</h1>
+      <p class="lead">スタッフ用です。新しいお客様の申込書を作成するか、<br />下書き一覧から既存の件を選んでください。</p>
+    </header>
+
+    <button type="button" class="staff-home-new" id="homeNewBtn">
+      <span class="t maru">＋ 新規作成</span>
+      <span class="sub">新しいお客様の申込書を作成します（受付番号が自動で発行されます）</span>
+    </button>
+
+    <section class="card staff-home-local hidden" id="homeLocalDraft" aria-label="この端末の下書き">
+      <h2 class="maru">この端末の下書き</h2>
+      <p class="staff-home-lead" id="homeLocalDraftText"></p>
+      <button type="button" class="flow-btn primary" id="homeLocalDraftBtn">続きから入力する</button>
+    </section>
+
+    <div class="staff-home-list-head">
+      <h2 class="maru">下書き一覧</h2>
+      <button type="button" class="flow-btn" id="homeDraftListRefresh">一覧を更新する</button>
+    </div>
+    <p class="staff-home-lead">お客様用リンクを発行した件の一覧です。各件は「受付番号：メモ：お客様名」の形で表示され、メモはここで編集・保存できます。スタッフが料金などをあらかじめ入力しておくと、お客様が受付番号を入力した時にその内容を引き継げるので便利です。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。</p>
+    <p class="list-msg" id="homeDraftListMsg" role="status">読み込んでいます…</p>
+    <div class="draft-list" id="homeDraftListItems"></div>
   </div>
 
   <div id="formView">
@@ -1457,7 +1511,8 @@
       <button type="button" class="close-btn" id="draftListClose" aria-label="閉じる">×</button>
     </div>
     <div class="draft-list-body">
-      <p class="lbl">お客様用リンクを発行した件の一覧です。各件は「受付番号：メモ：お客様名」の形で表示され、メモはここで編集・保存できます。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。開くと、現在の画面の入力内容はその件の内容に置き換わります。</p>
+      <p class="lbl">お客様用リンクを発行した件の一覧です。各件は「受付番号：メモ：お客様名」の形で表示され、メモはここで編集・保存できます。スタッフが料金などをあらかじめ入力しておくと、お客様が受付番号を入力した時にその内容を引き継げるので便利です。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。開くと、現在の画面の入力内容はその件の内容に置き換わります。</p>
+      <button type="button" class="flow-btn primary draft-list-new" id="draftListNewBtn">＋ 新規作成（受付番号が自動で発行されます）</button>
       <button type="button" class="flow-btn" id="draftListRefresh" style="width:100%">一覧を更新する</button>
       <p class="list-msg" id="draftListMsg" role="status">読み込んでいます…</p>
       <div class="draft-list" id="draftListItems"></div>
@@ -1519,7 +1574,7 @@
               <span class="hv-badge">自動で付きます</span>
             </div>
           </div>
-          <p class="help-caption">分かる分だけ先に入力して<b class="staff-b">「発行」</b>。<br />4桁の受付番号が自動で付きます。</p>
+          <p class="help-caption">下書き一覧から<b class="staff-b">「新規作成」</b>すると、<br />4桁の受付番号が自動で発行されます。料金など分かる分を先に入力しておくと便利です。</p>
         </section>
 
         <section class="help-slide" aria-label="2枚目：受付番号を伝えて固定QRへ">
@@ -1818,7 +1873,9 @@ var submitErrorMessage = "";
 
 /* ---------- スタッフ先行入力 → お客様入力 → スタッフ確定の流れ ----------
    スタッフ用ページ form.html … 全部見れる（スタッフ欄・下書き一覧・発行・テスト表示あり。
-                     パスワードなし。同じ端末で続けて入力する従来の流れもそのまま使える）
+                     パスワードなし。開いたらまず下書き一覧（ホーム）を表示し、
+                     新規作成（その時点で受付番号を自動発行）か既存の件を選んで始める。
+                     同じ端末で続けて入力する従来の流れもそのまま使える）
    お客様用ページ form-customer.html?id=xxx
                    … 見た目はほぼ同じだが、お客様入力欄だけ表示する
                      （スタッフ欄・下書き一覧・発行ボタン・テスト表示は一切出さない）
@@ -3233,6 +3290,8 @@ function livePreviewVisible(){
   if(isCustomerMode||isCustomerPage)return false; /* お客様ビューには申込書プレビューを出さない（スタッフ用のみ） */
   if(step>=3)return false; /* 最終確認では横幅いっぱいのプレビューが既にある */
   if($("formView").classList.contains("hidden"))return false;
+  if(document.documentElement.hasAttribute("data-staff-home"))return false;
+  if(!$("staffHomeView").classList.contains("hidden"))return false; /* ホーム（下書き一覧）では出さない */
   if(document.documentElement.hasAttribute("data-code-gate"))return false;
   if(!$("codeGate").classList.contains("hidden")&&
      document.documentElement.hasAttribute("data-customer-page"))return false;
@@ -3398,7 +3457,7 @@ function initLivePreview(){
   /* 画面の切り替え（下書き読み込み・完了表示など）に追随する */
   if(window.MutationObserver){
     var mo=new MutationObserver(scheduleLivePreview);
-    ["formView","codeGate","doneView","customerDoneView","loadingView"].forEach(function(id){
+    ["formView","codeGate","doneView","customerDoneView","loadingView","staffHomeView"].forEach(function(id){
       var el=$(id); if(el)mo.observe(el,{attributes:true,attributeFilter:["class"]});
     });
   }
@@ -3501,6 +3560,18 @@ function renderCustomerQrPanel(){
     $("customerQrHeadSummary").textContent=badgeText||"この下書き専用リンク";
     $("customerQrCodeValue").textContent=data.receptionCode||"";
     codeBox.classList.toggle("hidden",!data.receptionCode);
+  }else if(data.receptionCode){
+    /* 新規作成した時点で受付番号を発行・表示する（サーバー保存の完了前・失敗時も番号は出す） */
+    $("customerQrTitle").textContent="受付番号を発行しました";
+    $("customerQrText").textContent=serverSaving
+      ?"受付番号 "+data.receptionCode+" を発行しています。保存が終わると、下のQRがこの件専用リンクに切り替わります。番号をお客様へお伝えし、店頭の固定QRコードから入力してもらってください。"
+      :"受付番号 "+data.receptionCode+" は発行済みですが、まだサーバーに保存できていません。「お客様用リンクを発行する」を押して保存を完了してください。保存が終わると、下のQRがこの件専用リンクに切り替わります。";
+    badge.textContent="受付番号 "+data.receptionCode;
+    badge.classList.remove("hidden");
+    $("customerQrCodeValue").textContent=data.receptionCode;
+    codeBox.classList.remove("hidden");
+    $("customerQrHeadSummary").textContent="受付番号 "+data.receptionCode+
+      (serverSaving?"（発行中…）":"（保存未完了）");
   }else{
     $("customerQrTitle").textContent="お客様用ページ（店頭固定QR用）";
     $("customerQrText").textContent=
@@ -3604,7 +3675,16 @@ function setFlowError(msg){
 }
 function updateModeBanner(){
   var banner=$("modeBanner"); if(!banner)return;
-  if(!draftId){banner.classList.add("hidden");return;}
+  if(!draftId){
+    if(!isCustomerMode&&data.receptionCode){
+      $("modeBannerTitle").textContent="受付番号 "+data.receptionCode;
+      $("modeBannerText").textContent=serverSaving
+        ?"新規作成した申込書です。受付番号を発行しています。プラン・料金など分かる分を先に入力しておくと、お客様が受付番号を入力した時にその内容を引き継げるので便利です。"
+        :"受付番号は発行済みですが、まだサーバーに保存できていません。「お客様用リンクを発行する」を押して保存を完了してください。";
+      banner.classList.remove("hidden");
+    }else banner.classList.add("hidden");
+    return;
+  }
   var title="",text="";
   if(isCustomerMode){
     if(draftStatus==="お客様入力済み"){
@@ -3636,6 +3716,7 @@ function applyModeUI(){
   /* お客様モード（お客様用ページ）では、スタッフ欄・下書き一覧・発行ボタン・
      テスト表示・申込書プレビューを一切出さず、お客様入力欄だけを表示する */
   $("flowPanel").classList.toggle("hidden",isCustomerMode);
+  if(isCustomerMode)hideStaffHome();
   /* 下書き一覧の下部タブはスタッフ用だけ。お客様ビューでは出さない */
   $("staffTabRow").classList.toggle("hidden",isCustomerMode);
   document.body.classList.toggle("has-staff-tabs",!isCustomerMode);
@@ -3694,6 +3775,12 @@ function applyModeUI(){
         ?"お客様の入力が終わっています。料金を確認し、追加の発注があれば料金明細に追加して、最終確認から送信してください。"
         :"お客様の入力待ちです。"+(data.receptionCode?"受付番号 "+data.receptionCode+" をお客様へ伝え、店頭の固定QRコードから入力してもらってください。":"")+"入力が終わったら下書き一覧から開き直してください。リンクをもう一度渡す場合は再発行できます。";
     $("flowPanelHint").textContent="料金の追加・修正を途中で保存したい場合は「現在の内容で下書きを保存」を押してください。";
+  }else if(data.receptionCode){
+    $("flowPanelTitle").textContent="スタッフ用：受付番号 "+data.receptionCode;
+    $("flowPanelText").textContent=serverSaving
+      ?"受付番号を発行しています。スタッフ欄でプラン・料金など分かる分を先に入力しておくと、お客様が店頭の固定QRコードから受付番号を入力した時に、その内容を引き継げます。"
+      :"受付番号は発行済みですが、まだサーバーに保存できていません。「お客様用リンクを発行する」を押して保存を完了してください。";
+    $("flowPanelHint").textContent="同じ端末で続けて入力する場合は、そのまま下へ進んでください。";
   }else{
     $("flowPanelTitle").textContent="スタッフ用：お客様の端末で入力してもらう";
     $("flowPanelText").textContent="";
@@ -3862,10 +3949,13 @@ function statusBadgeClass(status){
   return "status-badge";
 }
 var draftListGeneration=0;
-function fetchDraftList(){
+function fetchDraftList(target){
   if(isCustomerMode)return; /* 下書き一覧はスタッフ用ページでしか見れない */
+  /* ホーム画面と下部タブのダイアログ、どちらにも同じ一覧を描く */
+  target=target||{};
   var generation=++draftListGeneration;
-  var msg=$("draftListMsg"),box=$("draftListItems"),refresh=$("draftListRefresh");
+  var msg=$(target.msg||"draftListMsg"),box=$(target.items||"draftListItems"),
+      refresh=$(target.refresh||"draftListRefresh");
   msg.textContent="読み込んでいます…";
   msg.classList.remove("error");
   box.innerHTML="";
@@ -3882,7 +3972,7 @@ function fetchDraftList(){
       return ts(b.updated)-ts(a.updated);
     });
     if(!items.length){
-      msg.textContent="下書きはまだありません。お客様用リンクを発行すると、ここに表示されます。";
+      msg.textContent="下書きはまだありません。「新規作成」で新しいお客様の申込書を作成すると、受付番号が自動で発行され、ここに表示されます。";
       return;
     }
     /* 一覧APIはID・状態・日時だけを返すため、お客様名とメモは各下書きの詳細から読み込む。
@@ -4050,6 +4140,7 @@ function fetchDraftList(){
       openBtn.disabled=!id;
       openBtn.addEventListener("click",function(){
         closeDraftList();
+        hideStaffHome();
         loadDraftById(id,true);
       });
       var copyBtn=document.createElement("button");
@@ -4109,6 +4200,111 @@ function openDraftList(){
   setStaffTabActive("draft");
   $("draftListDialog").classList.remove("hidden");
   fetchDraftList();
+}
+/* ---------- スタッフ用ホーム（下書き一覧から始める） ---------- */
+function hideStaffHome(){
+  document.documentElement.removeAttribute("data-staff-home");
+  var home=$("staffHomeView"); if(home)home.classList.add("hidden");
+}
+function showStaffHome(){
+  if(isCustomerMode)return;
+  hideCodeGate();
+  $("formView").classList.add("hidden");
+  $("doneView").classList.add("hidden");
+  $("customerDoneView").classList.add("hidden");
+  $("loadingView").classList.add("hidden");
+  $("draftListDialog").classList.add("hidden");
+  document.documentElement.setAttribute("data-staff-home","1");
+  $("staffHomeView").classList.remove("hidden");
+  window.scrollTo(0,0);
+  fetchDraftList({msg:"homeDraftListMsg",items:"homeDraftListItems",
+                  refresh:"homeDraftListRefresh"});
+}
+/* 新規作成：その場で4桁の受付番号を発行して表示し、サーバー下書きとして保存する。
+   スタッフが料金などをあらかじめ入力しておくと、お客様が店頭の固定QRから
+   受付番号を入力した時にその内容を引き継げる。
+   現在の入力内容がある場合は、消える前に一度確認する（もう一度タップで確定）。 */
+var newDraftArmedBtn=null,newDraftArmTimer=null;
+function createNewStaffDraft(btn,skipConfirm){
+  if(isCustomerMode||serverSaving)return;
+  if(!skipConfirm&&isMeaningfulDraft(data)&&newDraftArmedBtn!==btn){
+    newDraftArmedBtn=btn;
+    if(btn){
+      btn.dataset.label=btn.innerHTML;
+      btn.classList.add("confirm");
+      btn.innerHTML='<span class="t maru">現在の入力内容を閉じて新規作成しますか？</span>'+
+        '<span class="sub">もう一度タップすると、新しい申込書を作成して受付番号を発行します</span>';
+    }
+    notice("現在の入力内容を閉じて新規作成する場合は、もう一度タップしてください。");
+    clearTimeout(newDraftArmTimer);
+    newDraftArmTimer=setTimeout(function(){
+      if(newDraftArmedBtn){
+        newDraftArmedBtn.classList.remove("confirm");
+        if(newDraftArmedBtn.dataset.label)
+          newDraftArmedBtn.innerHTML=newDraftArmedBtn.dataset.label;
+        newDraftArmedBtn=null;
+      }
+    },6000);
+    return;
+  }
+  clearTimeout(newDraftArmTimer);
+  if(newDraftArmedBtn){
+    newDraftArmedBtn.classList.remove("confirm");
+    if(newDraftArmedBtn.dataset.label)
+      newDraftArmedBtn.innerHTML=newDraftArmedBtn.dataset.label;
+    newDraftArmedBtn=null;
+  }
+  closeDraftList();
+  hideStaffHome();
+  data=emptyForm();
+  data.receptionCode=generateReceptionCode(); /* 新規作成した時点で受付番号を発行 */
+  draftId=null; draftStatus="お客様入力待ち"; pendingLoad=null;
+  draftLoadState="none"; draftSubmitted=false; submitting=false;
+  isCustomerMode=false; isStaffMode=true; issueArmed=false;
+  setFlowError("");
+  showSubmitError("");
+  setErrors({});
+  syncInputsFromData();
+  refreshStep0(); renderChildren(); renderItems(); refreshStep2();
+  $("draftBanner").classList.add("hidden");
+  updateDraftStatus(null);
+  $("doneView").classList.add("hidden");
+  $("customerDoneView").classList.add("hidden");
+  $("loadingView").classList.add("hidden");
+  $("formView").classList.remove("hidden");
+  setCustomerQrAccordion(true); /* 受付番号が見えるよう先頭パネルを開く */
+  serverSaving=true;
+  updateUrlForDraft();
+  applyModeUI();
+  goToStep(0);
+  window.scrollTo(0,0);
+  notice("新規作成しました。受付番号 "+data.receptionCode+" を発行しています…");
+  var snapshot=JSON.stringify(data);
+  var createdData=data;
+  saveServerDraft("お客様入力待ち").then(function(id){
+    if(data!==createdData)return id; /* 保存中に別の件を開いた場合は画面に触らない */
+    draftId=id;
+    draftStatus="お客様入力待ち";
+    draftLoadState="loaded";
+    /* 保存中にスタッフが入力を進めていたら、最新内容でもう一度保存して合わせる */
+    if(JSON.stringify(data)!==snapshot)
+      return saveServerDraft("お客様入力待ち").then(function(){return id;});
+    return id;
+  }).then(function(){
+    serverSaving=false;
+    if(data!==createdData)return;
+    clearDraft(); /* サーバー下書きが正になるので、この端末の下書きは消す */
+    updateUrlForDraft();
+    applyModeUI();
+    notice("受付番号 "+data.receptionCode+" を発行しました。番号をお客様へお伝えください。");
+  }).catch(function(err){
+    serverSaving=false;
+    if(data!==createdData)return;
+    applyModeUI();
+    setFlowError("受付番号 "+data.receptionCode+" は発行しましたが、サーバーに保存できませんでした："+
+      err.message+" 「お客様用リンクを発行する」を押すと同じ受付番号で保存を再試行できます。");
+    notice("受付番号 "+data.receptionCode+" の保存に失敗しました。画面のエラー内容をご確認ください。");
+  });
 }
 /* ---------- 店頭固定QR：受付番号で下書きを読み込む ----------
    お客様用ページをIDなしで開いた場合は受付番号入力画面を最初に出す。
@@ -4189,6 +4385,7 @@ function startNewCustomerInput(){
   /* 受付番号なしの新規入力。送信時に新しい受付番号が自動で付き、
      スタッフの下書き一覧に「受付番号：お客様名」で表示される */
   hideCodeGate();
+  hideStaffHome();
   draftId=null; draftStatus=""; pendingLoad=null;
   isCustomerMode=true; isStaffMode=false;
   data=emptyForm();
@@ -4229,6 +4426,7 @@ function loadDraftById(id,staff){
   issueArmed=false;
   setFlowError("");
   hideCodeGate();
+  hideStaffHome();
   $("draftBanner").classList.add("hidden");
   updateDraftStatus(null);
   $("formView").classList.add("hidden");
@@ -4323,7 +4521,13 @@ function initDraftFlow(){
   $("draftListDialog").addEventListener("click",function(e){
     if(e.target===$("draftListDialog"))closeDraftList();
   });
-  $("draftListRefresh").addEventListener("click",fetchDraftList);
+  $("draftListRefresh").addEventListener("click",function(){fetchDraftList();});
+  $("homeDraftListRefresh").addEventListener("click",function(){
+    fetchDraftList({msg:"homeDraftListMsg",items:"homeDraftListItems",
+                    refresh:"homeDraftListRefresh"});
+  });
+  $("homeNewBtn").addEventListener("click",function(){createNewStaffDraft(this,false);});
+  $("draftListNewBtn").addEventListener("click",function(){createNewStaffDraft(this,false);});
   $("loadingRetryBtn").addEventListener("click",function(){
     if(pendingLoad)loadDraftById(pendingLoad.id,pendingLoad.staff);
   });
@@ -4693,6 +4897,7 @@ function resetForm(){
   updateUrlForDraft();
   applyModeUI();
   goToStep(0);
+  hideStaffHome();
   /* お客様用ページ（店頭固定QR）では、次のお客様用に受付番号入力画面へ戻す */
   if(isCustomerPage){
     setCodeGateError("");
@@ -4897,7 +5102,11 @@ function init(){
       document.body.removeChild(ta);
     }
   });
-  $("newFormBtn").addEventListener("click",resetForm);
+  $("newFormBtn").addEventListener("click",function(){
+    /* 送信完了後の新規作成も、その時点で受付番号を発行する */
+    if(isCustomerMode)resetForm();
+    else createNewStaffDraft(this,true);
+  });
   var draftClearArmed=false,draftClearTimer=null;
   $("draftClearBtn").addEventListener("click",function(){
     var btn=this;
@@ -4917,8 +5126,13 @@ function init(){
     draftClearArmed=false;
     btn.textContent="下書きを消して最初から入力する";
     btn.classList.remove("confirm");
-    resetForm();
-    notice("下書きを消しました。最初から入力できます。");
+    if(isCustomerMode){
+      resetForm();
+      notice("下書きを消しました。最初から入力できます。");
+    }else{
+      /* 消して最初から始める場合も、新規作成として受付番号を発行する */
+      createNewStaffDraft(null,true);
+    }
   });
 
   initTimePicker();
@@ -4941,13 +5155,30 @@ function init(){
     goToStep(0);
     showCodeGate();
   }else{
+    /* スタッフ用ページは下書き一覧（ホーム）から始める。
+       新規作成か、既存の下書きを選んで申込書を開く形にする */
     goToStep(step);
     if(restoredDraft){
       $("draftBannerText").textContent=
         formatSavedAt(restoredDraft.savedAt)+"に保存された下書きです。続きから入力できます。別の方の申込書を始める場合は、下のボタンで下書きを消してください。";
       $("draftBanner").classList.remove("hidden");
       updateDraftStatus(restoredDraft.savedAt);
+      var who=[data.receptionCode?"受付番号 "+data.receptionCode:"",
+               String(data.staffMemo||"").trim(),customerFullName()]
+        .filter(Boolean).join("：");
+      $("homeLocalDraftText").textContent=
+        formatSavedAt(restoredDraft.savedAt)+"にこの端末へ自動保存された入力途中の申込書があります"+
+        (who?"（"+who+"）":"")+"。続きから入力できます。";
+      $("homeLocalDraft").classList.remove("hidden");
+      $("homeLocalDraftBtn").addEventListener("click",function(){
+        hideStaffHome();
+        $("formView").classList.remove("hidden");
+        applyModeUI();
+        goToStep(step);
+        window.scrollTo(0,0);
+      });
     }
+    showStaffHome();
   }
   initHelp();
 }
