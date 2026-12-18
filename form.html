@@ -583,6 +583,27 @@
   .status-badge.waiting{background:var(--staff-bg);color:var(--staff);border:1px solid color-mix(in srgb,var(--staff) 50%,transparent)}
   .status-badge.done-customer{background:var(--accent);color:var(--on-accent)}
   .status-badge.confirmed{background:var(--text);color:var(--bg)}
+  /* 受付番号のロック（発行から2日以上）：一覧のバッジと解除ボタン */
+  .lock-badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;
+    padding:3px 10px;font-size:12px;font-weight:800;line-height:1.4;
+    background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--danger);
+    border:1px solid color-mix(in srgb,var(--danger) 55%,transparent)}
+  .lock-badge svg{flex-shrink:0}
+  .lock-badge.unlocked{background:var(--surface-alt);color:var(--accent);
+    border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+  .draft-item-btns .draft-unlock-btn{width:auto;padding:0 14px;border:0;
+    background:var(--accent);color:var(--on-accent)}
+  /* タイトルポップアップ内のロック表示・解除（スタッフ用） */
+  .customer-qr-lock{margin-top:14px;border:1.5px solid color-mix(in srgb,var(--danger) 55%,transparent);
+    background:color-mix(in srgb,var(--danger) 8%,var(--surface));
+    border-radius:16px;padding:12px 16px}
+  .customer-qr-lock.unlocked{border-color:color-mix(in srgb,var(--accent) 45%,transparent);
+    background:var(--surface-alt)}
+  .customer-qr-lock p{margin:0;font-size:14px;font-weight:800;line-height:1.65;color:var(--danger)}
+  .customer-qr-lock.unlocked p{color:var(--accent)}
+  .customer-qr-lock button{width:100%;min-height:52px;margin-top:10px;border:0;border-radius:14px;
+    background:var(--accent);color:var(--on-accent);padding:12px 16px;
+    font-size:16px;font-weight:800}
   .draft-item .updated{font-size:14px;font-weight:700}
   .draft-title{font-size:17px;font-weight:800;line-height:1.5;margin:10px 0 0;word-break:break-word}
   .draft-title .memo{color:var(--staff)}
@@ -1160,6 +1181,10 @@
                 <span>受付番号<br />（お客様へお伝えください）</span>
                 <strong id="customerQrCodeValue"></strong>
               </div>
+              <div class="customer-qr-lock hidden" id="customerQrLock">
+                <p id="customerQrLockText"></p>
+                <button type="button" id="customerQrUnlockBtn">ロックを解除する（2日間開けます）</button>
+              </div>
             </div>
           </div>
           <div class="top-memo">
@@ -1205,7 +1230,7 @@
       <button type="button" class="code-gate-submit" id="codeGateSubmit">受付番号で入力を始める</button>
       <div class="code-gate-divider" aria-hidden="true">または</div>
       <button type="button" class="code-gate-new" id="codeGateNew">受付番号なしで新規入力する</button>
-      <p class="hint">受付番号が分からない場合は、スタッフへお声がけください。</p>
+      <p class="hint">受付番号は発行から2日間有効です。期限が切れて開けない場合や、番号が分からない場合はスタッフへお声がけください。スタッフがロックを解除すると開けるようになります。</p>
     </section>
   </div>
 
@@ -1232,6 +1257,9 @@
     <div class="staff-home-list-head">
       <h2 class="maru">下書き一覧</h2>
     </div>
+    <details class="explain"><summary>受付番号のロックについて</summary>
+      <p class="hint">受付番号は発行から2日間だけ、お客様が入力して開けます。2日以上経った件はロックされ、一覧に「ロック中」と出ます。「ロック解除」を押すと、その時点から2日間また開けるようになります。スタッフ用ページではロック中でもそのまま開けます。</p>
+    </details>
     <p class="list-msg" id="homeDraftListMsg" role="status">読み込んでいます…</p>
     <p class="draft-live" id="homeDraftListLive"><span class="dot" aria-hidden="true"></span><span>自動更新中（5秒ごと）</span></p>
     <div class="draft-list" id="homeDraftListItems"></div>
@@ -1892,7 +1920,7 @@
               </div>
             </div>
           </div>
-          <p class="help-caption">店頭の<b>固定QR</b>を読み取り、受付番号を入力すると、<br />事前入力した料金が反映されます。</p>
+          <p class="help-caption">店頭の<b>固定QR</b>を読み取り、受付番号を入力すると、<br />事前入力した料金が反映されます。<br />受付番号は発行から<b>2日間</b>有効で、過ぎるとロックされます（下書き一覧から解除できます）。</p>
         </section>
 
         <section class="help-slide" aria-label="3枚目：お客様が入力">
@@ -2191,7 +2219,8 @@ function mergeBuildingIntoAddress(d){
 }
 function emptyChild(){return{furigana:"",name:"",gender:"",birthDate:""};}
 function emptyForm(){return{
-  shootDate:todayLocal(),shootTime:"",staffName:"",staffMemo:"",receptionCode:"",store:"",storeOther:"",
+  shootDate:todayLocal(),shootTime:"",staffName:"",staffMemo:"",receptionCode:"",
+  receptionCodeIssuedAt:"",receptionCodeUnlockedAt:"",store:"",storeOther:"",
   customerFurigana:"",surnameFurigana:"",guardian1Furigana:"",guardian2Furigana:"",customerSurname:"",
   guardian1GivenName:"",guardian2GivenName:"",
   shootTypes:[],shichigosanAges:[],maternityDue:"",shootOther:"",
@@ -2221,6 +2250,9 @@ var submitErrorMessage = "";
                      スタッフが伝えた4桁の受付番号を入力してもらう。
                      番号に合う下書き（事前入力した料金など）を読み込んで続ける。
                      受付番号なしの新規入力も選べる。
+                     受付番号は発行から2日間だけ開ける。2日以上経った件は
+                     ロックされ、スタッフ用ページ（下書き一覧／タイトル
+                     ポップアップ）の「ロック解除」で2日間また開ける。
    どちらのページも同じ下書きIDでサーバー下書きを読み書きするので、情報はリンクする。
    旧お客様用リンク form.html?id=xxx（staff指定なし）も、お客様モードのまま開く。 */
 var draftId = null;
@@ -2276,6 +2308,42 @@ function generateReceptionCode(){
   }catch(_){ n=Math.floor(Math.random()*10000); }
   return String(n).padStart(4,"0");
 }
+/* 受付番号のロック：発行（receptionCodeIssuedAt）から2日以上経った下書きは、
+   お客様が受付番号を入力しても開けない。スタッフ用ページの一覧（または
+   開いた下書きのタイトルポップアップ）で「ロック解除」すると
+   receptionCodeUnlockedAt が付き、その時点から2日間また開ける。
+   スタッフが内容を編集・保存しても発行日時は変わらないので、編集だけでは
+   解除されない（解除は明示的なボタンだけ）。
+   発行日時が記録されていない旧下書きは、直近かどうか分からないため
+   ロック扱いにし、スタッフが一度解除してから開けるようにする。 */
+var CODE_LOCK_AFTER_MS=2*24*60*60*1000;
+function parseTimestamp(v){
+  if(typeof v==="number"&&isFinite(v)&&v>0)return v<100000000000?v*1000:v;
+  if(!v)return 0;
+  var t=Date.parse(String(v));
+  return isFinite(t)&&t>0?t:0;
+}
+function codeValidFrom(issuedAt,unlockedAt){
+  return Math.max(parseTimestamp(issuedAt),parseTimestamp(unlockedAt));
+}
+function isReceptionCodeLocked(issuedAt,unlockedAt){
+  var from=codeValidFrom(issuedAt,unlockedAt);
+  if(!from)return true; /* 発行日時不明（旧下書き）はロック扱い */
+  return Date.now()-from>CODE_LOCK_AFTER_MS;
+}
+function codeValidUntilLabel(issuedAt,unlockedAt){
+  var from=codeValidFrom(issuedAt,unlockedAt);
+  if(!from)return "";
+  var d=new Date(from+CODE_LOCK_AFTER_MS);
+  return (d.getMonth()+1)+"月"+d.getDate()+"日 "+
+    d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");
+}
+/* 新しい受付番号を発行し、発行日時を記録する（解除日時は空に戻す） */
+function stampNewReceptionCode(d){
+  d.receptionCode=generateReceptionCode();
+  d.receptionCodeIssuedAt=new Date().toISOString();
+  d.receptionCodeUnlockedAt="";
+}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -2308,7 +2376,8 @@ function updateDraftStatus(savedAt){
 function isMeaningfulDraft(d){
   var base=emptyForm();
   var skip={shootDate:1,prefecture:1,children:1,priceItems:1,signature:1,
-            agreed:1,shootTypes:1,shichigosanAges:1,receptionCode:1};
+            agreed:1,shootTypes:1,shichigosanAges:1,receptionCode:1,
+            receptionCodeIssuedAt:1,receptionCodeUnlockedAt:1};
   for(var k in base){
     if(skip[k])continue;
     if(typeof base[k]==="string"&&String(d[k]||"").trim())return true;
@@ -2377,6 +2446,9 @@ function normalizeFormData(src){
   mergeBuildingIntoAddress(out);
   /* 受付番号（店頭固定QR用・4桁）。お客様入力で消えないよう引き継ぐ */
   out.receptionCode=normalizeReceptionCode(out.receptionCode);
+  /* 発行・解除日時（ロック判定用）。読めない値は空にしてロック扱いにする */
+  if(!parseTimestamp(out.receptionCodeIssuedAt))out.receptionCodeIssuedAt="";
+  if(!parseTimestamp(out.receptionCodeUnlockedAt))out.receptionCodeUnlockedAt="";
   if(STORES.indexOf(out.store)<0)out.store="";
   if(PREFECTURES.indexOf(out.prefecture)<0&&out.prefecture!=="")out.prefecture="千葉県";
   function strList(v,options){
@@ -4194,10 +4266,14 @@ function renderCustomerQrPanel(){
   renderCustomerQrCode();
   var codeBox=$("customerQrCode");
   $("customerQrTitle").textContent="お客様読み込み用";
+  var codeLocked=!!data.receptionCode&&draftStatus!=="確定済み"&&
+    isReceptionCodeLocked(data.receptionCodeIssuedAt,data.receptionCodeUnlockedAt);
   if(draftId){
     $("customerQrText").textContent=draftStatus==="確定済み"
       ?"確定済みです。編集は「再送信する（上書き更新）」で上書き更新できます。"
-      :"読み込んだら受付番号を入力してください。";
+      :codeLocked
+        ?"この受付番号はロック中です。解除してからお客様へ伝えてください。"
+        :"読み込んだら受付番号を入力してください。";
     $("customerQrCodeValue").textContent=data.receptionCode||"";
     codeBox.classList.toggle("hidden",!data.receptionCode);
   }else if(data.receptionCode){
@@ -4212,6 +4288,54 @@ function renderCustomerQrPanel(){
       "「新規作成」で受付番号が付きます。";
     codeBox.classList.add("hidden");
   }
+  /* ロック中は解除ボタンを、解除直後は有効期限だけを表示する */
+  var lockBox=$("customerQrLock");
+  if(lockBox){
+    var unlockedValid=!codeLocked&&!!data.receptionCode&&draftStatus!=="確定済み"&&
+      !!parseTimestamp(data.receptionCodeUnlockedAt)&&
+      parseTimestamp(data.receptionCodeUnlockedAt)>=
+        parseTimestamp(data.receptionCodeIssuedAt);
+    lockBox.classList.toggle("hidden",!(codeLocked||unlockedValid));
+    lockBox.classList.toggle("unlocked",unlockedValid);
+    $("customerQrLockText").textContent=codeLocked
+      ?"ロック中です。発行から2日以上経ったため、お客様が受付番号を入力しても開けません。"
+      :unlockedValid
+        ?"ロック解除済みです。"+codeValidUntilLabel(data.receptionCodeIssuedAt,
+            data.receptionCodeUnlockedAt)+"まで受付番号で開けます。"
+        :"";
+    var unlockBtn=$("customerQrUnlockBtn");
+    unlockBtn.classList.toggle("hidden",!codeLocked);
+    unlockBtn.disabled=serverSaving||!draftId;
+    unlockBtn.textContent=serverSaving?"解除しています…":"ロックを解除する（2日間開けます）";
+  }
+}
+/* 開いている下書きのロック解除（スタッフ用）。解除日時を付けて保存し、
+   その時点から2日間、お客様が受付番号で開けるようにする */
+function unlockCurrentDraft(){
+  if(isCustomerMode||serverSaving||!draftId||draftStatus==="確定済み")return;
+  if(!isReceptionCodeLocked(data.receptionCodeIssuedAt,data.receptionCodeUnlockedAt))return;
+  var prevUnlockedAt=data.receptionCodeUnlockedAt;
+  data.receptionCodeUnlockedAt=new Date().toISOString();
+  var snapshot=JSON.stringify(data);
+  serverSaving=true;
+  renderCustomerQrPanel(); updateModeBanner();
+  saveServerDraft(draftStatus||"お客様入力待ち").then(function(id){
+    serverSaving=false;
+    draftId=id; draftLoadState="loaded";
+    markServerSavedSnapshot();
+    renderCustomerQrPanel(); updateModeBanner();
+    notice("ロックを解除しました。受付番号 "+data.receptionCode+" は"+
+      codeValidUntilLabel(data.receptionCodeIssuedAt,data.receptionCodeUnlockedAt)+
+      "まで開けます。");
+    if(JSON.stringify(data)!==snapshot)scheduleServerAutosave(600);
+  }).catch(function(err){
+    serverSaving=false;
+    data.receptionCodeUnlockedAt=prevUnlockedAt;
+    renderCustomerQrPanel(); updateModeBanner();
+    setFlowError("ロックを解除できませんでした："+err.message+
+      " 通信を確認してもう一度お試しください。");
+    notice("ロックを解除できませんでした。通信をご確認ください。");
+  });
 }
 function gasFetchJson(url,options){
   var controller=(typeof AbortController!=="undefined")?new AbortController():null;
@@ -4262,13 +4386,27 @@ function postServerDraft(id,status,draftData){
   if(Array.isArray(copy.children))copy.children.forEach(function(c){
     if(c)c.furigana=toHiragana(c.furigana||"");
   });
+  var hadCode=!!normalizeReceptionCode(copy.receptionCode);
   copy.receptionCode=normalizeReceptionCode(copy.receptionCode)||generateReceptionCode();
-  /* 画面側のデータにも番号を反映し、次の保存・表示で番号が変わらないようにする */
+  if(!hadCode){
+    /* ここで初めて番号が付いた件だけ、発行日時を今にする。
+       既に番号がある旧下書き（発行日時なし）は保存しても発行日時を付けず、
+       ロックのままにして、スタッフの「ロック解除」で開けるようにする */
+    copy.receptionCodeIssuedAt=new Date().toISOString();
+    copy.receptionCodeUnlockedAt="";
+  }
+  copy.receptionCodeIssuedAt=copy.receptionCodeIssuedAt||"";
+  copy.receptionCodeUnlockedAt=copy.receptionCodeUnlockedAt||"";
+  /* 画面側のデータにも番号・発行／解除日時を反映し、次の保存・表示で変わらないようにする */
   draftData.receptionCode=copy.receptionCode;
+  draftData.receptionCodeIssuedAt=copy.receptionCodeIssuedAt;
+  draftData.receptionCodeUnlockedAt=copy.receptionCodeUnlockedAt;
   var body={action:"saveDraft",status:status,
             customerName:fullName(copy.customerSurname||"",copy.guardian1GivenName||""),
             staffMemo:copy.staffMemo,
             receptionCode:copy.receptionCode,
+            receptionCodeIssuedAt:copy.receptionCodeIssuedAt,
+            receptionCodeUnlockedAt:copy.receptionCodeUnlockedAt,
             draft:copy};
   if(id)body.id=id;
   return gasFetchJson(SUBMIT_URL,{
@@ -4411,6 +4549,9 @@ function updateModeBanner(){
     title="お客様入力待ちの下書きです";
     text=data.receptionCode
       ?"受付番号 "+data.receptionCode+" をお客様へ伝えてください。":"";
+    if(data.receptionCode&&isReceptionCodeLocked(data.receptionCodeIssuedAt,
+                                                  data.receptionCodeUnlockedAt))
+      text+="ただし発行から2日以上経ってロック中です。タイトルバーをタップして「ロックを解除する」を押してから伝えてください。";
   }
   $("modeBannerTitle").textContent=title;
   $("modeBannerText").textContent=text;
@@ -4533,7 +4674,7 @@ var draftListGeneration=0;
 var DRAFT_POLL_MS=5000;
 var draftListFetching=false;   /* 一覧の取得中（自動更新の重なり防止） */
 var draftDetailPending=0;      /* 詳細の読み込み中（終わるまで次の自動更新を待つ） */
-var draftDetailCache={};       /* id -> {updatedKey,displayName,memo,code,shootDate,shootTime} */
+var draftDetailCache={};       /* id -> {updatedKey,displayName,memo,code,shootDate,shootTime,issuedAt,unlockedAt} */
 var draftStatusSnapshot={};    /* id -> 状態（変化の検出用） */
 var draftListHasLoaded=false;  /* 初回読み込みでは変化通知を出さない */
 /* お客様が「入力完了」を押した時のスタッフ側ポップアップ。
@@ -4601,7 +4742,8 @@ function enqueueCustomerDone(item){
         entry.code=detail.receptionCode||normalizeReceptionCode(parsed.receptionCode);
       draftDetailCache[id]={updatedKey:String(item.updated||""),
         displayName:entry.name,memo:detail.staffMemo,code:entry.code,
-        shootDate:detail.shootDate,shootTime:detail.shootTime};
+        shootDate:detail.shootDate,shootTime:detail.shootTime,
+        issuedAt:detail.receptionCodeIssuedAt,unlockedAt:detail.receptionCodeUnlockedAt};
       if(customerDonePopupOpen&&customerDoneQueue[0]===entry)
         renderCustomerDonePopup(entry);
     }).catch(function(){ /* 名前が取れなくてもポップアップ自体は出す */ });
@@ -4745,6 +4887,7 @@ function fetchDraftList(target,opts){
       div.innerHTML=
         '<div class="draft-item-top">'+
           '<span class="'+statusBadgeClass(status)+'">'+esc(status)+'</span>'+
+          '<span class="lock-badge hidden"></span>'+
           '<span class="updated">'+esc(formatUpdated(item.updated))+'</span>'+
           '<span class="draft-open-chev" aria-hidden="true">'+
             '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>'+
@@ -4764,8 +4907,10 @@ function fetchDraftList(target,opts){
       memoMsg.className="draft-memo-msg hidden"; memoMsg.setAttribute("role","status");
 
       var displayName="",currentMemo="",currentCode="",currentShootDate="",currentShootTime="";
+      var currentIssuedAt="",currentUnlockedAt=""; /* 受付番号の発行・解除日時（ロック判定） */
       var detailState="unloaded"; /* unloaded | loading | loaded | error */
       var memoSaving=false,memoSaveQueued=false,memoAutosaveTimer=null;
+      var lockSaving=false,unlockBtn=null;
       /* 自動更新の描き直しで、未保存のメモ入力を失わないように引き継ぐ */
       var preservedEntry=preserved[id]||{};
       var memoTouched=preservedEntry.memoValue!==undefined;
@@ -4776,6 +4921,43 @@ function fetchDraftList(target,opts){
         title.innerHTML=draftTitleHtml(currentCode,currentShootDate,currentShootTime,
                                        displayName||"お客様名未入力",currentMemo);
         if(id)div.setAttribute("aria-label","スタッフとして開く："+title.textContent);
+        updateLockUI();
+      }
+      /* 受付番号のロック表示：発行から2日以上（または発行日時不明の旧下書き）は
+         「ロック中」バッジ＋「ロック解除」ボタン。解除直後は期限だけ小さく出す。
+         詳細が未読み込みの間は更新日時で暫定表示し、読み込み後に正確な判定へ替える */
+      function updateLockUI(){
+        var badge=div.querySelector(".lock-badge");
+        var exact=detailState==="loaded"||!!currentIssuedAt||!!currentUnlockedAt;
+        var locked=status!=="確定済み"&&(exact
+          ?isReceptionCodeLocked(currentIssuedAt,currentUnlockedAt)
+          :(parseTimestamp(item.updated)&&
+            Date.now()-parseTimestamp(item.updated)>CODE_LOCK_AFTER_MS));
+        var unlockedValid=!locked&&status!=="確定済み"&&
+          !!parseTimestamp(currentUnlockedAt)&&
+          parseTimestamp(currentUnlockedAt)>=parseTimestamp(currentIssuedAt);
+        if(badge){
+          badge.classList.toggle("hidden",!(locked||unlockedValid));
+          badge.classList.toggle("unlocked",unlockedValid);
+          badge.innerHTML=locked
+            ?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>ロック中'
+            :unlockedValid
+              ?"解除済み（"+codeValidUntilLabel(currentIssuedAt,currentUnlockedAt)+"まで）"
+              :"";
+          badge.title=locked
+            ?"発行から2日以上経ったため、お客様が受付番号を入力しても開けません"
+            :unlockedValid?"この日時まで受付番号で開けます":"";
+        }
+        if(unlockBtn){
+          unlockBtn.classList.toggle("hidden",
+            !(locked&&detailState==="loaded"&&id));
+          unlockBtn.disabled=lockSaving||!id;
+          unlockBtn.innerHTML=lockSaving
+            ?"<span>解除しています…</span>"
+            :'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/></svg><span>ロック解除</span>';
+          unlockBtn.setAttribute("aria-label","受付番号のロックを解除する（2日間開けます）");
+          unlockBtn.title="解除すると、その時点から2日間、受付番号で開けるようになります";
+        }
       }
       function setMemoMsg(text,isError){
         memoMsg.textContent=text||"";
@@ -4784,7 +4966,7 @@ function fetchDraftList(target,opts){
         memoMsg.classList.toggle("error",!!isError);
       }
       function updateMemoControls(){
-        div.setAttribute("data-saving",memoSaving?"1":"");
+        div.setAttribute("data-saving",(memoSaving||lockSaving)?"1":"");
         /* メモは入力すると自動保存するので、保存ボタンは置かない。
            ボタンは詳細が未読み込みの件の読み込み用だけに残す */
         memoInput.disabled=detailState!=="loaded"||!id;
@@ -4815,9 +4997,12 @@ function fetchDraftList(target,opts){
           currentMemo=detail.staffMemo;
           currentCode=detail.receptionCode||normalizeReceptionCode(parsed.receptionCode);
           currentShootDate=detail.shootDate; currentShootTime=detail.shootTime;
+          currentIssuedAt=detail.receptionCodeIssuedAt;
+          currentUnlockedAt=detail.receptionCodeUnlockedAt;
           draftDetailCache[id]={updatedKey:String(item.updated),
             displayName:displayName,memo:currentMemo,code:currentCode,
-            shootDate:currentShootDate,shootTime:currentShootTime};
+            shootDate:currentShootDate,shootTime:currentShootTime,
+            issuedAt:currentIssuedAt,unlockedAt:currentUnlockedAt};
           /* 未保存のメモ入力がある場合は、入力途中の内容を上書きしない */
           if(!memoTouched)memoInput.value=currentMemo;
           detailState="loaded";
@@ -4858,9 +5043,12 @@ function fetchDraftList(target,opts){
             displayName=fullName(latest.customerSurname,latest.guardian1GivenName);
             currentCode=latest.receptionCode;
             currentShootDate=latest.shootDate; currentShootTime=latest.shootTime;
+            currentIssuedAt=latest.receptionCodeIssuedAt;
+            currentUnlockedAt=latest.receptionCodeUnlockedAt;
             draftDetailCache[id]={updatedKey:String(item.updated),
               displayName:displayName,memo:currentMemo,code:currentCode,
-            shootDate:currentShootDate,shootTime:currentShootTime};
+            shootDate:currentShootDate,shootTime:currentShootTime,
+            issuedAt:currentIssuedAt,unlockedAt:currentUnlockedAt};
             renderTitle();
             setMemoMsg("メモが更新されていたので、最新の内容を表示しました。");
             return null;
@@ -4874,16 +5062,21 @@ function fetchDraftList(target,opts){
             /* 受付番号が無かった旧下書きは、この保存で自動生成されて付く */
             currentCode=latest.receptionCode;
             currentShootDate=latest.shootDate; currentShootTime=latest.shootTime;
+            currentIssuedAt=latest.receptionCodeIssuedAt;
+            currentUnlockedAt=latest.receptionCodeUnlockedAt;
             draftDetailCache[id]={updatedKey:String(item.updated),
               displayName:displayName,memo:currentMemo,code:currentCode,
-            shootDate:currentShootDate,shootTime:currentShootTime};
+            shootDate:currentShootDate,shootTime:currentShootTime,
+            issuedAt:currentIssuedAt,unlockedAt:currentUnlockedAt};
             renderTitle();
             setMemoMsg((memo?"メモを保存しました。":"メモを消しました。")+
               (currentCode?"（受付番号 "+currentCode+"）":""));
             /* 現在開いている件なら、画面側のメモ・受付番号も合わせておく（次の保存で戻らないように） */
             if(id===draftId){
               data.staffMemo=memo; data.receptionCode=currentCode;
-              $("staffMemo").value=memo; renderCustomerQrPanel();
+              data.receptionCodeIssuedAt=currentIssuedAt;
+              data.receptionCodeUnlockedAt=currentUnlockedAt;
+              $("staffMemo").value=memo; renderCustomerQrPanel(); updateModeBanner();
             }
           });
         }).catch(function(err){
@@ -4914,6 +5107,8 @@ function fetchDraftList(target,opts){
         currentMemo=itemDraft.staffMemo;
         currentCode=itemDraft.receptionCode;
         currentShootDate=itemDraft.shootDate; currentShootTime=itemDraft.shootTime;
+        currentIssuedAt=itemDraft.receptionCodeIssuedAt;
+        currentUnlockedAt=itemDraft.receptionCodeUnlockedAt;
         detailState="loaded";
       }else if(typeof item.customerName==="string"||typeof item.name==="string"||
                typeof item.staffMemo==="string"||typeof item.memo==="string"||
@@ -4923,12 +5118,15 @@ function fetchDraftList(target,opts){
         currentCode=normalizeReceptionCode(item.receptionCode||item.code);
         currentShootDate=String(item.shootDate||item.date||"");
         currentShootTime=String(item.shootTime||item.time||"");
+        currentIssuedAt=String(item.receptionCodeIssuedAt||"");
+        currentUnlockedAt=String(item.receptionCodeUnlockedAt||"");
         detailState="loaded";
       }
       if(detailState==="loaded"){
         draftDetailCache[id]={updatedKey:String(item.updated),
           displayName:displayName,memo:currentMemo,code:currentCode,
-            shootDate:currentShootDate,shootTime:currentShootTime};
+            shootDate:currentShootDate,shootTime:currentShootTime,
+            issuedAt:currentIssuedAt,unlockedAt:currentUnlockedAt};
       }else if(draftDetailCache[id]){
         /* 自動更新時：更新日時が同じ件はキャッシュで即表示し、変わった件は
            前回の表示を残したまま裏で読み直す（名前が一瞬消えないように） */
@@ -4936,6 +5134,7 @@ function fetchDraftList(target,opts){
         displayName=cached.displayName; currentMemo=cached.memo;
         currentCode=cached.code;
         currentShootDate=cached.shootDate||""; currentShootTime=cached.shootTime||"";
+        currentIssuedAt=cached.issuedAt||""; currentUnlockedAt=cached.unlockedAt||"";
         if(cached.updatedKey===String(item.updated))detailState="loaded";
       }
       memoInput.value=memoTouched?preservedEntry.memoValue:currentMemo;
@@ -4974,6 +5173,51 @@ function fetchDraftList(target,opts){
       var ICON_FOLDER='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
 
       var btns=document.createElement("div"); btns.className="draft-item-btns";
+      /* ロック解除：最新の下書きを取り直して解除日時だけ付け、状態はそのまま保つ。
+         解除した時点から2日間、お客様が受付番号で開ける */
+      unlockBtn=document.createElement("button");
+      unlockBtn.type="button"; unlockBtn.className="draft-unlock-btn hidden";
+      unlockBtn.addEventListener("click",function(){
+        if(!id||lockSaving||detailState!=="loaded")return;
+        lockSaving=true; setMemoMsg(""); updateLockUI(); updateMemoControls();
+        gasFetchJson(SUBMIT_URL+"?id="+encodeURIComponent(id),{method:"GET"})
+        .then(function(parsed){
+          if(!parsed.draft||typeof parsed.draft!=="object")
+            throw new Error("下書きが見つかりませんでした。");
+          var latest=normalizeFormData(parsed.draft);
+          var latestStatus=String(parsed.status||item.status||"");
+          if(!latestStatus)throw new Error("下書きの状態を取得できませんでした。");
+          latest.receptionCodeUnlockedAt=new Date().toISOString();
+          return postServerDraft(id,latestStatus,latest).then(function(){
+            displayName=fullName(latest.customerSurname,latest.guardian1GivenName);
+            currentMemo=latest.staffMemo;
+            if(!memoTouched)memoInput.value=currentMemo;
+            currentCode=latest.receptionCode;
+            currentShootDate=latest.shootDate; currentShootTime=latest.shootTime;
+            currentIssuedAt=latest.receptionCodeIssuedAt;
+            currentUnlockedAt=latest.receptionCodeUnlockedAt;
+            draftDetailCache[id]={updatedKey:String(item.updated),
+              displayName:displayName,memo:currentMemo,code:currentCode,
+              shootDate:currentShootDate,shootTime:currentShootTime,
+              issuedAt:currentIssuedAt,unlockedAt:currentUnlockedAt};
+            renderTitle();
+            setMemoMsg("ロックを解除しました。受付番号 "+currentCode+" は"+
+              codeValidUntilLabel(currentIssuedAt,currentUnlockedAt)+"まで開けます。");
+            /* 現在開いている件なら、画面側の解除日時も合わせておく */
+            if(id===draftId){
+              data.receptionCode=currentCode;
+              data.receptionCodeIssuedAt=currentIssuedAt;
+              data.receptionCodeUnlockedAt=currentUnlockedAt;
+              renderCustomerQrPanel(); updateModeBanner();
+            }
+          });
+        }).catch(function(err){
+          setMemoMsg("ロックを解除できませんでした："+err.message,true);
+        }).then(function(){
+          lockSaving=false; updateLockUI(); updateMemoControls();
+        });
+      });
+      btns.appendChild(unlockBtn);
       var dupBtn=document.createElement("button");
       dupBtn.type="button";
       dupBtn.disabled=!id;
@@ -5046,6 +5290,7 @@ function fetchDraftList(target,opts){
       div.appendChild(memoMsg);
       div.appendChild(btns);
       box.appendChild(div);
+      updateLockUI();
     });
     /* 自動更新でスクロール位置が飛ばないように戻す */
     if(silent){
@@ -5163,7 +5408,7 @@ function duplicateDraftFrom(source){
   closeDraftList();
   hideStaffHome();
   data=normalizeFormData(JSON.parse(JSON.stringify(source||{})));
-  data.receptionCode=generateReceptionCode();
+  stampNewReceptionCode(data); /* 複製は新しい番号・発行日時で2日間開ける */
   data.signature=[]; data.agreed=false;
   var memo=String(data.staffMemo||"").trim();
   if(memo&&memo.indexOf("（複製）")<0)data.staffMemo=(memo+"（複製）").slice(0,60);
@@ -5257,7 +5502,7 @@ function createNewStaffDraft(btn,skipConfirm){
   closeDraftList();
   hideStaffHome();
   data=emptyForm();
-  data.receptionCode=generateReceptionCode(); /* 新規作成した時点で受付番号を発行 */
+  stampNewReceptionCode(data); /* 新規作成した時点で受付番号を発行（2日間有効） */
   draftId=null; draftStatus="お客様入力待ち"; pendingLoad=null;
   draftLoadState="none"; draftSubmitted=false; submitting=false;
   isCustomerMode=false; isStaffMode=true;
@@ -5347,7 +5592,11 @@ function updateCodeGateButton(){
 function findDraftByReceptionCode(code){
   return gasFetchJson(SUBMIT_URL+"?code="+encodeURIComponent(code),{method:"GET"})
   .then(function(parsed){
-    if(parsed.id)return String(parsed.id);
+    /* 受付側でロック判定するようになった場合は locked が返る想定。
+       現行の受付側はロックを返さないので、読み込み後の判定（loadDraftById）で止める */
+    if(parsed.locked===true||parsed.codeLocked===true)
+      return {id:parsed.id?String(parsed.id):"",locked:true};
+    if(parsed.id)return {id:String(parsed.id),locked:false};
     if(parsed.found===false)return null;
     /* 受付側が受付番号照合（?code=）に未対応だと、一覧などの想定外の応答が返る。
        その場合は「見つからない」ではなく、設定不足として分かる形で止める */
@@ -5366,17 +5615,23 @@ function submitReceptionCode(){
   codeGateSearching=true;
   setCodeGateError("");
   updateCodeGateButton();
-  findDraftByReceptionCode(code).then(function(id){
+  findDraftByReceptionCode(code).then(function(found){
     codeGateSearching=false;
     updateCodeGateButton();
-    if(!id){
+    if(!found){
       setCodeGateError("受付番号 "+code+" に合う下書きが見つかりませんでした。番号をご確認のうえ、もう一度入力するか、スタッフへお声がけください。");
       input.focus();
       input.select();
       return;
     }
+    if(found.locked){
+      setCodeGateError("受付番号 "+code+" は発行から2日以上経ったためロックされています。スタッフへお声がけください。スタッフがロックを解除すると開けるようになります。");
+      input.focus();
+      input.select();
+      return;
+    }
     hideCodeGate();
-    loadDraftById(id,false);
+    loadDraftById(found.id,false);
   }).catch(function(err){
     codeGateSearching=false;
     updateCodeGateButton();
@@ -5451,6 +5706,24 @@ function loadDraftById(id,staff){
     data=normalizeFormData(parsed.draft);
     if(!data.receptionCode)
       data.receptionCode=normalizeReceptionCode(parsed.receptionCode);
+    if(isCustomerMode&&draftStatus!=="確定済み"&&
+       isReceptionCodeLocked(data.receptionCodeIssuedAt,data.receptionCodeUnlockedAt)){
+      /* 発行から2日以上経った下書きは、お客様側では開けない。
+         入力フォームへ内容を反映する前に止め、スタッフの解除を案内する。
+         スタッフ用ページではロック中でもそのまま開ける */
+      draftLoadState="loaded";
+      updateUrlForDraft();
+      applyModeUI();
+      $("loadingTitle").textContent="受付番号がロックされています";
+      $("loadingText").textContent=
+        "この受付番号は発行から2日以上経ったためロックされています。"+
+        "スタッフへお声がけください。スタッフがロックを解除すると、"+
+        "もう一度受付番号を入力して開けます。";
+      $("loadingRetryBtn").classList.add("hidden");
+      $("loadingCodeBtn").classList.toggle("hidden",!isCustomerPage);
+      window.scrollTo(0,0);
+      return;
+    }
     markServerSavedSnapshot(); /* 読み込んだ直後の内容は保存済みとして扱う */
     draftSubmitted=false;
     showSubmitError("");
@@ -5494,6 +5767,7 @@ function initDraftFlow(){
   $("customerQrClose").addEventListener("click",function(){
     setCustomerQrAccordion(false);
   });
+  $("customerQrUnlockBtn").addEventListener("click",unlockCurrentDraft);
   /* ポップアップの外側（背景）をタップしても閉じる */
   $("customerQrPanel").addEventListener("click",function(e){
     if(e.target===$("customerQrPanel"))setCustomerQrAccordion(false);
