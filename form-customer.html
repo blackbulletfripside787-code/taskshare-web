@@ -93,7 +93,7 @@
   .notice{position:fixed;left:16px;right:16px;top:calc(76px + env(safe-area-inset-top,0px));z-index:60;max-width:576px;margin:0 auto;
     background:var(--text);color:var(--bg);border-radius:16px;padding:14px 20px;text-align:center;
     font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-  body.has-staff-tabs .notice{top:calc(128px + env(safe-area-inset-top,0px))}
+  body.has-staff-tabs .notice{top:calc(83px + var(--staff-title-h,45px) + env(safe-area-inset-top,0px))}
   .draft-banner{border:2px solid var(--accent);background:var(--surface-alt);
     border-radius:20px;padding:16px 20px;margin:0 0 20px;text-align:center}
   .draft-banner .t{font-size:16px;font-weight:800;color:var(--accent);margin:0}
@@ -211,7 +211,7 @@
     margin:0 -16px 18px;border-bottom:1px solid var(--border);
     background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(8px);
     padding:10px 16px}
-  body.has-staff-tabs nav.top{top:calc(62px + env(safe-area-inset-top,0px))}
+  body.has-staff-tabs nav.top{top:calc(17px + var(--staff-title-h,45px) + env(safe-area-inset-top,0px))}
   @media(min-width:640px){nav.top{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
   nav.top .row{display:flex;gap:12px}
   .nav-back{flex:1;min-height:56px;border-radius:16px;border:1px solid var(--border);
@@ -459,15 +459,16 @@
   .le-step button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
   .le-one-reset{margin-left:auto;min-height:44px;border:0;background:none;padding:4px 8px;
     font-size:13px;font-weight:700;color:var(--dim);text-decoration:underline}
-  /* スタッフ用：開いている下書きのタイトル（受付番号：メモ：お客様名）を常時表示 */
+  /* スタッフ用：開いている下書きのタイトル（受付番号：撮影日・撮影時間：お客様名：メモ）を常時表示 */
   .staff-title-bar{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:45;
     display:flex;align-items:center;gap:8px;width:100%;
-    margin:0 0 10px;padding:10px 18px;border-radius:999px;text-align:center;
+    margin:0 0 10px;padding:10px 18px;border-radius:24px;text-align:center;
     background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);
     border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);
     box-shadow:0 8px 24px rgba(43,39,51,.16);
     font-size:15px;font-weight:800;line-height:1.5}
-  .staff-title-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 撮影日時＋お客様名まで省略せず見えるよう、狭い画面では折り返す */
+  .staff-title-text{flex:1;min-width:0;overflow-wrap:anywhere}
   .staff-title-state{flex-shrink:0;font-size:12.5px;font-weight:800;color:var(--accent)}
   .staff-title-chev{flex-shrink:0;color:var(--accent);transition:transform .3s ease}
   .staff-title-bar[aria-expanded="true"] .staff-title-chev{transform:rotate(180deg)}
@@ -476,6 +477,7 @@
   main:not(:has(> #formView:not(.hidden))) > #staffTitleBar,
   main:not(:has(> #formView:not(.hidden))) > #customerQrPanel{display:none!important}
   .staff-title-bar .reception-code{color:var(--accent);font-variant-numeric:tabular-nums}
+  .staff-title-bar .shoot-datetime{font-variant-numeric:tabular-nums;white-space:nowrap}
   .staff-title-bar .memo{color:var(--staff)}
   .customer-qr-panel{border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);
     background:var(--surface);border-radius:24px;margin:0 0 10px;overflow:hidden;
@@ -561,6 +563,7 @@
   .draft-memo-msg{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--accent)}
   .draft-memo-msg.error{color:var(--danger)}
   .draft-title .reception-code{color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .draft-title .shoot-datetime{font-variant-numeric:tabular-nums;white-space:nowrap}
   /* ---------- 受付番号（店頭固定QR用） ---------- */
   .code-gate-card{max-width:520px;margin:0 auto;text-align:center;padding:28px 24px}
   .code-gate-card h2{font-size:22px;margin:0 0 12px}
@@ -932,7 +935,7 @@
             <label for="staffMemo">下書きタイトル（メモ）</label>
             <input class="input" id="staffMemo" aria-label="下書きタイトル（メモ）" maxlength="60"
               placeholder="例：七五三・午前／要確認" />
-            <p class="hint">自由に付けられるスタッフ用メモです。リンク発行・下書き保存の時に4桁の受付番号が自動で付き、下書き一覧で「受付番号：メモ：お客様名」の形でタイトルの先頭に表示されます。メモ自体はお客様用ページには表示されません。</p>
+            <p class="hint">自由に付けられるスタッフ用メモです。リンク発行・下書き保存の時に4桁の受付番号が自動で付き、下書き一覧と上部のタイトルに「受付番号：撮影日・撮影時間：お客様名：メモ」の形で表示されます。メモ自体はお客様用ページには表示されません。</p>
           </div>
         </div>
       </div>
@@ -1003,7 +1006,7 @@
       <h2 class="maru">下書き一覧</h2>
       <button type="button" class="flow-btn" id="homeDraftListRefresh">一覧を更新する</button>
     </div>
-    <p class="staff-home-lead">お客様用リンクを発行した件の一覧です。各件は「受付番号：メモ：お客様名」の形で表示され、メモはここで編集・保存できます。スタッフが料金などをあらかじめ入力しておくと、お客様が受付番号を入力した時にその内容を引き継げるので便利です。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。一覧は自動で更新されるので、お客様の入力が終わると「お客様入力済み」に変わって表示されます。</p>
+    <p class="staff-home-lead">お客様用リンクを発行した件の一覧です。各件は「受付番号：撮影日・撮影時間：お客様名：メモ」の形で表示され、メモはここで編集・保存できます。スタッフが料金などをあらかじめ入力しておくと、お客様が受付番号を入力した時にその内容を引き継げるので便利です。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。一覧は自動で更新されるので、お客様の入力が終わると「お客様入力済み」に変わって表示されます。</p>
     <p class="list-msg" id="homeDraftListMsg" role="status">読み込んでいます…</p>
     <p class="draft-live" id="homeDraftListLive"><span class="dot" aria-hidden="true"></span><span>自動更新中（5秒ごと）</span></p>
     <div class="draft-list" id="homeDraftListItems"></div>
@@ -1547,7 +1550,7 @@
       <button type="button" class="close-btn" id="draftListClose" aria-label="閉じる">×</button>
     </div>
     <div class="draft-list-body">
-      <p class="lbl">お客様用リンクを発行した件の一覧です。各件は「受付番号：メモ：お客様名」の形で表示され、メモはここで編集・保存できます。スタッフが料金などをあらかじめ入力しておくと、お客様が受付番号を入力した時にその内容を引き継げるので便利です。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。開くと、現在の画面の入力内容はその件の内容に置き換わります。一覧は自動で更新されるので、お客様の入力が終わると「お客様入力済み」に変わって表示されます。</p>
+      <p class="lbl">お客様用リンクを発行した件の一覧です。各件は「受付番号：撮影日・撮影時間：お客様名：メモ」の形で表示され、メモはここで編集・保存できます。スタッフが料金などをあらかじめ入力しておくと、お客様が受付番号を入力した時にその内容を引き継げるので便利です。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。開くと、現在の画面の入力内容はその件の内容に置き換わります。一覧は自動で更新されるので、お客様の入力が終わると「お客様入力済み」に変わって表示されます。</p>
       <button type="button" class="flow-btn primary draft-list-new" id="draftListNewBtn">＋ 新規作成（受付番号が自動で発行されます）</button>
       <button type="button" class="flow-btn" id="draftListRefresh" style="width:100%">一覧を更新する</button>
       <p class="list-msg" id="draftListMsg" role="status">読み込んでいます…</p>
@@ -1689,7 +1692,7 @@
             <div class="hv-flow">
               <div class="hv-draft">
                 <span class="d-status">お客様入力済み</span>
-                <p class="d-title"><span class="code">1234</span>：<span class="memo">七五三・午前</span><br />山田 花子 様</p>
+                <p class="d-title"><span class="code">1234</span>：12/25（金）10:00〜<br />山田 花子 様：<span class="memo">七五三</span></p>
                 <p class="d-sub">下書き一覧からタップして開く</p>
               </div>
               <span class="hv-arrow"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 5 7 7-7 7"/></svg></span>
@@ -1756,7 +1759,7 @@
               <span class="hv-arrow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
               <div class="hv-draft" style="border-color:var(--accent)">
                 <span class="d-status">下書き自動保存済み</span>
-                <p class="d-title"><span class="code">1234</span>：<span class="memo">七五三・午前</span><br />山田 花子 様</p>
+                <p class="d-title"><span class="code">1234</span>：12/25（金）10:00〜<br />山田 花子 様：<span class="memo">七五三</span></p>
                 <div class="hv-btn accent">下書き一覧から再開<span class="hv-tap"></span></div>
               </div>
             </div>
@@ -2074,7 +2077,7 @@ function normalizeFormData(src){
   Object.keys(out).forEach(function(k){
     if(typeof out[k]==="string"&&typeof src[k]==="string")out[k]=src[k];
   });
-  /* スタッフ用メモ（下書き一覧で名前の先頭に表示）。お客様入力で消えないよう引き継ぐ */
+  /* スタッフ用メモ（下書きタイトルの末尾に表示）。お客様入力で消えないよう引き継ぐ */
   out.staffMemo=out.staffMemo.slice(0,60);
   /* 受付番号（店頭固定QR用・4桁）。お客様入力で消えないよう引き継ぐ */
   out.receptionCode=normalizeReceptionCode(out.receptionCode);
@@ -2150,6 +2153,34 @@ function parseDate(v){
   return{y:y,m:mo,d:d,weekday:"日月火水木金土"[dt.getDay()]};
 }
 function formatDateJa(v){var p=parseDate(v);return p?p.y+"年"+p.m+"月"+p.d+"日（"+p.weekday+"）":(v||"");}
+/* 下書きタイトル用の撮影日時：12/25（金）10:00〜（今年でない時だけ年も付ける） */
+function shootDateTimeLabel(shootDate,shootTime){
+  var p=parseDate(shootDate),parts=[];
+  if(p)parts.push((p.y!==new Date().getFullYear()?p.y+"/":"")+p.m+"/"+p.d+"（"+p.weekday+"）");
+  var tm=/^(\d{1,2}):(\d{2})$/.exec(String(shootTime||"").trim());
+  if(tm&&+tm[1]<=23&&+tm[2]<=59)parts.push(String(+tm[1]).padStart(2,"0")+":"+tm[2]+"〜");
+  return parts.join(" ");
+}
+/* 下書きタイトルは「受付番号：撮影日・撮影時間：お客様名：メモ」の形（無い部分は省略） */
+function draftTitleParts(code,shootDate,shootTime,name,memo){
+  var parts=[];
+  if(code)parts.push({cls:"reception-code",text:"受付番号 "+code});
+  var when=shootDateTimeLabel(shootDate,shootTime);
+  if(when)parts.push({cls:"shoot-datetime",text:when});
+  if(String(name||"").trim())parts.push({cls:"",text:String(name).trim()});
+  if(String(memo||"").trim())parts.push({cls:"memo",text:String(memo).trim()});
+  return parts;
+}
+function draftTitleHtml(code,shootDate,shootTime,name,memo){
+  return draftTitleParts(code,shootDate,shootTime,name,memo).map(function(part){
+    return part.cls?'<span class="'+part.cls+'">'+esc(part.text)+"</span>":esc(part.text);
+  }).join("：");
+}
+function draftTitleText(code,shootDate,shootTime,name,memo){
+  return draftTitleParts(code,shootDate,shootTime,name,memo).map(function(part){
+    return part.text;
+  }).join("：");
+}
 function ageAtShoot(birthDate,shootDate){
   var b=parseDate(birthDate),s=parseDate(shootDate); if(!b||!s)return "";
   var months=(s.y-b.y)*12+(s.m-b.m); if(s.d<b.d)months-=1;
@@ -2498,13 +2529,13 @@ function initTimePicker(){
   $("timeClose").addEventListener("click",close);
   $("timeDialog").addEventListener("click",function(e){if(e.target===$("timeDialog"))close();});
   $("timeClear").addEventListener("click",function(){
-    data.shootTime=""; updateTimeButton(); close();
+    data.shootTime=""; updateTimeButton(); renderCustomerQrPanel(); close();
   });
   $("timeOk").addEventListener("click",function(){
     wheelHour=wheelIndex(hw,24);
     wheelMinute=wheelIndex(mw,12)*5;
     data.shootTime=pad2(wheelHour)+":"+pad2(wheelMinute);
-    updateTimeButton(); close();
+    updateTimeButton(); renderCustomerQrPanel(); close();
   });
   updateTimeButton();
 }
@@ -3577,19 +3608,23 @@ function setCustomerQrAccordion(open){
     if("inert" in body)body.inert=!customerQrAccordionOpen;
   }
 }
-/* スタッフ用タイトルバー：「受付番号：メモ：お客様名」を常時表示（無い部分は省略） */
+/* スタッフ用タイトルバー：「受付番号：撮影日・撮影時間：お客様名：メモ」を常時表示（無い部分は省略） */
 function updateStaffTitleBar(){
   var bar=$("staffTitleBar"); if(!bar)return;
   if(isCustomerMode){bar.classList.add("hidden");return;}
   var memo=String(data.staffMemo||"").trim();
   var name=customerFullName();
-  var html=(data.receptionCode
-      ?'<span class="reception-code">受付番号 '+esc(data.receptionCode)+'</span>：':"")+
-    (memo?'<span class="memo">'+esc(memo)+'</span>：':"")+
-    esc(name||((data.receptionCode||memo)?"お客様名未入力":"新規申込書"));
+  /* 何も入っていない新規の間は、初期値の撮影日だけを出さず「新規申込書」と表示する */
+  var html=(!data.receptionCode&&!memo&&!name)
+    ?"新規申込書"
+    :draftTitleHtml(data.receptionCode,data.shootDate,data.shootTime,
+                    name||"お客様名未入力",memo);
   $("staffTitleText").innerHTML=html;
   bar.title=$("staffTitleText").textContent;
   bar.classList.remove("hidden");
+  /* 折り返して高さが変わったら、下に固定されるナビ・通知の位置も追随させる */
+  if(bar.offsetHeight)
+    document.documentElement.style.setProperty("--staff-title-h",bar.offsetHeight+"px");
 }
 function renderCustomerQrPanel(){
   updateStaffTitleBar();
@@ -3604,9 +3639,8 @@ function renderCustomerQrPanel(){
     $("customerQrText").textContent=draftStatus==="確定済み"
       ?"この件は確定済みです。新しい申込書を始める場合は、送信完了画面や下書き一覧から次の件を開いてください。"
       :"受付番号をお客様へお伝えし、店頭に固定印刷したお客様用QRコードを読み取ってもらってください。お客様が受付番号を入力すると、スタッフが入力した内容（料金など）を引き継いだ状態で開きます。下のQRコード（この件専用リンク）を直接読み取ってもらっても同じです（スタッフ欄・下書き一覧は見えません）。";
-    var who=[data.receptionCode?"受付番号 "+data.receptionCode:"",
-             String(data.staffMemo||"").trim(),customerFullName()]
-      .filter(Boolean).join("：");
+    var who=draftTitleText(data.receptionCode,data.shootDate,data.shootTime,
+                           customerFullName(),data.staffMemo);
     var badgeText=[who,draftStatus].filter(Boolean).join("（");
     if(badgeText&&draftStatus&&who)badgeText+="）";
     badge.textContent=badgeText;
@@ -3685,7 +3719,7 @@ function gasFetchJson(url,options){
   });
 }
 /* 下書きデータをサーバーへ保存し、下書きIDを返す。
-   スタッフ用メモは draft.staffMemo に保存され、下書き一覧で名前の先頭に表示される。
+   スタッフ用メモは draft.staffMemo に保存され、下書きタイトルの末尾に表示される。
    受付番号（4桁）は発行・保存のタイミングで自動生成し draft.receptionCode に保存する
    （既に付いている件は同じ番号のまま。店頭固定QRからこの番号で読み込める）。
    customerName / staffMemo / receptionCode は一覧表示用の控えとして併せて送る
@@ -3978,12 +4012,12 @@ function statusBadgeClass(status){
 var draftListGeneration=0;
 /* 下書き一覧の自動更新（リアルタイム表示）：
    一覧が見えている間、5秒ごとに一覧だけを取り直す。
-   名前・メモ・受付番号の詳細は、更新日時が変わっていない件はキャッシュを使い、
+   名前・撮影日時・メモ・受付番号の詳細は、更新日時が変わっていない件はキャッシュを使い、
    変わった件・新しい件だけ読み直す（毎回全件読み直すと受付側に負荷がかかるため）。 */
 var DRAFT_POLL_MS=5000;
 var draftListFetching=false;   /* 一覧の取得中（自動更新の重なり防止） */
 var draftDetailPending=0;      /* 詳細の読み込み中（終わるまで次の自動更新を待つ） */
-var draftDetailCache={};       /* id -> {updatedKey,displayName,memo,code} */
+var draftDetailCache={};       /* id -> {updatedKey,displayName,memo,code,shootDate,shootTime} */
 var draftStatusSnapshot={};    /* id -> 状態（変化の検出用） */
 var draftListHasLoaded=false;  /* 初回読み込みでは変化通知を出さない */
 function draftListTargetIds(target){
@@ -4085,7 +4119,7 @@ function fetchDraftList(target,opts){
        自動更新時は、更新日時が変わっていない件は詳細キャッシュを使う。 */
     var AUTO_LOAD_LIMIT=20;
     var countText="全"+items.length+"件（新しい順）"+
-      (items.length>AUTO_LOAD_LIMIT?"。名前・メモ・受付番号は新しい"+AUTO_LOAD_LIMIT+"件を自動表示します":"");
+      (items.length>AUTO_LOAD_LIMIT?"。名前・撮影日時・メモ・受付番号は新しい"+AUTO_LOAD_LIMIT+"件を自動表示します":"");
     if(msg.textContent!==countText)msg.textContent=countText;
     var loaders=[];
     items.forEach(function(item,index){
@@ -4107,7 +4141,7 @@ function fetchDraftList(target,opts){
       var memoRow=document.createElement("div"); memoRow.className="draft-memo-row";
       var memoInput=document.createElement("input");
       memoInput.className="input"; memoInput.maxLength=60;
-      memoInput.setAttribute("aria-label","下書きメモ（名前の先頭に表示）");
+      memoInput.setAttribute("aria-label","下書きメモ（タイトルに表示）");
       memoInput.placeholder="メモ（例：七五三・午前）";
       var memoSave=document.createElement("button");
       memoSave.type="button"; memoSave.className="draft-memo-save";
@@ -4115,7 +4149,7 @@ function fetchDraftList(target,opts){
       var memoMsg=document.createElement("p");
       memoMsg.className="draft-memo-msg hidden"; memoMsg.setAttribute("role","status");
 
-      var displayName="",currentMemo="",currentCode="";
+      var displayName="",currentMemo="",currentCode="",currentShootDate="",currentShootTime="";
       var detailState="unloaded"; /* unloaded | loading | loaded | error */
       var memoSaving=false;
       /* 自動更新の描き直しで、未保存のメモ入力を失わないように引き継ぐ */
@@ -4123,13 +4157,10 @@ function fetchDraftList(target,opts){
       var memoTouched=preservedEntry.memoValue!==undefined;
       function renderTitle(){
         div.setAttribute("data-memo-value",currentMemo);
-        /* タイトルは「受付番号：メモ：お客様名」の形（無い部分は省略） */
-        var memo=currentMemo.trim();
+        /* タイトルは「受付番号：撮影日・撮影時間：お客様名：メモ」の形（無い部分は省略） */
         title.className="draft-title";
-        title.innerHTML=
-          (currentCode?'<span class="reception-code">受付番号 '+esc(currentCode)+'</span>：':"")+
-          (memo?'<span class="memo">'+esc(memo)+'</span>：':"")+
-          esc(displayName||"お客様名未入力");
+        title.innerHTML=draftTitleHtml(currentCode,currentShootDate,currentShootTime,
+                                       displayName||"お客様名未入力",currentMemo);
       }
       function setMemoMsg(text,isError){
         memoMsg.textContent=text||"";
@@ -4145,13 +4176,13 @@ function fetchDraftList(target,opts){
           :detailState==="loaded"?"メモを保存"
           :detailState==="loading"?"読み込み中…"
           :detailState==="error"?"再読み込み"
-          :"名前・メモ・受付番号を表示";
+          :"名前・撮影日時などを表示";
       }
       function loadDetail(){
         if(!id||detailState==="loading"||detailState==="loaded")
           return Promise.resolve();
         detailState="loading";
-        if(!displayName&&!currentCode){
+        if(!displayName&&!currentCode&&!currentShootDate&&!currentShootTime){
           title.className="draft-title placeholder";
           title.textContent="名前を読み込んでいます…";
         }
@@ -4167,8 +4198,10 @@ function fetchDraftList(target,opts){
           displayName=fullName(detail.customerSurname,detail.guardian1GivenName);
           currentMemo=detail.staffMemo;
           currentCode=detail.receptionCode||normalizeReceptionCode(parsed.receptionCode);
+          currentShootDate=detail.shootDate; currentShootTime=detail.shootTime;
           draftDetailCache[id]={updatedKey:String(item.updated),
-            displayName:displayName,memo:currentMemo,code:currentCode};
+            displayName:displayName,memo:currentMemo,code:currentCode,
+            shootDate:currentShootDate,shootTime:currentShootTime};
           /* 未保存のメモ入力がある場合は、入力途中の内容を上書きしない */
           if(!memoTouched)memoInput.value=currentMemo;
           detailState="loaded";
@@ -4176,11 +4209,11 @@ function fetchDraftList(target,opts){
         }).catch(function(err){
           if(generation!==draftListGeneration)return;
           detailState="error";
-          if(!displayName&&!currentCode){
+          if(!displayName&&!currentCode&&!currentShootDate&&!currentShootTime){
             title.className="draft-title placeholder";
             title.textContent="お客様名を読み込めませんでした";
           }
-          setMemoMsg("名前・メモ・受付番号を読み込めませんでした："+err.message,true);
+          setMemoMsg("名前・撮影日時・メモ・受付番号を読み込めませんでした："+err.message,true);
         }).then(function(){
           draftDetailPending=Math.max(0,draftDetailPending-1);
           if(generation===draftListGeneration)updateMemoControls();
@@ -4206,8 +4239,10 @@ function fetchDraftList(target,opts){
             memoInput.value=currentMemo; memoTouched=false;
             displayName=fullName(latest.customerSurname,latest.guardian1GivenName);
             currentCode=latest.receptionCode;
+            currentShootDate=latest.shootDate; currentShootTime=latest.shootTime;
             draftDetailCache[id]={updatedKey:String(item.updated),
-              displayName:displayName,memo:currentMemo,code:currentCode};
+              displayName:displayName,memo:currentMemo,code:currentCode,
+            shootDate:currentShootDate,shootTime:currentShootTime};
             renderTitle();
             setMemoMsg("メモが更新されていたので、最新の内容を表示しました。");
             return null;
@@ -4218,8 +4253,10 @@ function fetchDraftList(target,opts){
             displayName=fullName(latest.customerSurname,latest.guardian1GivenName);
             /* 受付番号が無かった旧下書きは、この保存で自動生成されて付く */
             currentCode=latest.receptionCode;
+            currentShootDate=latest.shootDate; currentShootTime=latest.shootTime;
             draftDetailCache[id]={updatedKey:String(item.updated),
-              displayName:displayName,memo:currentMemo,code:currentCode};
+              displayName:displayName,memo:currentMemo,code:currentCode,
+            shootDate:currentShootDate,shootTime:currentShootTime};
             renderTitle();
             setMemoMsg((memo?"メモを保存しました。":"メモを消しました。")+
               (currentCode?"（受付番号 "+currentCode+"）":""));
@@ -4246,27 +4283,33 @@ function fetchDraftList(target,opts){
         displayName=fullName(itemDraft.customerSurname,itemDraft.guardian1GivenName);
         currentMemo=itemDraft.staffMemo;
         currentCode=itemDraft.receptionCode;
+        currentShootDate=itemDraft.shootDate; currentShootTime=itemDraft.shootTime;
         detailState="loaded";
       }else if(typeof item.customerName==="string"||typeof item.name==="string"||
-               typeof item.staffMemo==="string"||typeof item.memo==="string"){
+               typeof item.staffMemo==="string"||typeof item.memo==="string"||
+               typeof item.shootDate==="string"||typeof item.shootTime==="string"){
         displayName=String(item.customerName||item.name||"");
         currentMemo=String(item.staffMemo||item.memo||"");
         currentCode=normalizeReceptionCode(item.receptionCode||item.code);
+        currentShootDate=String(item.shootDate||item.date||"");
+        currentShootTime=String(item.shootTime||item.time||"");
         detailState="loaded";
       }
       if(detailState==="loaded"){
         draftDetailCache[id]={updatedKey:String(item.updated),
-          displayName:displayName,memo:currentMemo,code:currentCode};
+          displayName:displayName,memo:currentMemo,code:currentCode,
+            shootDate:currentShootDate,shootTime:currentShootTime};
       }else if(draftDetailCache[id]){
         /* 自動更新時：更新日時が同じ件はキャッシュで即表示し、変わった件は
            前回の表示を残したまま裏で読み直す（名前が一瞬消えないように） */
         var cached=draftDetailCache[id];
         displayName=cached.displayName; currentMemo=cached.memo;
         currentCode=cached.code;
+        currentShootDate=cached.shootDate||""; currentShootTime=cached.shootTime||"";
         if(cached.updatedKey===String(item.updated))detailState="loaded";
       }
       memoInput.value=memoTouched?preservedEntry.memoValue:currentMemo;
-      if(detailState==="loaded"||displayName||currentCode)renderTitle();
+      if(detailState==="loaded"||displayName||currentCode||currentShootDate||currentShootTime)renderTitle();
       else title.textContent=index<AUTO_LOAD_LIMIT
         ?"名前を読み込んでいます…":"名前は未読み込みです";
       if(preservedEntry.msgText){
@@ -4661,6 +4704,7 @@ function loadDraftById(id,staff){
 }
 function initDraftFlow(){
   setCustomerQrAccordion(customerQrAccordionOpen);
+  window.addEventListener("resize",updateStaffTitleBar);
   /* 上部のタイトルバーをタップすると、受付番号・QR・リンク・メモが下に広がる */
   $("staffTitleBar").addEventListener("click",function(){
     var opening=!customerQrAccordionOpen;
@@ -4672,7 +4716,7 @@ function initDraftFlow(){
       draftId?"この下書きのお客様用リンクをコピーしました。":"お客様用リンクをコピーしました。");
   });
   $("customerQrLinkInput").addEventListener("click",function(){this.select();});
-  /* 先頭QRパネルの「メモ：お客様名」表示を入力に追随させる（QR自体は再生成しない） */
+  /* 先頭QRパネルのタイトル表示を入力に追随させる（QR自体は再生成しない） */
   ["staffMemo","customerSurname","guardian1GivenName"].forEach(function(id){
     $(id).addEventListener("input",renderCustomerQrPanel);
   });
@@ -5212,6 +5256,7 @@ function init(){
   });
   $("shootDate").addEventListener("input",function(){
     data.shootDate=this.value;
+    renderCustomerQrPanel();
     data.priceItems.forEach(function(_,i){
       var box=$("itemResults"+i);
       if(box&&box.children.length)renderItemResults(i);
@@ -5347,9 +5392,8 @@ function init(){
         formatSavedAt(restoredDraft.savedAt)+"に保存された下書きです。続きから入力できます。別の方の申込書を始める場合は、下のボタンで下書きを消してください。";
       $("draftBanner").classList.remove("hidden");
       updateDraftStatus(restoredDraft.savedAt);
-      var who=[data.receptionCode?"受付番号 "+data.receptionCode:"",
-               String(data.staffMemo||"").trim(),customerFullName()]
-        .filter(Boolean).join("：");
+      var who=draftTitleText(data.receptionCode,data.shootDate,data.shootTime,
+                             customerFullName(),data.staffMemo);
       $("homeLocalDraftText").textContent=
         formatSavedAt(restoredDraft.savedAt)+"にこの端末へ自動保存された入力途中の申込書があります"+
         (who?"（"+who+"）":"")+"。続きから入力できます。";
