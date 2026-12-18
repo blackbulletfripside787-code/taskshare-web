@@ -591,6 +591,21 @@
   .draft-list-new .t{display:block;font-size:16px;font-weight:800;line-height:1.5}
   .draft-list-new .sub{display:block;margin-top:2px;font-size:13px;font-weight:700;line-height:1.6}
   .list-msg.error{color:var(--danger);font-weight:700}
+  /* 下書き一覧の自動更新（数秒ごとに取り直す）の状態表示 */
+  .draft-live{display:flex;align-items:center;gap:7px;margin:6px 0 0;
+    font-size:12.5px;font-weight:700;color:var(--dim);line-height:1.5}
+  .draft-live .dot{flex-shrink:0;width:8px;height:8px;border-radius:50%;
+    background:var(--pink);animation:hvPulse 1.8s ease-in-out infinite}
+  .draft-live.failed .dot{background:var(--danger);animation:none}
+  /* 自動更新で状態が変わった／新しく増えた件を一時的に目立たせる */
+  .draft-item.just-updated{border-color:var(--accent);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent);
+    animation:draftUpdated 2.4s ease-out}
+  @keyframes draftUpdated{
+    from{background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+    to{background:var(--surface)}}
+  @media(prefers-reduced-motion:reduce){
+    .draft-live .dot,.draft-item.just-updated{animation:none}}
   .new-btn.alt{background:var(--surface);border:1px solid var(--border);color:var(--text)}
   .hidden{display:none!important}
   .done{text-align:center;padding:40px 0 8px}
@@ -923,8 +938,9 @@
       <h2 class="maru">下書き一覧</h2>
       <button type="button" class="flow-btn" id="homeDraftListRefresh">一覧を更新する</button>
     </div>
-    <p class="staff-home-lead">お客様用リンクを発行した件の一覧です。各件は「受付番号：メモ：お客様名」の形で表示され、メモはここで編集・保存できます。スタッフが料金などをあらかじめ入力しておくと、お客様が受付番号を入力した時にその内容を引き継げるので便利です。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。</p>
+    <p class="staff-home-lead">お客様用リンクを発行した件の一覧です。各件は「受付番号：メモ：お客様名」の形で表示され、メモはここで編集・保存できます。スタッフが料金などをあらかじめ入力しておくと、お客様が受付番号を入力した時にその内容を引き継げるので便利です。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。一覧は自動で更新されるので、お客様の入力が終わると「お客様入力済み」に変わって表示されます。</p>
     <p class="list-msg" id="homeDraftListMsg" role="status">読み込んでいます…</p>
+    <p class="draft-live" id="homeDraftListLive"><span class="dot" aria-hidden="true"></span><span>自動更新中（5秒ごと）</span></p>
     <div class="draft-list" id="homeDraftListItems"></div>
   </div>
 
@@ -1504,10 +1520,11 @@
       <button type="button" class="close-btn" id="draftListClose" aria-label="閉じる">×</button>
     </div>
     <div class="draft-list-body">
-      <p class="lbl">お客様用リンクを発行した件の一覧です。各件は「受付番号：メモ：お客様名」の形で表示され、メモはここで編集・保存できます。スタッフが料金などをあらかじめ入力しておくと、お客様が受付番号を入力した時にその内容を引き継げるので便利です。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。開くと、現在の画面の入力内容はその件の内容に置き換わります。</p>
+      <p class="lbl">お客様用リンクを発行した件の一覧です。各件は「受付番号：メモ：お客様名」の形で表示され、メモはここで編集・保存できます。スタッフが料金などをあらかじめ入力しておくと、お客様が受付番号を入力した時にその内容を引き継げるので便利です。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。開くと、現在の画面の入力内容はその件の内容に置き換わります。一覧は自動で更新されるので、お客様の入力が終わると「お客様入力済み」に変わって表示されます。</p>
       <button type="button" class="flow-btn primary draft-list-new" id="draftListNewBtn">＋ 新規作成（受付番号が自動で発行されます）</button>
       <button type="button" class="flow-btn" id="draftListRefresh" style="width:100%">一覧を更新する</button>
       <p class="list-msg" id="draftListMsg" role="status">読み込んでいます…</p>
+      <p class="draft-live" id="draftListLive"><span class="dot" aria-hidden="true"></span><span>自動更新中（5秒ごと）</span></p>
       <div class="draft-list" id="draftListItems"></div>
     </div>
   </div>
@@ -3936,17 +3953,69 @@ function statusBadgeClass(status){
   return "status-badge";
 }
 var draftListGeneration=0;
-function fetchDraftList(target){
+/* 下書き一覧の自動更新（リアルタイム表示）：
+   一覧が見えている間、5秒ごとに一覧だけを取り直す。
+   名前・メモ・受付番号の詳細は、更新日時が変わっていない件はキャッシュを使い、
+   変わった件・新しい件だけ読み直す（毎回全件読み直すと受付側に負荷がかかるため）。 */
+var DRAFT_POLL_MS=5000;
+var draftListFetching=false;   /* 一覧の取得中（自動更新の重なり防止） */
+var draftDetailPending=0;      /* 詳細の読み込み中（終わるまで次の自動更新を待つ） */
+var draftDetailCache={};       /* id -> {updatedKey,displayName,memo,code} */
+var draftStatusSnapshot={};    /* id -> 状態（変化の検出用） */
+var draftListHasLoaded=false;  /* 初回読み込みでは変化通知を出さない */
+function draftListTargetIds(target){
+  target=target||{};
+  return {msg:target.msg||"draftListMsg",items:target.items||"draftListItems",
+          refresh:target.refresh||"draftListRefresh",
+          live:target.live||"draftListLive"};
+}
+function setDraftLive(target,text,failed){
+  var el=$(draftListTargetIds(target).live); if(!el)return;
+  el.classList.toggle("failed",!!failed);
+  el.innerHTML='<span class="dot" aria-hidden="true"></span><span>'+esc(text)+'</span>';
+}
+function formatClock(d){
+  return String(d.getHours()).padStart(2,"0")+":"+
+    String(d.getMinutes()).padStart(2,"0")+":"+
+    String(d.getSeconds()).padStart(2,"0");
+}
+/* 自動更新で描き直しても消えないよう、未保存のメモ入力と保存メッセージを控える */
+function captureDraftListState(box){
+  var preserved={},now=Date.now();
+  box.querySelectorAll(".draft-item[data-draft-id]").forEach(function(div){
+    var id=div.getAttribute("data-draft-id");
+    var input=div.querySelector(".draft-memo-row .input");
+    var memoMsg=div.querySelector(".draft-memo-msg");
+    var entry={};
+    if(input&&input.value!==(div.getAttribute("data-memo-value")||""))
+      entry.memoValue=input.value;
+    if(memoMsg&&memoMsg.textContent&&
+       now-Number(memoMsg.getAttribute("data-at")||0)<8000){
+      entry.msgText=memoMsg.textContent;
+      entry.msgError=memoMsg.classList.contains("error");
+      entry.msgAt=memoMsg.getAttribute("data-at");
+    }
+    if(entry.memoValue!==undefined||entry.msgText)preserved[id]=entry;
+  });
+  return preserved;
+}
+function fetchDraftList(target,opts){
   if(isCustomerMode)return; /* 下書き一覧はスタッフ用ページでしか見れない */
+  opts=opts||{};
+  var silent=!!opts.silent; /* 自動更新時は表示を消さず、裏で取り直して差し替える */
+  if(silent&&draftListFetching)return;
   /* ホーム画面と下部タブのダイアログ、どちらにも同じ一覧を描く */
   target=target||{};
+  var ids=draftListTargetIds(target);
   var generation=++draftListGeneration;
-  var msg=$(target.msg||"draftListMsg"),box=$(target.items||"draftListItems"),
-      refresh=$(target.refresh||"draftListRefresh");
-  msg.textContent="読み込んでいます…";
-  msg.classList.remove("error");
-  box.innerHTML="";
-  refresh.disabled=true;
+  var msg=$(ids.msg),box=$(ids.items),refresh=$(ids.refresh);
+  draftListFetching=true;
+  if(!silent){
+    msg.textContent="読み込んでいます…";
+    msg.classList.remove("error");
+    box.innerHTML="";
+    refresh.disabled=true;
+  }
   gasFetchJson(SUBMIT_URL+"?list=1",{method:"GET"}).then(function(parsed){
     if(generation!==draftListGeneration)return;
     if(!Array.isArray(parsed.items))
@@ -3958,20 +4027,51 @@ function fetchDraftList(target){
       }
       return ts(b.updated)-ts(a.updated);
     });
+    /* 前回との差分：状態が変わった件・新しく増えた件を目立たせ、
+       お客様の入力が終わった件は通知する（初回読み込み時は通知しない） */
+    var justUpdated={},customerDoneCount=0,nextSnapshot={};
+    items.forEach(function(item){
+      var itemId=String(item.id||""),itemStatus=String(item.status||"状態不明");
+      if(!itemId)return;
+      nextSnapshot[itemId]=itemStatus;
+      if(draftListHasLoaded&&draftStatusSnapshot[itemId]!==itemStatus){
+        justUpdated[itemId]=true;
+        if(itemStatus==="お客様入力済み")customerDoneCount++;
+      }
+    });
+    draftStatusSnapshot=nextSnapshot;
+    draftListHasLoaded=true;
+    /* 描き直しの前に、未保存のメモ・スクロール位置を控えておく */
+    var preserved=captureDraftListState(box);
+    var dialogBody=box.closest?box.closest(".draft-list-body"):null;
+    var scrollTop=dialogBody?dialogBody.scrollTop:null;
+    var scrollY=window.scrollY;
+    box.innerHTML="";
+    msg.classList.remove("error");
+    setDraftLive(target,"自動更新中（5秒ごと）・最終更新 "+formatClock(new Date()));
+    if(customerDoneCount)
+      notice(customerDoneCount>1
+        ?"お客様の入力が完了しました（"+customerDoneCount+"件）。下書き一覧で確認できます。"
+        :"お客様の入力が完了しました。下書き一覧で確認できます。");
     if(!items.length){
       msg.textContent="下書きはまだありません。「新規作成」で新しいお客様の申込書を作成すると、受付番号が自動で発行され、ここに表示されます。";
       return;
     }
     /* 一覧APIはID・状態・日時だけを返すため、お客様名とメモは各下書きの詳細から読み込む。
-       件数が多い場合に備え、自動読み込みは新しい20件まで（それ以外はボタンで表示）。 */
+       件数が多い場合に備え、自動読み込みは新しい20件まで（それ以外はボタンで表示）。
+       自動更新時は、更新日時が変わっていない件は詳細キャッシュを使う。 */
     var AUTO_LOAD_LIMIT=20;
-    msg.textContent="全"+items.length+"件（新しい順）"+
+    var countText="全"+items.length+"件（新しい順）"+
       (items.length>AUTO_LOAD_LIMIT?"。名前・メモ・受付番号は新しい"+AUTO_LOAD_LIMIT+"件を自動表示します":"");
+    if(msg.textContent!==countText)msg.textContent=countText;
     var loaders=[];
     items.forEach(function(item,index){
       var id=String(item.id||"");
       var status=String(item.status||"状態不明");
-      var div=document.createElement("div"); div.className="draft-item";
+      var div=document.createElement("div");
+      div.className="draft-item"+(justUpdated[id]?" just-updated":"");
+      div.setAttribute("data-draft-id",id);
+      div.setAttribute("data-memo-value","");
       div.innerHTML=
         '<div class="draft-item-top">'+
           '<span class="'+statusBadgeClass(status)+'">'+esc(status)+'</span>'+
@@ -3994,8 +4094,12 @@ function fetchDraftList(target){
 
       var displayName="",currentMemo="",currentCode="";
       var detailState="unloaded"; /* unloaded | loading | loaded | error */
-      var memoSaving=false,memoTouched=false;
+      var memoSaving=false;
+      /* 自動更新の描き直しで、未保存のメモ入力を失わないように引き継ぐ */
+      var preservedEntry=preserved[id]||{};
+      var memoTouched=preservedEntry.memoValue!==undefined;
       function renderTitle(){
+        div.setAttribute("data-memo-value",currentMemo);
         /* タイトルは「受付番号：メモ：お客様名」の形（無い部分は省略） */
         var memo=currentMemo.trim();
         title.className="draft-title";
@@ -4006,10 +4110,12 @@ function fetchDraftList(target){
       }
       function setMemoMsg(text,isError){
         memoMsg.textContent=text||"";
+        memoMsg.setAttribute("data-at",text?String(Date.now()):"0");
         memoMsg.classList.toggle("hidden",!text);
         memoMsg.classList.toggle("error",!!isError);
       }
       function updateMemoControls(){
+        div.setAttribute("data-saving",memoSaving?"1":"");
         memoInput.disabled=detailState!=="loaded"||memoSaving||!id;
         memoSave.disabled=memoSaving||!id||detailState==="loading";
         memoSave.textContent=memoSaving?"保存中…"
@@ -4022,10 +4128,13 @@ function fetchDraftList(target){
         if(!id||detailState==="loading"||detailState==="loaded")
           return Promise.resolve();
         detailState="loading";
-        title.className="draft-title placeholder";
-        title.textContent="名前を読み込んでいます…";
-        setMemoMsg("");
+        if(!displayName&&!currentCode){
+          title.className="draft-title placeholder";
+          title.textContent="名前を読み込んでいます…";
+        }
+        if(!preservedEntry.msgText)setMemoMsg("");
         updateMemoControls();
+        draftDetailPending++;
         return gasFetchJson(SUBMIT_URL+"?id="+encodeURIComponent(id),{method:"GET"})
         .then(function(parsed){
           if(generation!==draftListGeneration)return;
@@ -4035,16 +4144,22 @@ function fetchDraftList(target){
           displayName=fullName(detail.customerSurname,detail.guardian1GivenName);
           currentMemo=detail.staffMemo;
           currentCode=detail.receptionCode||normalizeReceptionCode(parsed.receptionCode);
-          memoInput.value=currentMemo; memoTouched=false;
+          draftDetailCache[id]={updatedKey:String(item.updated),
+            displayName:displayName,memo:currentMemo,code:currentCode};
+          /* 未保存のメモ入力がある場合は、入力途中の内容を上書きしない */
+          if(!memoTouched)memoInput.value=currentMemo;
           detailState="loaded";
           renderTitle();
         }).catch(function(err){
           if(generation!==draftListGeneration)return;
           detailState="error";
-          title.className="draft-title placeholder";
-          title.textContent="お客様名を読み込めませんでした";
+          if(!displayName&&!currentCode){
+            title.className="draft-title placeholder";
+            title.textContent="お客様名を読み込めませんでした";
+          }
           setMemoMsg("名前・メモ・受付番号を読み込めませんでした："+err.message,true);
         }).then(function(){
+          draftDetailPending=Math.max(0,draftDetailPending-1);
           if(generation===draftListGeneration)updateMemoControls();
         });
       }
@@ -4068,6 +4183,8 @@ function fetchDraftList(target){
             memoInput.value=currentMemo; memoTouched=false;
             displayName=fullName(latest.customerSurname,latest.guardian1GivenName);
             currentCode=latest.receptionCode;
+            draftDetailCache[id]={updatedKey:String(item.updated),
+              displayName:displayName,memo:currentMemo,code:currentCode};
             renderTitle();
             setMemoMsg("メモが更新されていたので、最新の内容を表示しました。");
             return null;
@@ -4078,6 +4195,8 @@ function fetchDraftList(target){
             displayName=fullName(latest.customerSurname,latest.guardian1GivenName);
             /* 受付番号が無かった旧下書きは、この保存で自動生成されて付く */
             currentCode=latest.receptionCode;
+            draftDetailCache[id]={updatedKey:String(item.updated),
+              displayName:displayName,memo:currentMemo,code:currentCode};
             renderTitle();
             setMemoMsg((memo?"メモを保存しました。":"メモを消しました。")+
               (currentCode?"（受付番号 "+currentCode+"）":""));
@@ -4112,10 +4231,27 @@ function fetchDraftList(target){
         currentCode=normalizeReceptionCode(item.receptionCode||item.code);
         detailState="loaded";
       }
-      memoInput.value=currentMemo;
-      if(detailState==="loaded")renderTitle();
+      if(detailState==="loaded"){
+        draftDetailCache[id]={updatedKey:String(item.updated),
+          displayName:displayName,memo:currentMemo,code:currentCode};
+      }else if(draftDetailCache[id]){
+        /* 自動更新時：更新日時が同じ件はキャッシュで即表示し、変わった件は
+           前回の表示を残したまま裏で読み直す（名前が一瞬消えないように） */
+        var cached=draftDetailCache[id];
+        displayName=cached.displayName; currentMemo=cached.memo;
+        currentCode=cached.code;
+        if(cached.updatedKey===String(item.updated))detailState="loaded";
+      }
+      memoInput.value=memoTouched?preservedEntry.memoValue:currentMemo;
+      if(detailState==="loaded"||displayName||currentCode)renderTitle();
       else title.textContent=index<AUTO_LOAD_LIMIT
         ?"名前を読み込んでいます…":"名前は未読み込みです";
+      if(preservedEntry.msgText){
+        memoMsg.textContent=preservedEntry.msgText;
+        memoMsg.setAttribute("data-at",preservedEntry.msgAt||"0");
+        memoMsg.classList.remove("hidden");
+        memoMsg.classList.toggle("error",!!preservedEntry.msgError);
+      }
       updateMemoControls();
       if(detailState!=="loaded"&&index<AUTO_LOAD_LIMIT)loaders.push(loadDetail);
 
@@ -4137,6 +4273,11 @@ function fetchDraftList(target){
       div.appendChild(btns);
       box.appendChild(div);
     });
+    /* 自動更新でスクロール位置が飛ばないように戻す */
+    if(silent){
+      if(dialogBody&&scrollTop!=null)dialogBody.scrollTop=scrollTop;
+      else if(scrollY)window.scrollTo(0,scrollY);
+    }
     /* 詳細の読み込みは3件ずつ並行して行う */
     var nextLoader=0;
     function runLoader(){
@@ -4147,10 +4288,55 @@ function fetchDraftList(target){
     for(var i=0;i<Math.min(3,loaders.length);i++)runLoader();
   }).catch(function(err){
     if(generation!==draftListGeneration)return;
+    if(silent){
+      /* 自動更新の失敗では表示中の一覧を消さず、次の自動更新で再試行する */
+      setDraftLive(target,"自動更新に失敗しました（次回再試行します）",true);
+      return;
+    }
     msg.textContent="下書き一覧を取得できませんでした："+err.message;
     msg.classList.add("error");
+    setDraftLive(target,"自動更新中（5秒ごと）");
   }).then(function(){
-    if(generation===draftListGeneration)refresh.disabled=false;
+    if(generation===draftListGeneration){
+      draftListFetching=false;
+      refresh.disabled=false;
+    }
+  });
+}
+/* 自動更新の対象：一覧ダイアログが開いていればそちら、無ければスタッフ用ホーム */
+function visibleDraftListTarget(){
+  if(isCustomerMode)return null;
+  if(!$("draftListDialog").classList.contains("hidden"))return {};
+  if(!$("staffHomeView").classList.contains("hidden"))
+    return {msg:"homeDraftListMsg",items:"homeDraftListItems",
+            refresh:"homeDraftListRefresh",live:"homeDraftListLive"};
+  return null;
+}
+function pollDraftList(){
+  if(document.hidden||draftListFetching||draftDetailPending>0)return;
+  var target=visibleDraftListTarget();
+  if(!target)return;
+  var box=$(draftListTargetIds(target).items);
+  /* メモ入力中・保存中は描き直さない（キーボードや入力内容を邪魔しない）。
+     他のダイアログが前面にある時も待つ */
+  var active=document.activeElement;
+  if(active&&box.contains(active))return;
+  if(box.querySelector('.draft-item[data-saving="1"]'))return;
+  var overlays=["helpDialog","requestDialog","issuedDialog"];
+  for(var i=0;i<overlays.length;i++){
+    var el=$(overlays[i]);
+    if(el&&!el.classList.contains("hidden"))return;
+  }
+  fetchDraftList(target,{silent:true});
+}
+var draftPollStarted=false;
+function startDraftListPolling(){
+  if(draftPollStarted||isCustomerPage)return;
+  draftPollStarted=true;
+  setInterval(pollDraftList,DRAFT_POLL_MS);
+  /* 画面に戻ってきたら、次回を待たずにすぐ取り直す */
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden)pollDraftList();
   });
 }
 /* 下部タブ（申込書／下書き一覧）の選択状態を切り替える */
@@ -4170,7 +4356,8 @@ function openDraftList(){
   if(isCustomerMode)return;
   setStaffTabActive("draft");
   $("draftListDialog").classList.remove("hidden");
-  fetchDraftList();
+  /* 既に一覧が描かれている場合は消さずに裏で取り直す（自動更新と同じ） */
+  fetchDraftList(null,{silent:$("draftListItems").children.length>0});
 }
 /* ---------- スタッフ用ホーム（下書き一覧から始める） ---------- */
 function hideStaffHome(){
@@ -4189,7 +4376,8 @@ function showStaffHome(){
   $("staffHomeView").classList.remove("hidden");
   window.scrollTo(0,0);
   fetchDraftList({msg:"homeDraftListMsg",items:"homeDraftListItems",
-                  refresh:"homeDraftListRefresh"});
+                  refresh:"homeDraftListRefresh",live:"homeDraftListLive"},
+                 {silent:$("homeDraftListItems").children.length>0});
 }
 /* 新規作成：その場で4桁の受付番号を発行して表示し、サーバー下書きとして保存する。
    スタッフが料金などをあらかじめ入力しておくと、お客様が店頭の固定QRから
@@ -4493,8 +4681,9 @@ function initDraftFlow(){
   $("draftListRefresh").addEventListener("click",function(){fetchDraftList();});
   $("homeDraftListRefresh").addEventListener("click",function(){
     fetchDraftList({msg:"homeDraftListMsg",items:"homeDraftListItems",
-                    refresh:"homeDraftListRefresh"});
+                    refresh:"homeDraftListRefresh",live:"homeDraftListLive"});
   });
+  startDraftListPolling(); /* 下書き一覧を5秒ごとに自動更新する */
   $("homeNewBtn").addEventListener("click",function(){createNewStaffDraft(this,false);});
   $("draftListNewBtn").addEventListener("click",function(){createNewStaffDraft(this,false);});
   $("loadingRetryBtn").addEventListener("click",function(){
