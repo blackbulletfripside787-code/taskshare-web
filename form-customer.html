@@ -1251,14 +1251,6 @@
           <div class="field-label">当日のお支払い方法<span class="badge opt">任意</span></div>
           <div class="chips" role="group" aria-label="当日のお支払い方法" id="todayMethodChips"></div>
         </div>
-        <div class="field">
-          <div class="field-label">納品時お支払額（円）<span class="badge opt">任意</span></div>
-          <input class="input right big" id="deliveryAmount" aria-label="納品時お支払額" inputmode="numeric" placeholder="0" />
-        </div>
-        <div class="field">
-          <div class="field-label">納品時のお支払い方法<span class="badge opt">任意</span></div>
-          <div class="chips" role="group" aria-label="納品時のお支払い方法" id="deliveryMethodChips"></div>
-        </div>
         <p class="warn hidden" id="payWarn"></p>
         <div class="field">
           <div class="field-label">備考<span class="badge opt">任意</span></div>
@@ -1855,7 +1847,7 @@ function emptyForm(){return{
   postalCode:"",prefecture:"千葉県",address:"",building:"",landline:"",mobile:"",
   visitType:"",repeaterShootCategory:"",referral:"",referralOther:"",photoUse:"",postcard:"",
   children:[emptyChild()],priceItems:[{label:"",qty:"1",unitPrice:""}],discountAmount:"",
-  todayAmount:"",todayMethod:"",deliveryAmount:"",deliveryMethod:"",
+  todayAmount:"",todayMethod:"",
   remarks:"",agreed:false,signature:[]
 };}
 
@@ -2236,7 +2228,6 @@ function refreshStep0(){
 }
 function refreshStep2(){
   singleChips("todayMethodChips",["現金","カード","QR"],"todayMethod",true);
-  singleChips("deliveryMethodChips",["現金","カード","QR"],"deliveryMethod",true);
   updateTotals();
 }
 
@@ -2339,10 +2330,10 @@ function updateTotals(){
     dwarn.textContent="値引き額（¥"+formatYen(discount)+"）が小計（¥"+formatYen(subtotal)+"）を超えています。";
     dwarn.classList.remove("hidden");
   }else dwarn.classList.add("hidden");
-  var pay=parseAmount(data.todayAmount)+parseAmount(data.deliveryAmount);
+  var pay=parseAmount(data.todayAmount);
   var warn=$("payWarn");
   if(total!==0&&pay!==total){
-    warn.textContent="当日＋納品時の合計（¥"+formatYen(pay)+"）が、料金合計（¥"+formatYen(total)+"）と異なっています。";
+    warn.textContent="当日お支払額（¥"+formatYen(pay)+"）が、料金合計（¥"+formatYen(total)+"）と異なっています。";
     warn.classList.remove("hidden");
   }else warn.classList.add("hidden");
 }
@@ -2515,7 +2506,6 @@ function summaryRows(final){
     if(discountValue()>0)rows.push(["値引き","−¥"+formatYen(discountValue())]);
     rows.push(["合計（税込）","¥"+formatYen(totalAmount())]);
     if(data.todayAmount)rows.push(["当日お支払い","¥"+formatYen(parseAmount(data.todayAmount))+(data.todayMethod?"（"+data.todayMethod+"）":"")]);
-    if(data.deliveryAmount)rows.push(["納品時お支払い","¥"+formatYen(parseAmount(data.deliveryAmount))+(data.deliveryMethod?"（"+data.deliveryMethod+"）":"")]);
   }
   return rows;
 }
@@ -2679,7 +2669,7 @@ templateImg.src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBA
 
 /* ---------- 配置データ（項目ごとの位置と文字サイズ） ---------- */
 /* 各行: [キー, ラベル, 初期x, 初期y, 初期サイズ, 基準x, 基準y, 基準サイズ]
-   初期配置は2026-12-18に受け取った配置データ（全23項目）。
+   初期配置は2026-12-18に受け取った配置データ（全22項目。納品時お支払額は廃止）。
    基準（アンカー）は描画座標系の固定の原点で、項目は「配置値−基準」だけ
    ずらして描画する。初期配置を更新するときは初期値だけを書き換え、
    基準は絶対に動かさないこと。基準まで一緒に動かすと、配置編集で決めた
@@ -2698,7 +2688,7 @@ var LAYOUT_FIELDS=[
   ["child3","お子様3",42,735,44,42,735,44],["child4","お子様4",620,735,44,620,735,44],
   ["agreed","了承チェック",969,968,32,969,968,32],["items","料金明細",67,1099,25,65,1085,25],
   ["total","合計",912,1658,42,912,1658,42],["remarks","備考",56,1628,24,56,1628,24],
-  ["payToday","当日お支払額",1185,1102,34,1185,1102,34],["payDelivery","納品時お支払額",1185,1190,34,1185,1190,34],
+  ["payToday","当日お支払額",1185,1102,34,1185,1102,34],
   ["signature","サイン",950,1260,22,950,1260,22]
 ];
 var LAYOUT_DEFAULT={},LAYOUT_ANCHOR={},LAYOUT_LABEL={};
@@ -2955,7 +2945,7 @@ function renderFormPreview(canvas,skipPrint){
   section("total",function(){text(formatYen(totalAmount()),912,1658,42,"right",245);});
   section("remarks",function(){wrap(data.remarks,56,1628,24,465,32,2);});
 
-  /* 当日・納品時お支払額と方法（方法は○で囲む） */
+  /* 当日お支払額と方法（方法は○で囲む） */
   function payBox(amount,method,amountY,methodY,methodPos){
     if(String(amount||"").trim())
       text(formatYen(parseAmount(amount)),1185,amountY,34,"right",185);
@@ -2966,11 +2956,6 @@ function renderFormPreview(canvas,skipPrint){
     payBox(data.todayAmount,data.todayMethod,1102,1048,
       {"現金":[1082,22],"カード":[1122,26],"QR":[1167,15]});
   });
-  section("payDelivery",function(){
-    payBox(data.deliveryAmount,data.deliveryMethod,1190,1135,
-      {"現金":[1089,22],"カード":[1130,26],"QR":[1167,15]});
-  });
-
   /* ご署名（右側の空きスペース） */
   section("signature",function(){
   if(data.signature.length){
@@ -3079,8 +3064,7 @@ function sampleMergedData(){
       {label:"フォトミルフィーユ",qty:"1",unitPrice:"19800"}
     ];
   }
-  fill("todayAmount","30000"); fill("todayMethod","カード");
-  fill("deliveryAmount","32600"); fill("deliveryMethod","現金");
+  fill("todayAmount","62600"); fill("todayMethod","カード");
   fill("remarks","サンプルの備考です。");
   if(!d.signature.length){
     var stroke=[];
@@ -4784,7 +4768,7 @@ function buildPayload(){
     total:totalAmount(),
     testMode:false,
     payToday:pay(data.todayAmount,data.todayMethod),
-    payDelivery:pay(data.deliveryAmount,data.deliveryMethod),
+    payDelivery:"", /* 納品時お支払いは廃止。受付側互換のため空で送る */
     notes:data.remarks.trim(),
     receptionCode:data.receptionCode||"",
     draftId:draftId||"",
@@ -5035,7 +5019,6 @@ function syncInputsFromData(){
   $("referralOther").value=data.referralOther;
   $("discountAmount").value=data.discountAmount;
   $("todayAmount").value=data.todayAmount;
-  $("deliveryAmount").value=data.deliveryAmount;
   $("remarks").value=data.remarks;
   $("agreed").checked=data.agreed;
   $("agreeLabel").classList.toggle("checked",data.agreed);
@@ -5197,7 +5180,7 @@ function init(){
       data.postalCode=this.value;
     }
   });
-  ["todayAmount","deliveryAmount"].forEach(function(id){
+  ["todayAmount"].forEach(function(id){
     $(id).addEventListener("input",function(){data[id]=this.value;updateTotals();});
   });
   $("agreed").addEventListener("change",function(){
