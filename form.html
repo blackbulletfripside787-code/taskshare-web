@@ -21,6 +21,7 @@
 </script>
 <style>
   html[data-customer-page="1"] .test-toggle,
+  html[data-customer-page="1"] #customerQrPanel,
   html[data-customer-page="1"] #flowPanel,
   html[data-customer-page="1"] #fab,
   html[data-customer-page="1"] #step2,
@@ -51,7 +52,7 @@
   .maru{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
   main{max-width:768px;margin:0 auto;padding:20px 16px calc(24px + var(--bottom-pad))}
   @media(min-width:640px){main{padding-left:24px;padding-right:24px}}
-  header{text-align:center;padding:44px 0 22px}
+  header{text-align:center;padding:28px 0 22px}
   header .brand{font-size:14px;font-weight:600;letter-spacing:.18em;color:var(--dim);margin:0}
   header h1{font-size:30px;margin:8px 0 0}
   header p.lead{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--dim)}
@@ -330,6 +331,24 @@
   .le-step button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
   .le-one-reset{margin-left:auto;min-height:44px;border:0;background:none;padding:4px 8px;
     font-size:13px;font-weight:700;color:var(--dim);text-decoration:underline}
+  .customer-qr-panel{border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);
+    background:var(--surface);border-radius:24px;padding:18px 20px;margin:34px 0 8px}
+  .customer-qr-layout{display:flex;gap:20px;align-items:center}
+  .customer-qr-box{flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    background:#fff;border:1px solid var(--border);border-radius:16px;padding:12px;
+    width:216px;height:216px}
+  .customer-qr-box img,.customer-qr-box canvas,.customer-qr-box table{margin:0 auto}
+  .customer-qr-text{min-width:0}
+  .customer-qr-text h2{font-size:18px;margin:0 0 8px;color:var(--accent)}
+  .customer-qr-text p{margin:0;font-size:14px;line-height:1.75;color:var(--text)}
+  .customer-qr-badge{display:inline-block;margin-top:12px;border-radius:999px;
+    background:var(--surface-alt);color:var(--accent);padding:5px 14px;
+    font-size:14px;font-weight:800;line-height:1.5;word-break:break-word}
+  .customer-qr-link{margin-top:16px}
+  @media(max-width:639px){
+    .customer-qr-layout{flex-direction:column;text-align:center}
+    .customer-qr-text p{text-align:left}
+  }
   .flow-panel{border:2px solid color-mix(in srgb,var(--staff) 55%,transparent);background:var(--staff-bg);
     border-radius:24px;padding:18px 20px;margin:0 0 20px}
   .flow-panel h2{font-size:17px;margin:0 0 8px;color:var(--staff)}
@@ -376,9 +395,9 @@
     background:var(--staff);color:#fff;padding:8px 16px;font-size:14px;font-weight:800}
   .draft-memo-msg{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--accent)}
   .draft-memo-msg.error{color:var(--danger)}
-  .flow-memo{margin-top:16px}
-  .flow-memo label{display:block;font-size:14px;font-weight:800;color:var(--staff);margin-bottom:8px}
-  .flow-memo .hint{margin-top:6px}
+  .top-memo{margin-top:18px;border-top:1px solid var(--border);padding-top:16px}
+  .top-memo label{display:block;font-size:14px;font-weight:800;color:var(--staff);margin-bottom:8px}
+  .top-memo .hint{margin-top:6px;line-height:1.7}
   .draft-item-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
   .draft-item-btns button{flex:1 1 150px;min-height:48px;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:800}
   .draft-open-btn{border:0;background:var(--staff);color:#fff}
@@ -440,6 +459,27 @@
   </div>
 
   <div id="formView">
+    <section class="customer-qr-panel hidden" id="customerQrPanel" aria-label="お客様用ページのQRコードとリンク">
+      <div class="customer-qr-layout">
+        <div class="customer-qr-box" id="customerQrBox" aria-label="お客様用リンクのQRコード"></div>
+        <div class="customer-qr-text">
+          <h2 class="maru" id="customerQrTitle">お客様用ページ</h2>
+          <p id="customerQrText">お客様の端末で読み取ってもらうQRコードです。</p>
+          <span class="customer-qr-badge hidden" id="customerQrBadge"></span>
+        </div>
+      </div>
+      <div class="link-row customer-qr-link">
+        <input class="input" id="customerQrLinkInput" readonly aria-label="お客様用リンク" />
+        <button type="button" id="copyCustomerQrLinkBtn">コピー</button>
+      </div>
+      <div class="top-memo">
+        <label for="staffMemo">下書きタイトル（メモ）</label>
+        <input class="input" id="staffMemo" aria-label="下書きタイトル（メモ）" maxlength="60"
+          placeholder="例：七五三・午前／要確認" />
+        <p class="hint">自由に付けられるスタッフ用メモです。下書き一覧で「メモ：お客様名」の形でタイトルの先頭に表示されます（リンク発行・下書き保存のタイミングで一覧に反映されます）。お客様用ページには表示されません。</p>
+      </div>
+    </section>
+
     <header>
       <p class="brand">PIC photo &amp; cinema</p>
       <h1 class="maru">撮影申込書</h1>
@@ -451,12 +491,6 @@
     <section class="flow-panel hidden" id="flowPanel" aria-label="スタッフ用メニュー">
       <h2 class="maru" id="flowPanelTitle">スタッフ用：お客様の端末で入力してもらう</h2>
       <p id="flowPanelText">① スタッフが店舗・撮影内容・料金など分かる分を入力（料金は「スタッフ欄」）→ ② お客様用ページのリンク／QRコードを発行してお渡し（お客様用ページではスタッフ欄・下書き一覧は見えません）→ ③ お客様がお名前・お子様情報・ご住所・サインを入力 → ④ 下書き一覧から開いて料金確認・追加発注を入れて送信・確定、という流れです。お客様の入力内容は同じ下書きに保存され、このスタッフ用ページとリンクします。</p>
-      <div class="flow-memo">
-        <label for="staffMemo">下書きメモ（名前の先頭に表示）</label>
-        <input class="input" id="staffMemo" aria-label="下書きメモ" maxlength="60"
-          placeholder="例：七五三・午前／要確認" />
-        <p class="hint">自由に付けられるスタッフ用メモです。下書き一覧で「メモ：お客様名」の形で名前の先頭に表示されます。お客様用ページには表示されません。</p>
-      </div>
       <div class="flow-btns">
         <button type="button" class="flow-btn" id="gotoStaffStepBtn">スタッフ欄（料金）を入力する</button>
         <button type="button" class="flow-btn primary" id="issueLinkBtn">お客様用リンクを発行する</button>
@@ -2524,6 +2558,53 @@ function copyText(text,msg){
     navigator.clipboard.writeText(text).then(done).catch(fallback);
   else fallback();
 }
+/* スタッフ用ページ先頭のお客様用QR・リンク（常時表示）。
+   下書き未発行の間はお客様用ページ（form-customer.html）のQR・リンクを出し、
+   下書き発行後（または下書きを開いた時）はその下書き専用リンク（?id=付き）に
+   切り替わる。お客様モードでは表示しない。 */
+var customerQrRenderedLink="";
+function renderCustomerQrPanel(){
+  var panel=$("customerQrPanel"); if(!panel)return;
+  panel.classList.toggle("hidden",isCustomerMode);
+  if(isCustomerMode)return;
+  var link=draftId?draftUrl(draftId,false):CANONICAL_CUSTOMER_FORM_URL;
+  var badge=$("customerQrBadge");
+  if(draftId){
+    $("customerQrTitle").textContent="この下書きのお客様用リンク";
+    $("customerQrText").textContent=draftStatus==="確定済み"
+      ?"この件は確定済みです。新しい申込書を始める場合は、送信完了画面や下書き一覧から次の件を開いてください。"
+      :"このQRコードをお客様に読み取ってもらってください。スタッフが入力した内容を引き継いだ状態で、お客様用ページが開きます（スタッフ欄・下書き一覧は見えません）。";
+    var who=[String(data.staffMemo||"").trim(),customerFullName()]
+      .filter(Boolean).join("：");
+    var badgeText=[who,draftStatus].filter(Boolean).join("（");
+    if(badgeText&&draftStatus&&who)badgeText+="）";
+    badge.textContent=badgeText;
+    badge.classList.toggle("hidden",!badgeText);
+  }else{
+    $("customerQrTitle").textContent="お客様用ページ";
+    $("customerQrText").textContent=
+      "お客様の端末で読み取ってもらうQRコードです。プラン・料金など分かる分を入力して「お客様用リンクを発行する」を押すと、入力内容を引き継ぐこの件専用のリンクに切り替わります。";
+    badge.textContent="";
+    badge.classList.add("hidden");
+  }
+  $("customerQrLinkInput").value=link;
+  if(link===customerQrRenderedLink)return;
+  customerQrRenderedLink=link;
+  var box=$("customerQrBox"); box.innerHTML="";
+  var qrOk=false;
+  if(window.QRCode){
+    try{
+      new QRCode(box,{text:link,width:192,height:192,
+                      correctLevel:QRCode.CorrectLevel.M});
+      qrOk=true;
+    }catch(_){box.innerHTML="";}
+  }
+  if(!qrOk){
+    var p=document.createElement("p"); p.className="qr-fallback";
+    p.textContent="QRコードを表示できませんでした。下のお客様用リンクをコピーしてお渡しください。";
+    box.appendChild(p);
+  }
+}
 function gasFetchJson(url,options){
   var controller=(typeof AbortController!=="undefined")?new AbortController():null;
   var timer=controller?setTimeout(function(){controller.abort();},30000):null;
@@ -2682,6 +2763,7 @@ function applyModeUI(){
   saveBtn.classList.toggle("hidden",!draftId);
   saveBtn.disabled=serverSaving||draftStatus==="確定済み";
   saveBtn.textContent=serverSaving?"処理中…":"現在の内容で下書きを保存";
+  renderCustomerQrPanel();
   updateModeBanner();
   renderStepTabs();
 }
@@ -2965,7 +3047,7 @@ function fetchDraftList(){
             renderTitle();
             setMemoMsg(memo?"メモを保存しました。":"メモを消しました。");
             /* 現在開いている件なら、画面側のメモも合わせておく（次の保存で戻らないように） */
-            if(id===draftId){data.staffMemo=memo;$("staffMemo").value=memo;}
+            if(id===draftId){data.staffMemo=memo;$("staffMemo").value=memo;renderCustomerQrPanel();}
           });
         }).catch(function(err){
           setMemoMsg("メモを保存できませんでした："+err.message,true);
@@ -3099,6 +3181,15 @@ function loadDraftById(id,staff){
   });
 }
 function initDraftFlow(){
+  $("copyCustomerQrLinkBtn").addEventListener("click",function(){
+    copyText($("customerQrLinkInput").value,
+      draftId?"この下書きのお客様用リンクをコピーしました。":"お客様用リンクをコピーしました。");
+  });
+  $("customerQrLinkInput").addEventListener("click",function(){this.select();});
+  /* 先頭QRパネルの「メモ：お客様名」表示を入力に追随させる（QR自体は再生成しない） */
+  ["staffMemo","customerSurname","guardian1GivenName"].forEach(function(id){
+    $(id).addEventListener("input",renderCustomerQrPanel);
+  });
   $("issueLinkBtn").addEventListener("click",issueCustomerLink);
   $("issueLinkBtn2").addEventListener("click",issueCustomerLink);
   $("saveServerDraftBtn").addEventListener("click",staffSaveDraft);
