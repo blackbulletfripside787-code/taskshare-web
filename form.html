@@ -230,7 +230,11 @@
     box-shadow:0 4px 14px rgba(24,128,56,.28)}
   .sheet-link:active{background:#146c2e}
   .sheet-link svg{flex-shrink:0}
+  .sheet-link.drive-link{background:#1a73e8;margin-top:-8px;
+    box-shadow:0 4px 14px rgba(26,115,232,.28)}
+  .sheet-link.drive-link:active{background:#1557b0}
   .done .sheet-link{margin:22px 0 4px}
+  .done .sheet-link.drive-link{margin-top:12px}
   .layout-editor{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
   .le-head{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;
     background:var(--surface);border-bottom:1px solid var(--border)}
@@ -596,6 +600,7 @@
     <div id="step3" class="hidden">
       <p class="intro">最終確認です。内容を確認して「送信する」を押してください。</p>
       <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1taBGzu7fDYhMyOk4PiaAM9nWM1yy8Mk6K_Ns_s3c2gc/edit" target="_blank" rel="noopener" aria-label="スプレッドシートを開く（新しいタブで開きます）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>スプレッドシートを開く</span></a>
+      <a class="sheet-link drive-link" href="https://drive.google.com/drive/folders/1ztaF9tS3laiqjFB50tWVjOKdgU5fXJBC" target="_blank" rel="noopener" aria-label="申込書を見る（新しいタブで開きます）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>申込書を見る</span></a>
       <div class="submit-error hidden" id="submitError" role="alert">
         <p class="t">送信できませんでした</p>
         <p id="submitErrorDetail"></p>
@@ -642,6 +647,7 @@
       <h2 class="maru">送信しました</h2>
       <p>お申し込みありがとうございました。<br />申込内容は店舗へ送信されました。スタッフへ画面をお見せください。</p>
       <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1taBGzu7fDYhMyOk4PiaAM9nWM1yy8Mk6K_Ns_s3c2gc/edit" target="_blank" rel="noopener" aria-label="スプレッドシートを開く（新しいタブで開きます）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>スプレッドシートを開く</span></a>
+      <a class="sheet-link drive-link" href="https://drive.google.com/drive/folders/1ztaF9tS3laiqjFB50tWVjOKdgU5fXJBC" target="_blank" rel="noopener" aria-label="申込書を見る（新しいタブで開きます）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>申込書を見る</span></a>
       <section class="card summary-box">
         <h2 class="maru">送信内容</h2>
         <dl class="summary" id="doneList"></dl>
@@ -1820,6 +1826,13 @@ function printFormPreview(canvas){
     requestAnimationFrame(function(){requestAnimationFrame(go);});
   }
 }
+/* 送信時に一緒に送る申込書プレビュー画像（PNGのdata URL）。
+   受付側でGoogleドライブの申込書フォルダへ保存される。 */
+function previewImageDataUrl(){
+  var canvas=$("formPreviewCanvas");
+  renderFormPreview(canvas,true);
+  try{return canvas.toDataURL("image/png");}catch(_){return "";}
+}
 
 /* ---------- 配置編集モード ---------- */
 var layoutSelected="name",layoutStep=5,layoutSample=true,layoutRaf=0;
@@ -2134,7 +2147,8 @@ function buildPayload(){
     payToday:pay(data.todayAmount,data.todayMethod),
     payDelivery:pay(data.deliveryAmount,data.deliveryMethod),
     notes:data.remarks.trim(),
-    signature:signatureDataUrl()
+    signature:signatureDataUrl(),
+    previewImage:previewImageDataUrl()
   };
 }
 function showSubmitError(message){
@@ -2164,7 +2178,8 @@ function submitForm(){
   showSubmitError("");
   var next=$("nextBtn"); next.disabled=true; next.textContent="送信中…";
   var controller=(typeof AbortController!=="undefined")?new AbortController():null;
-  var timer=controller?setTimeout(function(){controller.abort();},30000):null;
+  /* 申込書プレビュー画像（PNG）も一緒に送るため、応答待ちは60秒まで許容する */
+  var timer=controller?setTimeout(function(){controller.abort();},60000):null;
   var options={
     method:"POST",
     headers:{"Content-Type":"text/plain"},
@@ -2200,7 +2215,7 @@ function submitForm(){
     submitting=false;
     var detail;
     if(err&&err.name==="AbortError")
-      detail="原因：30秒以内に応答がありませんでした（タイムアウト）。通信環境を確認して再送してください。";
+      detail="原因：60秒以内に応答がありませんでした（タイムアウト）。通信環境を確認して再送してください。";
     else if(err&&/failed to fetch|load failed|network/i.test(err.message||""))
       detail="原因：受付先に接続できませんでした。通信環境の問題か、Google側の承認・公開設定が未完了で応答が返っていない可能性があります。通信を確認して再送し、それでも送れない場合は受付用スクリプトの公開設定をご確認ください。（"+err.message+"）";
     else
