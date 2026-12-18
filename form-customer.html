@@ -212,7 +212,7 @@
     color:var(--on-accent);padding:12px 16px;font-size:16px;font-weight:700}
   .nav-next.staff-next{background:var(--staff);color:#fff}
   .nav-next.submit{background:var(--pink);color:#fff}
-  /* お客様の入力完了：「申込書の記入はここまでです」のカード内と、
+  /* お客様の入力完了：「申込書の記入はここまでです」のカードのすぐ上と、
      サイン欄の下の両方に大きなボタンを置く（どちらも同じ完了処理） */
   .customer-complete-btn{width:100%;min-height:64px;border:0;border-radius:20px;
     background:var(--pink);color:#fff;padding:14px 24px;font-size:20px;font-weight:800;
@@ -220,8 +220,6 @@
   .customer-complete-btn:disabled{box-shadow:none}
   .customer-complete-note{margin:0 0 20px;text-align:center;font-size:13px;
     font-weight:700;color:var(--dim);line-height:1.6}
-  .complete-card .customer-complete-btn{max-width:420px;margin:16px auto 0}
-  .complete-card .customer-complete-note{margin:10px auto 0;font-size:13px}
   /* 入力完了後のお待ちください画面：「確認しました」で重要事項・サイン画面へ */
   .wait-confirm-btn{width:100%;max-width:440px;min-height:68px;border:0;border-radius:20px;
     background:var(--pink);color:#fff;padding:14px 24px;font-size:21px;font-weight:800;
@@ -1466,6 +1464,12 @@
         </div>
       </section>
 
+      <!-- お客様用：入力完了ボタンは「申込書の記入はここまでです」のカードのすぐ上に置く。
+           押すと「スタッフからご案内がございます そのままお待ちください」になり、
+           「確認しました」を押すと最後に重要事項のチェックとサインの画面が出る -->
+      <button type="button" class="customer-complete-btn hidden" id="customerCompleteBtnTop">✓ 入力完了</button>
+      <p class="customer-complete-note hidden" id="customerCompleteNoteTop">入力が終わったら押してください。スタッフへ完了が伝わります。</p>
+
       <section class="card complete-card" id="completeCard">
         <div class="check" aria-hidden="true">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -1473,11 +1477,6 @@
         <h2 class="maru" id="completeCardTitle">申込書の記入はここまでです</h2>
         <p id="completeCardText">重要事項をご確認のうえ、サインをお願いします。</p>
         <p class="note" id="completeCardNote">※キャンセルは翌営業日18:00まで。</p>
-        <!-- お客様用：入力完了はこのカードのボタン。
-             押すと「スタッフからご案内がございます そのままお待ちください」になり、
-             「確認しました」を押すと最後に重要事項のチェックとサインの画面が出る -->
-        <button type="button" class="customer-complete-btn hidden" id="customerCompleteBtnTop">✓ 入力完了</button>
-        <p class="customer-complete-note hidden" id="customerCompleteNoteTop">入力が終わったら押してください。スタッフへ完了が伝わります。</p>
       </section>
       <!-- 重要事項のチェックとサイン：お客様用では入力完了→お待ちください→
            「確認しました」の後にだけ出す（スタッフ用では今まで通りここに出す） -->
@@ -3040,14 +3039,14 @@ function renderBottomSubmit(){
 }
 /* 上部バーの表示：スタッフの最後のステップでは、上の送信／再送信ボタンが
    右下の下タブの確定ボタンと重複するのでバーごと隠す。
-   お客様の最後のステップも、「申込書の記入はここまでです」のカード内と
+   お客様の最後のステップも、「申込書の記入はここまでです」のカードのすぐ上と
    サイン欄の下の「入力完了」ボタンだけにして上部バーは出さない */
 function renderTopNav(){
   var nav=$("topNav"); if(!nav)return;
   nav.classList.toggle("hidden",step===(isCustomerMode?1:2));
 }
 /* お客様の画面の出し分け：
-   入力中 … お子様情報＋「申込書の記入はここまでです」カードの「入力完了」だけ。
+   入力中 … お子様情報＋「申込書の記入はここまでです」カードの上の「入力完了」だけ。
             重要事項チェックとサインはまだ出さない
    サイン画面（入力完了→お待ちください→「確認しました」の後）
           … お子様情報などを隠し、重要事項チェックとサイン＋「サイン完了」だけ
@@ -6489,7 +6488,7 @@ function init(){
   });
   $("bottomSubmitBtn").addEventListener("click",function(){submitForm();});
   /* お客様の入力完了（押すとスタッフ側にポップアップが出る）。
-     「申込書の記入はここまでです」のカード内とサイン欄の下、どちらも同じ処理 */
+     「申込書の記入はここまでです」のカードのすぐ上とサイン欄の下、どちらも同じ処理 */
   document.querySelectorAll(".customer-complete-btn").forEach(function(btn){
     btn.addEventListener("click",function(){customerSubmit();});
   });
