@@ -384,7 +384,7 @@
           <div class="chips" role="group" aria-label="リピーターの撮影区分" id="repeaterCategoryChips"></div>
           <p class="hint">イベント撮影か、本番撮影かをお選びください。</p>
         </div>
-        <div class="field">
+        <div class="field" id="referralField">
           <div class="field-label">ご来店のきっかけは何ですか？<span class="badge opt">任意</span></div>
           <div class="chips" role="group" aria-label="ご来店のきっかけ" id="referralChips"></div>
           <input class="input hidden" id="referralOther" aria-label="ご来店のきっかけ（その他）" placeholder="きっかけをご記入ください" style="margin-top:12px" />
@@ -539,12 +539,13 @@
       </section>
       <section class="card">
         <h2 class="maru">申込書プレビュー（紙の申込書と同じ形）</h2>
-        <p class="hint" style="margin:0 0 14px;font-size:13px;line-height:1.7">入力内容を紙の撮影申込書テンプレートにそのまま重ねて表示しています。PNG画像として保存できます。ブラウザの印刷では、この申込書だけが印刷されます。</p>
+        <p class="hint" style="margin:0 0 14px;font-size:13px;line-height:1.7">入力内容を紙の撮影申込書テンプレートにそのまま重ねて表示しています。PNG画像として保存できます。「印刷する」を押すと、この申込書だけがA4で印刷されます。</p>
         <div class="form-preview-wrap">
           <canvas id="formPreviewCanvas" width="1240" height="1754" aria-label="申込書プレビュー"></canvas>
         </div>
         <div class="preview-btns">
           <button type="button" class="preview-save" id="savePreviewBtn">PNG画像を保存する</button>
+          <button type="button" class="preview-print" id="printPreviewBtn">印刷する</button>
         </div>
       </section>
     </div>
@@ -576,6 +577,7 @@
         </div>
         <div class="preview-btns">
           <button type="button" class="preview-save" id="saveDonePreviewBtn">PNG画像を保存する</button>
+          <button type="button" class="preview-print" id="printDonePreviewBtn">印刷する</button>
         </div>
       </section>
       <button type="button" class="new-btn" id="newFormBtn">新しい申込書を作成する</button>
@@ -805,6 +807,7 @@ function childrenLabel(){
   return names.length?names.join("、"):"未入力";
 }
 function referralLabel(){
+  if(data.visitType==="リピーター")return "";
   if(data.referral==="その他")return data.referralOther.trim()?"その他（"+data.referralOther.trim()+"）":"その他";
   return data.referral;
 }
@@ -860,9 +863,12 @@ function refreshStep0(){
     function(o){
       data.visitType=(data.visitType===o?"":o);
       if(data.visitType!=="リピーター")data.repeaterShootCategory="";
+      if(data.visitType==="リピーター"){data.referral="";data.referralOther="";}
       refreshStep0();
     });
   $("repeaterCategoryField").classList.toggle("hidden",data.visitType!=="リピーター");
+  $("referralField").classList.toggle("hidden",data.visitType==="リピーター");
+  if($("referralOther").value!==data.referralOther)$("referralOther").value=data.referralOther;
   renderChips("repeaterCategoryChips",
     ["イベント（テディベア・クリスマスなど）","本番撮影（七五三・バースデーなど）"],
     function(o){return data.repeaterShootCategory===o;},
@@ -1345,9 +1351,12 @@ function renderFormPreview(canvas){
     ctx.fillText(str,x,y);
     ctx.textAlign="left";
   }
+  /* x=□の左端、y=□の中心。✓を□の中心に合わせる */
   function check(x,y,size){
-    font(size||30,true); ctx.textAlign="left";
-    ctx.fillText("✓",x-3,y+8);
+    var s=size||26;
+    font(s,true); ctx.textAlign="center";
+    ctx.fillText("✓",x+8-s*0.18,y+s*0.36);
+    ctx.textAlign="left";
   }
   function circle(cx,cy,rx,ry){
     ctx.save(); ctx.lineWidth=3.5; ctx.strokeStyle=INK;
@@ -1372,17 +1381,17 @@ function renderFormPreview(canvas){
   /* 撮影日・時間・担当 */
   var sd=parseDate(data.shootDate);
   if(sd){
-    text(sd.y,252,124,30,"center",80);
-    text(sd.m,357,124,30,"center",55);
-    text(sd.d,440,124,30,"center",55);
-    text(sd.weekday,528,124,28,"center",45);
+    text(sd.y,240,124,30,"center",100);
+    text(sd.m,357,124,30,"center",60);
+    text(sd.d,452,124,30,"center",60);
+    text(sd.weekday,568,124,28,"center",45);
   }
   var tm=/^(\d{1,2}):(\d{2})$/.exec(data.shootTime||"");
   if(tm){
-    text(String(+tm[1]),655,124,30,"center",70);
-    text(tm[2],748,124,30,"center",70);
+    text(String(+tm[1]),657,124,30,"center",70);
+    text(tm[2],755,124,30,"center",70);
   }
-  text(data.staffName,955,124,30,"left",235);
+  text(data.staffName,935,124,30,"left",255);
   if(testMode){
     ctx.save(); ctx.fillStyle="#d6455a";
     text("テスト",1195,100,26,"right",120);
@@ -1393,90 +1402,90 @@ function renderFormPreview(canvas){
   var store=effectiveStore().trim();
   if(store){
     var storeName=/店$/.test(store)?store.slice(0,-1):store;
-    text(storeName,350,172,30,"right",185);
+    text(storeName,355,170,30,"right",190);
   }
 
   /* ご予約者様お名前 */
-  text(data.customerFurigana,172,222,23,"left",300);
-  text(data.customerSurname,172,302,38,"left",195);
-  text(data.guardian1GivenName,390,302,38,"left",115);
-  text(data.guardian2GivenName,525,302,38,"left",125);
+  text(data.customerFurigana,235,217,22,"left",410);
+  text(data.customerSurname,172,292,38,"left",185);
+  text(data.guardian1GivenName,378,292,38,"left",110);
+  text(data.guardian2GivenName,508,292,38,"left",140);
 
   /* 撮影内容チェック */
   var shootChecks={
-    "七五三":[668,240],"マタニティ":[942,240],
-    "家族写真":[668,270],"お宮参り":[780,270],"初節句":[875,270],
-    "100日記念":[945,270],"ベビーフォト":[1045,270],"バースデー":[1143,270],
-    "入園・卒業":[668,300],"ハーフ成人式":[790,300],"成人式":[920,300],
-    "イベント":[1000,300],"その他":[1085,300]
+    "七五三":[670,237],"マタニティ":[913,237],
+    "家族写真":[670,263],"お宮参り":[765,263],"初節句":[847,263],
+    "100日記念":[922,263],"ベビーフォト":[1007,263],"バースデー":[1115,263],
+    "入園・卒業":[670,290],"ハーフ成人式":[764,290],"成人式":[887,290],
+    "イベント":[958,290],"その他":[1040,290]
   };
   data.shootTypes.forEach(function(t){
-    var p=shootChecks[t]; if(p)check(p[0],p[1],30);
+    var p=shootChecks[t]; if(p)check(p[0],p[1],26);
   });
   if(data.shootTypes.indexOf("七五三")>=0){
-    var agePos={"3歳":[740,237],"5歳":[790,237],"7歳":[840,237],"その他":[900,237]};
+    var agePos={"3歳":[746,237],"5歳":[782,237],"7歳":[817,237],"その他":[860,237]};
     data.shichigosanAges.forEach(function(a){
-      var p=agePos[a]; if(p)circle(p[0],p[1],a==="その他"?34:26,17);
+      var p=agePos[a]; if(p)circle(p[0],p[1],a==="その他"?26:20,15);
     });
   }
   if(data.shootTypes.indexOf("マタニティ")>=0&&data.maternityDue){
     var md=parseDate(data.maternityDue);
-    if(md)text(md.m+"/"+md.d,1148,245,21,"center",68);
+    if(md)text(md.m+"/"+md.d,1127,245,20,"center",80);
   }
   if(data.shootTypes.indexOf("その他")>=0&&data.shootOther.trim()){
-    text(data.shootOther.trim(),1188,302,18,"right",52);
+    text(data.shootOther.trim(),1142,297,17,"center",55);
   }
 
   /* ご住所・電話 */
   var postal=data.postalCode.replace(/\D/g,"");
-  if(postal.length>=3)text(postal.slice(0,3),228,348,28,"center",62);
-  if(postal.length>3)text(postal.slice(3,7),322,348,28,"center",95);
-  else if(data.postalCode.trim())text(data.postalCode.trim(),275,348,26,"center",180);
-  ctx.save(); ctx.fillStyle="#ffffff"; ctx.fillRect(163,372,488,50); ctx.restore();
-  text([data.prefecture,data.address.trim()].filter(Boolean).join(" "),172,408,27,"left",475);
-  text(data.building,172,455,26,"left",475);
-  text(data.landline,205,496,24,"left",200);
-  text(data.mobile,445,496,24,"left",200);
+  if(postal.length>=3)text(postal.slice(0,3),230,336,28,"center",70);
+  if(postal.length>3)text(postal.slice(3,7),338,336,28,"center",85);
+  else if(data.postalCode.trim())text(data.postalCode.trim(),285,336,26,"center",190);
+  ctx.save(); ctx.fillStyle="#ffffff"; ctx.fillRect(163,365,488,55); ctx.restore();
+  text([data.prefecture,data.address.trim()].filter(Boolean).join(" "),172,405,27,"left",475);
+  text(data.building,172,452,25,"left",475);
+  text(data.landline,222,488,23,"left",188);
+  text(data.mobile,478,488,23,"left",172);
 
   /* ご来店区分・きっかけ */
-  if(data.visitType==="ご新規")check(673,383,30);
+  if(data.visitType==="ご新規")check(670,368,26);
   if(data.visitType==="リピーター"){
-    check(673,413,30);
+    check(670,400,26);
     if(data.repeaterShootCategory)
-      text(data.repeaterShootCategory.indexOf("イベント")===0?"（イベント）":"（本番撮影）",672,440,15,"left",108);
+      text(data.repeaterShootCategory.indexOf("イベント")===0?"（イベント）":"（本番撮影）",672,429,15,"left",112);
   }
-  text(referralLabel(),992,408,32,"center",390);
+  text(referralLabel(),992,400,32,"center",390);
 
   /* 写真使用・ハガキ */
-  var photoPos={"全員可能":[855,455],"お子様のみ可能":[950,455],"不可能":[1105,455]};
-  if(photoPos[data.photoUse])check(photoPos[data.photoUse][0],photoPos[data.photoUse][1],28);
-  var postPos={"可能":[1035,488],"不可能":[1105,488]};
-  if(postPos[data.postcard])check(postPos[data.postcard][0],postPos[data.postcard][1],28);
+  var photoPos={"全員可能":[839,453],"お子様のみ可能":[947,453],"不可能":[1111,453]};
+  if(photoPos[data.photoUse])check(photoPos[data.photoUse][0],photoPos[data.photoUse][1],26);
+  var postPos={"可能":[1040,485],"不可能":[1112,485]};
+  if(postPos[data.postcard])check(postPos[data.postcard][0],postPos[data.postcard][1],26);
 
   /* お子様情報（2列×2段） */
   data.children.slice(0,4).forEach(function(child,i){
-    var x0=(i%2===0)?40:622;
-    var y0=(i<2)?550:745;
-    text(child.furigana,x0+115,y0+36,24,"left",450);
-    text(child.romaji,x0+115,y0+74,24,"left",450);
-    text(child.name,x0+291,y0+128,46,"center",500);
-    if(child.gender==="男")circle(x0+497,y0+155,24,19);
-    if(child.gender==="女")circle(x0+537,y0+155,24,19);
+    var x0=(i%2===0)?42:620;
+    var y0=(i<2)?545:735;
+    text(child.furigana,x0+118,y0+30,23,"left",450);
+    text(child.romaji,x0+118,y0+60,23,"left",450);
+    text(child.name,x0+300,y0+125,44,"center",500);
+    if(child.gender==="男")circle(x0+508,y0+157,22,16);
+    if(child.gender==="女")circle(x0+540,y0+157,22,16);
     var bd=parseDate(child.birthDate);
     if(bd){
-      text(bd.y,x0+163,y0+190,27,"center",78);
-      text(bd.m,x0+240,y0+190,27,"center",50);
-      text(bd.d,x0+307,y0+190,27,"center",50);
+      text(bd.y,x0+155,y0+183,26,"center",80);
+      text(bd.m,x0+242,y0+183,26,"center",50);
+      text(bd.d,x0+306,y0+183,26,"center",50);
       var ap=ageParts(child.birthDate,data.shootDate);
       if(ap){
-        if(ap.totalMonths>=12)text(ap.years,x0+432,y0+190,27,"center",45);
-        else text(ap.totalMonths,x0+498,y0+190,27,"center",45);
+        if(ap.totalMonths>=12)text(ap.years,x0+438,y0+183,26,"center",45);
+        else text(ap.totalMonths,x0+503,y0+183,26,"center",45);
       }
     }
   });
 
   /* 了承チェック */
-  if(data.agreed)check(1003,962,36);
+  if(data.agreed)check(962,959,32);
 
   /* 料金明細 */
   var rows=data.priceItems.filter(function(it){return it.label.trim()||it.unitPrice.trim();})
@@ -1489,40 +1498,40 @@ function renderFormPreview(canvas){
     label:"値引き（全体から）",qty:"",unit:"",
     sub:"−"+formatYen(discountValue())
   });
-  var tableTop=1068,tableBottom=1580;
+  var tableTop=1058,tableBottom=1570;
   var rowH=rows.length>12?(tableBottom-tableTop)/rows.length:(tableBottom-tableTop)/12;
   var rowFont=rowH<38?21:25;
   rows.forEach(function(r,i){
-    var y=tableTop+rowH*(i+1)-11;
+    var y=tableTop+rowH*(i+1)-14;
     var labelX=(i===0)?142:56;
     text(r.label,labelX,y,rowFont,"left",(i===0)?385:470);
-    text(r.qty,580,y,rowFont,"center",80);
+    text(r.qty,582,y,rowFont,"center",80);
     text(r.unit,770,y,rowFont,"right",140);
-    text(r.sub,915,y,rowFont,"right",130);
+    text(r.sub,912,y,rowFont,"right",130);
   });
 
   /* 合計・備考 */
-  text(formatYen(totalAmount()),918,1668,42,"right",245);
-  wrap(data.remarks,56,1640,24,465,32,2);
+  text(formatYen(totalAmount()),912,1658,42,"right",245);
+  wrap(data.remarks,56,1628,24,465,32,2);
 
   /* 当日・納品時お支払額と方法（方法は○で囲む） */
   function payBox(amount,method,amountY,methodY,methodPos){
     if(String(amount||"").trim())
-      text(formatYen(parseAmount(amount)),1185,amountY,36,"right",185);
+      text(formatYen(parseAmount(amount)),1185,amountY,34,"right",185);
     var p=methodPos[method];
-    if(p)circle(p[0],methodY,p[1],16);
+    if(p)circle(p[0],methodY,p[1],15);
   }
-  payBox(data.todayAmount,data.todayMethod,1120,1057,
-    {"現金":[1065,30],"カード":[1128,38],"QR":[1180,17]});
-  payBox(data.deliveryAmount,data.deliveryMethod,1208,1145,
-    {"現金":[1077,30],"カード":[1140,38],"QR":[1182,17]});
+  payBox(data.todayAmount,data.todayMethod,1102,1048,
+    {"現金":[1082,22],"カード":[1122,26],"QR":[1167,15]});
+  payBox(data.deliveryAmount,data.deliveryMethod,1190,1135,
+    {"現金":[1089,22],"カード":[1130,26],"QR":[1167,15]});
 
   /* ご署名（右側の空きスペース） */
   if(data.signature.length){
-    text("ご署名",955,1300,22,"left",100);
+    text("ご署名",955,1260,22,"left",100);
     ctx.save();
     ctx.strokeStyle=INK; ctx.lineWidth=5; ctx.lineCap="round"; ctx.lineJoin="round";
-    var sx=950,sy=1312,sw=245,sh=88;
+    var sx=950,sy=1272,sw=245,sh=110;
     data.signature.forEach(function(stroke){
       if(!stroke.length)return;
       ctx.beginPath();
@@ -1539,8 +1548,8 @@ function renderFormPreview(canvas){
   if(printImg){try{printImg.src=canvas.toDataURL("image/png");}catch(_){}}
 }
 function previewFileName(){
-  var name=customerFullName().replace(/\s+/g,"")||"申込書";
-  return "撮影申込書_"+name+(data.shootDate?"_"+data.shootDate:"")+".png";
+  var name=customerFullName().replace(/\s+/g,"");
+  return "申込書"+(name?"_"+name:"")+".png";
 }
 function saveFormPreview(canvas){
   renderFormPreview(canvas);
@@ -1562,9 +1571,23 @@ function saveFormPreview(canvas){
     },"image/png");
   }else fallback();
 }
+function printFormPreview(canvas){
+  renderFormPreview(canvas);
+  var img=$("printImg");
+  var printed=false;
+  function go(){if(printed)return;printed=true;window.print();}
+  if(img&&!img.complete){
+    img.onload=go;
+    setTimeout(go,600);
+  }else{
+    requestAnimationFrame(function(){requestAnimationFrame(go);});
+  }
+}
 function initFormPreview(){
   $("savePreviewBtn").addEventListener("click",function(){saveFormPreview($("formPreviewCanvas"));});
   $("saveDonePreviewBtn").addEventListener("click",function(){saveFormPreview($("donePreviewCanvas"));});
+  $("printPreviewBtn").addEventListener("click",function(){printFormPreview($("formPreviewCanvas"));});
+  $("printDonePreviewBtn").addEventListener("click",function(){printFormPreview($("donePreviewCanvas"));});
 }
 
 /* ---------- submit ---------- */
