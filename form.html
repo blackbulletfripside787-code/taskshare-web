@@ -332,7 +332,30 @@
   .le-one-reset{margin-left:auto;min-height:44px;border:0;background:none;padding:4px 8px;
     font-size:13px;font-weight:700;color:var(--dim);text-decoration:underline}
   .customer-qr-panel{border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);
-    background:var(--surface);border-radius:24px;padding:18px 20px;margin:34px 0 8px}
+    background:var(--surface);border-radius:24px;margin:34px 0 8px;overflow:hidden}
+  .customer-qr-head{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;
+    border:0;background:color-mix(in srgb,var(--accent) 8%,var(--surface));
+    padding:12px 20px;text-align:left;color:var(--text)}
+  .customer-qr-head:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);
+    outline-offset:-3px}
+  .customer-qr-head-text{flex:1;min-width:0}
+  .customer-qr-head-title{display:block;font-size:16px;font-weight:800;color:var(--accent);
+    line-height:1.45}
+  .customer-qr-head-summary{display:none;margin-top:2px;font-size:13px;font-weight:700;
+    color:var(--dim);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .customer-qr-panel.closed .customer-qr-head-summary{display:block}
+  .customer-qr-head-state{flex-shrink:0;font-size:13px;font-weight:800;color:var(--accent)}
+  .customer-qr-chev{flex-shrink:0;color:var(--accent);transition:transform .3s ease}
+  .customer-qr-panel:not(.closed) .customer-qr-chev{transform:rotate(180deg)}
+  .customer-qr-body{display:grid;grid-template-rows:1fr;opacity:1;visibility:visible;
+    transition:grid-template-rows .32s ease,opacity .25s ease,visibility 0s}
+  .customer-qr-panel.closed .customer-qr-body{grid-template-rows:0fr;opacity:0;visibility:hidden;
+    transition:grid-template-rows .32s ease,opacity .25s ease,visibility 0s .32s}
+  .customer-qr-body-inner{overflow:hidden;min-height:0}
+  .customer-qr-body-content{padding:18px 20px;border-top:1px solid var(--border)}
+  @media(prefers-reduced-motion:reduce){
+    .customer-qr-body,.customer-qr-panel.closed .customer-qr-body,.customer-qr-chev{transition:none}
+  }
   .customer-qr-layout{display:flex;gap:20px;align-items:center}
   .customer-qr-box{flex-shrink:0;display:flex;align-items:center;justify-content:center;
     background:#fff;border:1px solid var(--border);border-radius:16px;padding:12px;
@@ -460,23 +483,40 @@
 
   <div id="formView">
     <section class="customer-qr-panel hidden" id="customerQrPanel" aria-label="お客様用ページのQRコードとリンク">
-      <div class="customer-qr-layout">
-        <div class="customer-qr-box" id="customerQrBox" aria-label="お客様用リンクのQRコード"></div>
-        <div class="customer-qr-text">
-          <h2 class="maru" id="customerQrTitle">お客様用ページ</h2>
-          <p id="customerQrText">お客様の端末で読み取ってもらうQRコードです。</p>
-          <span class="customer-qr-badge hidden" id="customerQrBadge"></span>
+      <button type="button" class="customer-qr-head" id="customerQrToggle"
+        aria-expanded="true" aria-controls="customerQrBody">
+        <span class="customer-qr-head-text">
+          <span class="customer-qr-head-title maru">お客様用QR・リンク／下書きタイトル</span>
+          <span class="customer-qr-head-summary" id="customerQrHeadSummary"></span>
+        </span>
+        <span class="customer-qr-head-state" id="customerQrToggleState">閉じる</span>
+        <svg class="customer-qr-chev" width="22" height="22" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="customer-qr-body" id="customerQrBody">
+        <div class="customer-qr-body-inner">
+          <div class="customer-qr-body-content">
+            <div class="customer-qr-layout">
+              <div class="customer-qr-box" id="customerQrBox" aria-label="お客様用リンクのQRコード"></div>
+              <div class="customer-qr-text">
+                <h2 class="maru" id="customerQrTitle">お客様用ページ</h2>
+                <p id="customerQrText">お客様の端末で読み取ってもらうQRコードです。</p>
+                <span class="customer-qr-badge hidden" id="customerQrBadge"></span>
+              </div>
+            </div>
+            <div class="link-row customer-qr-link">
+              <input class="input" id="customerQrLinkInput" readonly aria-label="お客様用リンク" />
+              <button type="button" id="copyCustomerQrLinkBtn">コピー</button>
+            </div>
+            <div class="top-memo">
+              <label for="staffMemo">下書きタイトル（メモ）</label>
+              <input class="input" id="staffMemo" aria-label="下書きタイトル（メモ）" maxlength="60"
+                placeholder="例：七五三・午前／要確認" />
+              <p class="hint">自由に付けられるスタッフ用メモです。下書き一覧で「メモ：お客様名」の形でタイトルの先頭に表示されます（リンク発行・下書き保存のタイミングで一覧に反映されます）。お客様用ページには表示されません。</p>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="link-row customer-qr-link">
-        <input class="input" id="customerQrLinkInput" readonly aria-label="お客様用リンク" />
-        <button type="button" id="copyCustomerQrLinkBtn">コピー</button>
-      </div>
-      <div class="top-memo">
-        <label for="staffMemo">下書きタイトル（メモ）</label>
-        <input class="input" id="staffMemo" aria-label="下書きタイトル（メモ）" maxlength="60"
-          placeholder="例：七五三・午前／要確認" />
-        <p class="hint">自由に付けられるスタッフ用メモです。下書き一覧で「メモ：お客様名」の形でタイトルの先頭に表示されます（リンク発行・下書き保存のタイミングで一覧に反映されます）。お客様用ページには表示されません。</p>
       </div>
     </section>
 
@@ -2558,11 +2598,28 @@ function copyText(text,msg){
     navigator.clipboard.writeText(text).then(done).catch(fallback);
   else fallback();
 }
-/* スタッフ用ページ先頭のお客様用QR・リンク（常時表示）。
+/* スタッフ用ページ先頭のお客様用QR・リンク・下書きタイトル欄。
+   アコーディオンで表示・非表示を切り替えられる（初期状態は開いた状態）。
+   閉じている間は、ヘッダーに下書きタイトル・お客様名・状態だけを表示する。
    下書き未発行の間はお客様用ページ（form-customer.html）のQR・リンクを出し、
    下書き発行後（または下書きを開いた時）はその下書き専用リンク（?id=付き）に
    切り替わる。お客様モードでは表示しない。 */
 var customerQrRenderedLink="";
+var customerQrAccordionOpen=true;
+function setCustomerQrAccordion(open){
+  customerQrAccordionOpen=!!open;
+  var panel=$("customerQrPanel"); if(!panel)return;
+  panel.classList.toggle("closed",!customerQrAccordionOpen);
+  var toggle=$("customerQrToggle");
+  if(toggle)toggle.setAttribute("aria-expanded",customerQrAccordionOpen?"true":"false");
+  var state=$("customerQrToggleState");
+  if(state)state.textContent=customerQrAccordionOpen?"閉じる":"開く";
+  var body=$("customerQrBody");
+  if(body){
+    body.setAttribute("aria-hidden",customerQrAccordionOpen?"false":"true");
+    if("inert" in body)body.inert=!customerQrAccordionOpen;
+  }
+}
 function renderCustomerQrPanel(){
   var panel=$("customerQrPanel"); if(!panel)return;
   panel.classList.toggle("hidden",isCustomerMode);
@@ -2580,12 +2637,17 @@ function renderCustomerQrPanel(){
     if(badgeText&&draftStatus&&who)badgeText+="）";
     badge.textContent=badgeText;
     badge.classList.toggle("hidden",!badgeText);
+    $("customerQrHeadSummary").textContent=badgeText||"この下書き専用リンク";
   }else{
     $("customerQrTitle").textContent="お客様用ページ";
     $("customerQrText").textContent=
       "お客様の端末で読み取ってもらうQRコードです。プラン・料金など分かる分を入力して「お客様用リンクを発行する」を押すと、入力内容を引き継ぐこの件専用のリンクに切り替わります。";
     badge.textContent="";
     badge.classList.add("hidden");
+    var memo=String(data.staffMemo||"").trim();
+    $("customerQrHeadSummary").textContent=memo
+      ?memo+"（お客様用リンク未発行）"
+      :"お客様用ページ共通リンク（未発行）";
   }
   $("customerQrLinkInput").value=link;
   if(link===customerQrRenderedLink)return;
@@ -3181,6 +3243,10 @@ function loadDraftById(id,staff){
   });
 }
 function initDraftFlow(){
+  setCustomerQrAccordion(customerQrAccordionOpen);
+  $("customerQrToggle").addEventListener("click",function(){
+    setCustomerQrAccordion(!customerQrAccordionOpen);
+  });
   $("copyCustomerQrLinkBtn").addEventListener("click",function(){
     copyText($("customerQrLinkInput").value,
       draftId?"この下書きのお客様用リンクをコピーしました。":"お客様用リンクをコピーしました。");
