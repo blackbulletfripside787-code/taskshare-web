@@ -259,11 +259,83 @@
   #printImg{display:none}
   @media print{
     body{background:#fff}
-    main,#fab,.test-toggle,.help-btn,#helpDialog,.notice,.layout-editor{display:none!important}
+    main,#fab,.test-toggle,.help-btn,#helpDialog,.notice,.layout-editor,.live-preview,.live-preview-pill,#livePreviewDialog{display:none!important}
     #printImg{display:block;width:100%;height:auto}
     @page{size:A4 portrait;margin:8mm}
   }
   .preview-edit{border:2px solid var(--accent);background:var(--surface);color:var(--accent)}
+
+  /* ---------- ライブプレビュー（入力中にリアルタイム反映） ---------- */
+  .live-preview{position:fixed;left:12px;bottom:calc(98px + var(--bottom-pad));z-index:45;
+    width:122px;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;
+    padding:8px 8px 7px;box-shadow:0 12px 32px rgba(43,39,51,.28);
+    transition:width .25s ease,opacity .25s ease}
+  .live-preview .lp-head{display:flex;align-items:center;gap:5px;margin:0 1px 6px}
+  .live-preview .lp-dot{flex-shrink:0;width:8px;height:8px;border-radius:50%;background:var(--pink);
+    animation:hvPulse 1.8s ease-in-out infinite}
+  .live-preview .lp-title{flex:1;min-width:0;font-size:11px;font-weight:800;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .live-preview .lp-min{flex-shrink:0;width:26px;height:26px;border:0;border-radius:50%;
+    background:var(--surface-alt);color:var(--dim);font-size:15px;font-weight:800;line-height:1;
+    display:flex;align-items:center;justify-content:center;padding:0}
+  .live-preview .lp-open{display:block;width:100%;border:0;background:none;padding:0;cursor:pointer}
+  .live-preview canvas{display:block;width:100%;height:auto;background:#fff;border-radius:8px;
+    border:1px solid var(--border)}
+  .live-preview .lp-hint{margin:6px 1px 0;font-size:10.5px;font-weight:700;color:var(--dim);
+    text-align:center;line-height:1.35}
+  /* 入力中（キーボード表示時）は小さくして邪魔をしない */
+  .live-preview.typing{width:66px;opacity:.92}
+  .live-preview.typing .lp-title,.live-preview.typing .lp-hint{display:none}
+  /* 最小化時はピルだけ */
+  .live-preview-pill{position:fixed;left:12px;bottom:calc(98px + var(--bottom-pad));z-index:45;
+    display:flex;align-items:center;gap:7px;min-height:44px;border-radius:999px;
+    border:1.5px solid var(--border);background:var(--surface);color:var(--accent);
+    padding:9px 16px;font-size:13.5px;font-weight:800;box-shadow:0 10px 26px rgba(43,39,51,.25)}
+  .live-preview-pill .lp-dot{width:8px;height:8px;border-radius:50%;background:var(--pink)}
+  @media(min-width:1024px){
+    .live-preview{width:184px;left:20px}
+    .live-preview.typing{width:184px}
+    .live-preview.typing .lp-title,.live-preview.typing .lp-hint{display:block}
+    .live-preview-pill{left:20px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .live-preview{transition:none}
+    .live-preview .lp-dot{animation:none}
+  }
+  /* 拡大プレビュー：全画面表示（ピンチズーム・ドラッグ移動） */
+  #livePreviewDialog{z-index:65;align-items:stretch;padding:0;background:rgba(20,16,32,.96)}
+  .live-preview-dialog{width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;
+    padding:0;display:flex;flex-direction:column;background:transparent;box-shadow:none;
+    overflow:hidden}
+  .live-preview-dialog .lp-dialog-head{display:flex;align-items:center;gap:12px;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;color:#fff}
+  .live-preview-dialog .lp-dialog-head h2{font-size:18px;margin:0;flex:1;color:#fff}
+  .live-preview-dialog .lp-live-badge{display:inline-flex;align-items:center;gap:6px;
+    border-radius:999px;background:rgba(232,106,146,.22);
+    color:#f7b8cb;font-size:12px;font-weight:800;padding:4px 12px;white-space:nowrap}
+  .live-preview-dialog .lp-live-badge i{width:8px;height:8px;border-radius:50%;background:var(--pink)}
+  .live-preview-dialog .close-btn{background:rgba(255,255,255,.16);color:#fff}
+  .lp-stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;
+    display:flex;align-items:center;justify-content:center;cursor:grab}
+  .lp-stage:active{cursor:grabbing}
+  .lp-stage canvas{display:block;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);
+    width:min(100vw,calc((100dvh - 148px)*0.7071));height:auto;
+    transform-origin:center center;will-change:transform;user-select:none;-webkit-user-select:none}
+  .lp-toolbar{display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:12px 16px calc(14px + var(--bottom-pad))}
+  .lp-toolbar button{min-width:52px;min-height:50px;border-radius:14px;border:0;
+    background:rgba(255,255,255,.16);color:#fff;font-size:19px;font-weight:800;padding:8px 16px}
+  .lp-toolbar button.lp-reset{font-size:14px}
+  .lp-toolbar .lp-zoom-val{min-width:58px;text-align:center;color:#fff;
+    font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+  .lp-dialog-note{margin:0;padding:0 16px;text-align:center;font-size:12.5px;
+    line-height:1.6;color:rgba(255,255,255,.75)}
+  /* 最終確認・送信完了のプレビューもタップで全画面に */
+  #formPreviewCanvas,#donePreviewCanvas{cursor:zoom-in}
+  /* 最終確認・送信完了のプレビューもカード横幅いっぱいに */
+  .card .form-preview-wrap{margin-left:-20px;margin-right:-20px;border-left:0;border-right:0;
+    border-radius:0;padding:0}
+  @media(min-width:640px){.card .form-preview-wrap{margin-left:-24px;margin-right:-24px}}
   .sheet-link{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;
     border-radius:16px;background:#188038;color:#fff;text-decoration:none;
     padding:14px 20px;font-size:16px;font-weight:800;margin:0 0 20px;
@@ -384,7 +456,9 @@
   .flow-panel{border:2px solid color-mix(in srgb,var(--staff) 55%,transparent);background:var(--staff-bg);
     border-radius:24px;padding:18px 20px;margin:0 0 20px}
   .flow-panel h2{font-size:17px;margin:0 0 8px;color:var(--staff)}
-  .flow-panel p{margin:0;font-size:14px;line-height:1.75;color:var(--text)}
+  .flow-panel p{margin:0;}
+  .flow-panel p:empty{display:none}
+  .flow-panel p{font-size:14px;line-height:1.75;color:var(--text)}
   .flow-panel .hint{color:var(--dim)}
   .flow-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
   .flow-btn{flex:1 1 160px;min-height:52px;border-radius:14px;border:1px solid var(--border);
@@ -502,7 +576,7 @@
   .dialog-msg{margin-top:16px;font-size:14px;font-weight:600;color:var(--accent)}
   .dialog-submit{margin-top:20px;width:100%;min-height:56px;border:0;border-radius:16px;
     background:var(--accent);color:var(--on-accent);padding:12px 16px;font-size:16px;font-weight:700}
-  /* ---------- 使い方スライド（スタッフ用のみ） ---------- */
+  /* ---------- 使い方スライド（スタッフ用のみ）：画面イメージ中心 ---------- */
   .help-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:70;
     display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border-radius:999px;
     border:2px solid var(--border);background:var(--surface);font-size:14px;font-weight:800;
@@ -510,41 +584,194 @@
   .help-btn .q{display:flex;align-items:center;justify-content:center;width:22px;height:22px;
     border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:800}
   #helpDialog{z-index:90}
-  .help-dialog{max-width:560px;padding:18px 20px calc(18px + var(--bottom-pad))}
+  .help-dialog{max-width:640px;padding:18px 20px calc(18px + var(--bottom-pad))}
   .help-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
   .help-head h2{font-size:20px;margin:0;flex:1}
   .help-count{font-size:13px;font-weight:800;color:var(--dim);font-variant-numeric:tabular-nums;
     background:var(--surface-alt);border-radius:999px;padding:4px 12px;white-space:nowrap}
-  .help-viewport{overflow:hidden;border-radius:20px;touch-action:pan-y;transition:height .38s ease}
+  .help-viewport{overflow:hidden;border-radius:24px;touch-action:pan-y;transition:height .38s ease}
   .help-track{display:flex;align-items:flex-start;transition:transform .38s ease}
   .help-slide{min-width:100%;padding:2px}
-  .help-visual{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:14px;min-height:186px;border-radius:20px;padding:24px 18px 20px;text-align:center;
-    background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 20%,var(--surface)),
-      color-mix(in srgb,var(--pink) 14%,var(--surface)))}
-  .help-visual.staff-tone{background:linear-gradient(150deg,
-      color-mix(in srgb,var(--staff) 24%,var(--surface)),
-      color-mix(in srgb,var(--pink) 12%,var(--surface)))}
-  .help-visual.auto-tone{background:linear-gradient(150deg,
-      color-mix(in srgb,var(--accent) 26%,var(--surface)),
-      color-mix(in srgb,var(--staff) 16%,var(--surface)))}
-  .help-icon{display:flex;align-items:center;justify-content:center;width:84px;height:84px;
-    border-radius:50%;background:var(--surface);color:var(--accent);
-    box-shadow:0 8px 22px rgba(43,39,51,.16)}
-  .staff-tone .help-icon{color:var(--staff)}
-  .help-visual-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-  .help-visual-chips span{background:var(--surface);border:1px solid var(--border);border-radius:999px;
-    padding:5px 13px;font-size:13px;font-weight:800;color:var(--text)}
-  .help-actor{display:inline-block;margin:18px 0 0;border-radius:999px;padding:3px 12px;
+  .help-top{display:flex;align-items:center;gap:12px;margin:2px 2px 12px}
+  .help-num{flex-shrink:0;width:46px;height:46px;border-radius:15px;background:var(--accent);
+    color:var(--on-accent);display:flex;align-items:center;justify-content:center;
+    font-size:23px;font-weight:800;box-shadow:0 6px 16px rgba(43,39,51,.2)}
+  .help-num.staff-num{background:var(--staff);color:#fff}
+  .help-num.auto-num{background:var(--pink);color:#fff}
+  .help-slide h3{font-size:23px;line-height:1.4;margin:0;flex:1;min-width:0}
+  .help-actor{flex-shrink:0;border-radius:999px;padding:4px 12px;
     font-size:12px;font-weight:800;background:var(--staff-bg);color:var(--staff);
-    border:1px solid color-mix(in srgb,var(--staff) 45%,transparent)}
+    border:1.5px solid color-mix(in srgb,var(--staff) 50%,transparent);white-space:nowrap}
   .help-actor.customer{background:var(--surface-alt);color:var(--accent);
-    border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
-  .help-slide h3{font-size:22px;line-height:1.45;margin:10px 0 0}
-  .help-slide .help-body{margin:10px 0 0;font-size:15px;line-height:1.85;color:var(--text)}
-  .help-callout{margin:16px 0 0;border:2px solid color-mix(in srgb,var(--staff) 55%,transparent);
-    background:var(--staff-bg);border-radius:16px;padding:13px 16px;font-size:14px;line-height:1.75}
-  .help-callout b{color:var(--staff)}
+    border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+  .help-caption{margin:14px 6px 2px;font-size:15.5px;line-height:1.75;text-align:center;font-weight:600}
+  .help-caption b{color:var(--accent)}
+  .help-caption b.staff-b{color:var(--staff)}
+  /* 図解ステージ */
+  .hv{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;
+    min-height:318px;border-radius:24px;padding:24px 18px;overflow:hidden;
+    background:
+      radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--accent) 22%,transparent) 1.6px,transparent 0) 0 0/22px 22px,
+      linear-gradient(150deg,color-mix(in srgb,var(--accent) 17%,var(--surface)),
+        color-mix(in srgb,var(--pink) 13%,var(--surface)))}
+  .hv.staff-tone{background:
+      radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--staff) 26%,transparent) 1.6px,transparent 0) 0 0/22px 22px,
+      linear-gradient(150deg,color-mix(in srgb,var(--staff) 20%,var(--surface)),
+        color-mix(in srgb,var(--pink) 11%,var(--surface)))}
+  .hv.auto-tone{background:
+      radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--pink) 24%,transparent) 1.6px,transparent 0) 0 0/22px 22px,
+      linear-gradient(150deg,color-mix(in srgb,var(--pink) 15%,var(--surface)),
+        color-mix(in srgb,var(--accent) 17%,var(--surface)))}
+  .hv-col{flex-direction:column;gap:12px}
+  .hv-flow{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
+  /* スマホ画面モック */
+  .hv-phone{position:relative;flex:0 0 198px;width:198px;background:var(--surface);
+    border:3px solid color-mix(in srgb,var(--text) 75%,transparent);border-radius:28px;
+    padding:16px 14px 16px;box-shadow:0 14px 30px rgba(43,39,51,.22)}
+  .hv-phone::before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);
+    width:52px;height:6px;border-radius:999px;background:color-mix(in srgb,var(--text) 28%,transparent)}
+  .hv-phone.wide{flex-basis:224px;flex-shrink:0;width:224px}
+  .hv-phone.tilt-l{transform:rotate(-2deg)}
+  .hv-phone.tilt-r{transform:rotate(2deg)}
+  .hv-screen-title{font-size:13.5px;font-weight:800;text-align:center;margin:6px 0 0;
+    padding-bottom:10px;border-bottom:1.5px solid var(--border)}
+  .hv-screen-title .tag{display:inline-block;margin-left:6px;border-radius:999px;padding:1px 8px;
+    font-size:11px;background:var(--staff-bg);color:var(--staff);vertical-align:2px}
+  .hv-screen-title .tag.cust{background:var(--surface-alt);color:var(--accent)}
+  .hv-label{font-size:11px;font-weight:800;color:var(--dim);margin:12px 0 5px}
+  .hv-field{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    border:1.5px solid var(--border);border-radius:10px;padding:8px 10px;
+    font-size:13px;font-weight:700;background:var(--surface);line-height:1.4}
+  .hv-field .price{color:var(--staff);font-weight:800;white-space:nowrap}
+  .hv-field.filled{border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+    background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+  .hv-ok{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--accent);
+    color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;font-style:normal}
+  .hv-btn{position:relative;margin-top:14px;border-radius:12px;padding:11px 8px;text-align:center;
+    font-size:14px;font-weight:800;background:var(--staff);color:#fff;line-height:1.4}
+  .hv-btn.accent{background:var(--accent);color:var(--on-accent)}
+  .hv-btn.pink{background:var(--pink);color:#fff;font-size:16px;padding:13px 8px}
+  .hv-btn.ghost{background:var(--surface);color:var(--dim);border:1.5px solid var(--border);font-size:13px}
+  .hv-tap{position:absolute;right:-12px;bottom:-14px;width:46px;height:46px;border-radius:50%;
+    border:3.5px solid var(--pink);background:color-mix(in srgb,var(--pink) 28%,transparent);
+    animation:hvPulse 1.6s ease-in-out infinite;pointer-events:none}
+  @keyframes hvPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.82);opacity:.75}}
+  .hv-arrow{flex:0 0 auto;color:var(--accent);display:flex}
+  .staff-tone .hv-arrow{color:var(--staff)}
+  /* 受付番号チケット */
+  .hv-ticket{flex:0 0 196px;background:var(--surface);border:2.5px dashed var(--accent);
+    border-radius:20px;padding:16px 14px 18px;text-align:center;transform:rotate(2.5deg);
+    box-shadow:0 14px 30px rgba(43,39,51,.2)}
+  .hv-ticket .t-label{font-size:13px;font-weight:800;color:var(--accent)}
+  .hv-code{display:flex;gap:6px;justify-content:center;margin-top:10px}
+  .hv-code span{width:37px;height:48px;border:2px solid var(--accent);border-radius:10px;
+    background:var(--surface-alt);display:flex;align-items:center;justify-content:center;
+    font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+  .hv-badge{display:inline-block;margin-top:12px;border-radius:999px;padding:4px 13px;
+    font-size:12.5px;font-weight:800;background:var(--pink);color:#fff}
+  .hv-badge.accent{background:var(--accent);color:var(--on-accent)}
+  .hv-badge.staff{background:var(--staff);color:#fff}
+  /* 人物・吹き出し */
+  .hv-person{flex:0 0 auto;text-align:center}
+  .hv-person .p-label{display:inline-block;margin-top:4px;border-radius:999px;padding:2px 11px;
+    font-size:12px;font-weight:800;background:var(--surface);color:var(--text);
+    box-shadow:0 3px 10px rgba(43,39,51,.16)}
+  .hv-bubble{position:relative;background:var(--surface);border-radius:18px;padding:12px 16px;
+    font-size:15px;font-weight:800;line-height:1.55;text-align:center;
+    box-shadow:0 10px 24px rgba(43,39,51,.18)}
+  .hv-bubble .big-code{color:var(--accent);font-size:22px;letter-spacing:.14em;
+    font-variant-numeric:tabular-nums}
+  .hv-bubble::after{content:"";position:absolute;left:34px;bottom:-8px;width:16px;height:16px;
+    background:var(--surface);transform:rotate(45deg);border-radius:3px}
+  /* 店頭ポスター */
+  .hv-poster{flex:0 0 158px;background:#fff;color:#2b2733;border-radius:16px;padding:14px 12px 12px;
+    text-align:center;transform:rotate(-2deg);box-shadow:0 14px 30px rgba(43,39,51,.24);
+    border:1px solid #e3ddf2}
+  .hv-poster .poster-title{font-size:13px;font-weight:800;color:#7655d9;margin:0 0 8px;line-height:1.45}
+  .hv-poster .poster-note{font-size:11.5px;font-weight:700;color:#6f6a7d;margin:8px 0 0;line-height:1.5}
+  .hv-pin{display:inline-block;border-radius:999px;background:#7655d9;color:#fff;
+    font-size:11.5px;font-weight:800;padding:3px 11px;margin-bottom:9px}
+  /* チェックリスト */
+  .hv-checklist{display:flex;flex-direction:column;gap:11px;flex:0 0 auto}
+  .hv-check{display:flex;align-items:center;gap:9px;background:var(--surface);border-radius:999px;
+    padding:7px 16px 7px 7px;font-size:14.5px;font-weight:800;white-space:nowrap;
+    box-shadow:0 8px 20px rgba(43,39,51,.16)}
+  .hv-check i{width:27px;height:27px;border-radius:50%;background:var(--accent);color:var(--on-accent);
+    display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-style:normal;flex-shrink:0}
+  .hv-check.pink i{background:var(--pink);color:#fff}
+  /* サイン欄 */
+  .hv-sig{border:2px dashed var(--border);border-radius:12px;background:#fff;height:56px;
+    display:flex;align-items:center;justify-content:center;margin-top:5px}
+  /* 下書きカード */
+  .hv-draft{flex:0 0 212px;background:var(--surface);border:2.5px solid var(--staff);
+    border-radius:18px;padding:14px;box-shadow:0 14px 30px rgba(43,39,51,.2)}
+  .hv-draft .d-status{display:inline-block;border-radius:999px;padding:3px 11px;font-size:11.5px;
+    font-weight:800;background:var(--accent);color:var(--on-accent)}
+  .hv-draft .d-title{font-size:15.5px;font-weight:800;line-height:1.55;margin:9px 0 0}
+  .hv-draft .d-title .code{color:var(--accent);font-variant-numeric:tabular-nums}
+  .hv-draft .d-title .memo{color:var(--staff)}
+  .hv-draft .d-sub{font-size:12px;color:var(--dim);font-weight:700;margin:5px 0 0}
+  .hv-contrast{display:flex;gap:10px;width:100%}
+  .hv-contrast>div{flex:1;border-radius:14px;padding:10px 12px;text-align:center;
+    font-size:13px;font-weight:800;line-height:1.55;background:var(--surface);
+    border:1.5px solid var(--border);color:var(--dim)}
+  .hv-contrast>div b{display:block;font-size:14.5px;color:var(--text)}
+  .hv-contrast>div.hot{border:2.5px solid var(--pink);color:var(--pink);
+    background:color-mix(in srgb,var(--pink) 8%,var(--surface))}
+  .hv-contrast>div.hot b{color:var(--pink)}
+  /* 保存先 */
+  .hv-doc{position:relative;background:var(--surface);border-radius:16px;padding:14px 18px;
+    text-align:center;box-shadow:0 14px 30px rgba(43,39,51,.2);border:1.5px solid var(--border)}
+  .hv-doc .doc-title{font-size:15px;font-weight:800;margin-top:6px}
+  .hv-dest-row{display:flex;gap:14px;width:100%;justify-content:center}
+  .hv-dest{position:relative;flex:1;max-width:216px;background:var(--surface);border-radius:16px;
+    padding:14px;box-shadow:0 12px 26px rgba(43,39,51,.18);border:1.5px solid var(--border);
+    text-align:center}
+  .hv-dest .dest-label{font-size:13.5px;font-weight:800;margin-top:9px;line-height:1.5}
+  .hv-dest .auto-badge{position:absolute;top:-11px;right:-6px;border-radius:999px;
+    background:var(--pink);color:#fff;font-size:11.5px;font-weight:800;padding:3px 11px;
+    box-shadow:0 4px 12px rgba(43,39,51,.25);transform:rotate(3deg)}
+  .hv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .hv-grid span{height:17px;border-radius:4px;background:var(--surface-alt)}
+  .hv-grid span.head{background:#188038;opacity:.85}
+  .hv-grid span.fill{background:color-mix(in srgb,var(--accent) 45%,var(--surface))}
+  .hv-branch{color:var(--pink);display:flex;margin:-4px 0}
+  /* 再開 */
+  .hv-closed{flex:0 0 130px;text-align:center}
+  .hv-closed .closed-phone{position:relative;width:104px;height:178px;margin:0 auto;
+    background:color-mix(in srgb,var(--text) 82%,transparent);border-radius:24px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    color:var(--bg);box-shadow:0 14px 30px rgba(43,39,51,.25);transform:rotate(-3deg)}
+  .hv-closed .closed-label{margin-top:12px;font-size:13px;font-weight:800;line-height:1.55}
+  .hv-warn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+    border:2px solid color-mix(in srgb,var(--staff) 60%,transparent);background:var(--staff-bg);
+    border-radius:14px;padding:11px 14px;font-size:14px;font-weight:800;line-height:1.55;text-align:center}
+  .hv-warn b{color:var(--pink)}
+  .hv-hidden-note{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:12px;
+    font-weight:800;color:var(--dim);justify-content:center}
+  @media(max-width:520px){
+    .help-dialog{padding-left:14px;padding-right:14px}
+    .help-slide h3{font-size:20px}
+    .hv{min-height:296px;padding:20px 12px;gap:9px}
+    .hv-flow{gap:9px}
+    .hv-phone{flex-basis:158px;width:158px;padding:14px 11px 13px;border-radius:24px}
+    .hv-phone.wide{flex-basis:184px;width:184px}
+    .hv-arrow svg{width:22px;height:22px}
+    .hv-field{font-size:12px;padding:7px 8px}
+    .hv-code span{width:25px;height:40px;font-size:20px}
+    .hv-ticket{flex-basis:134px;width:134px;padding:13px 9px 14px}
+    .hv-poster{flex-basis:120px;width:120px;padding:11px 8px 10px}
+    .hv-poster svg{width:76px;height:76px}
+    .hv-check{font-size:13px;padding-right:12px}
+    .hv-draft{flex-basis:144px;width:144px;padding:12px}
+    .hv-draft .d-title{font-size:14px}
+    .hv-bubble{font-size:13.5px;padding:10px 12px}
+    .hv-bubble .big-code{font-size:19px}
+    .hv-closed .closed-phone{width:88px;height:152px}
+    .hv-dest{padding:11px 10px}
+    .hv-caption{font-size:14.5px}
+  }
   .help-dots{display:flex;justify-content:center;gap:2px;margin:16px 0 4px}
   .help-dots button{width:36px;height:36px;border:0;background:none;padding:0;
     display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -561,6 +788,16 @@
   .help-dontshow input{width:24px;height:24px;margin:0;accent-color:var(--accent);flex-shrink:0}
   @media(prefers-reduced-motion:reduce){
     .help-track,.help-viewport,.help-dots button::before{transition:none}
+    .hv-tap{animation:none}
+  }
+
+  /* 全画面ビューアは固定ボタン・ダイアログ既定色より前面／優先 */
+  #livePreviewDialog{z-index:95;background:rgba(20,16,32,.97)}
+  #livePreviewDialog .live-preview-dialog{background:#17141f;max-width:none;padding:0}
+  #livePreviewDialog .lp-dialog-head h2{white-space:nowrap;font-size:17px}
+  @media(max-width:520px){
+    #livePreviewDialog .lp-live-badge{display:none}
+    #livePreviewDialog .lp-dialog-head{gap:8px}
   }
 </style>
 </head>
@@ -651,14 +888,12 @@
     <header>
       <p class="brand">PIC photo &amp; cinema</p>
       <h1 class="maru">撮影申込書</h1>
-      <p class="lead" id="headerLead">紙の申込書と同じ項目を、タブレットやスマートフォンで入力できます。<br />
-      お子様情報の入力後に重要事項のご確認と手書きサインをお願いします。その後、スタッフが撮影日時・料金を入力して送信します。<br />
-      入力内容は自動で下書き保存されるので、途中でブラウザが閉じても続きから入力できます。</p>
+      <p class="lead hidden" id="headerLead"></p>
     </header>
 
     <section class="flow-panel hidden" id="flowPanel" aria-label="スタッフ用メニュー">
       <h2 class="maru" id="flowPanelTitle">スタッフ用：お客様の端末で入力してもらう</h2>
-      <p id="flowPanelText">① スタッフが店舗・撮影内容・料金など分かる分を入力（料金は「スタッフ欄」）→ ②「お客様用リンクを発行する」を押すと4桁の受付番号が自動で付きます。受付番号をお客様へお伝えし、店頭に固定印刷したお客様用QRコードを読み取ってもらってください（お客様が受付番号を入力すると、この件の料金などが反映されます）→ ③ お客様がお名前・お子様情報・ご住所・サインを入力 → ④ 下書き一覧から開いて料金確認・追加発注を入れて送信・確定、という流れです。お客様の入力内容は同じ下書きに保存され、このスタッフ用ページとリンクします。</p>
+      <p id="flowPanelText"></p>
       <div class="flow-btns">
         <button type="button" class="flow-btn" id="gotoStaffStepBtn">スタッフ欄（料金）を入力する</button>
         <button type="button" class="flow-btn primary" id="issueLinkBtn">お客様用リンクを発行する</button>
@@ -1023,6 +1258,41 @@
   <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
 </button>
 
+<!-- ライブプレビュー：入力内容をリアルタイムで申込書に反映（タップで横幅いっぱいに拡大） -->
+<div class="live-preview hidden" id="livePreview">
+  <div class="lp-head">
+    <span class="lp-dot" aria-hidden="true"></span>
+    <span class="lp-title">プレビュー</span>
+    <button type="button" class="lp-min" id="livePreviewMin" aria-label="プレビューを小さくする">−</button>
+  </div>
+  <button type="button" class="lp-open" id="livePreviewOpen" aria-label="申込書プレビューを大きく表示する">
+    <canvas id="livePreviewCanvas" width="1240" height="1754" aria-hidden="true"></canvas>
+  </button>
+  <p class="lp-hint">入力がそのまま反映されます<br />タップで拡大</p>
+</div>
+<button type="button" class="live-preview-pill hidden" id="livePreviewPill" aria-label="申込書プレビューを表示する">
+  <span class="lp-dot" aria-hidden="true"></span><span>申込書プレビュー</span>
+</button>
+<div id="livePreviewDialog" class="dialog-back hidden" role="dialog" aria-modal="true" aria-labelledby="livePreviewTitle">
+  <div class="dialog live-preview-dialog">
+    <div class="lp-dialog-head">
+      <h2 class="maru" id="livePreviewTitle">申込書プレビュー</h2>
+      <span class="lp-live-badge"><i aria-hidden="true"></i>入力をリアルタイム反映中</span>
+      <button type="button" class="close-btn" id="livePreviewClose" aria-label="プレビューを閉じる">×</button>
+    </div>
+    <p class="lp-dialog-note">ピンチで拡大縮小、ドラッグで移動、ダブルタップで拡大／戻る</p>
+    <div class="lp-stage" id="livePreviewStage">
+      <canvas id="livePreviewBigCanvas" width="1240" height="1754" aria-label="申込書プレビュー（全画面）"></canvas>
+    </div>
+    <div class="lp-toolbar">
+      <button type="button" id="livePreviewZoomOut" aria-label="縮小する">−</button>
+      <span class="lp-zoom-val" id="livePreviewZoomVal">100%</span>
+      <button type="button" id="livePreviewZoomIn" aria-label="拡大する">＋</button>
+      <button type="button" class="lp-reset" id="livePreviewZoomReset">全体を表示</button>
+    </div>
+  </div>
+</div>
+
 <div id="layoutEditor" class="layout-editor hidden" role="dialog" aria-modal="true" aria-label="申込書の配置編集">
   <div class="le-head">
     <h2 class="maru">配置編集</h2>
@@ -1183,78 +1453,179 @@
       <div class="help-track" id="helpTrack">
 
         <section class="help-slide" aria-label="1枚目：スタッフが申込書を作成">
-          <div class="help-visual staff-tone">
-            <span class="help-icon" aria-hidden="true">
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h3"/><path d="m15.5 17.5 3-3 1.5 1.5-3 3H15.5z"/></svg>
-            </span>
-            <span class="help-visual-chips"><span>プラン・料金</span><span>下書きタイトル</span></span>
+          <div class="help-top">
+            <span class="help-num staff-num" aria-hidden="true">1</span>
+            <h3 class="maru">スタッフが申込書を作成</h3>
+            <span class="help-actor">スタッフ</span>
           </div>
-          <span class="help-actor">スタッフ</span>
-          <h3 class="maru">1. スタッフが申込書を作成</h3>
-          <p class="help-body">プラン・料金など、分かっている項目を先に入力します。ページ上部で下書きタイトル（メモ）を設定しておくと、後から下書き一覧で見つけやすくなります。「お客様用リンクを発行する」を押すと、4桁の受付番号が自動で付きます。</p>
+          <div class="hv staff-tone" aria-hidden="true">
+            <div class="hv-phone tilt-l">
+              <p class="hv-screen-title">撮影申込書<span class="tag">スタッフ用</span></p>
+              <p class="hv-label">下書きタイトル（メモ）</p>
+              <div class="hv-field filled"><span>七五三・午前</span><i class="hv-ok">✓</i></div>
+              <p class="hv-label">プラン・料金</p>
+              <div class="hv-field filled"><span>七五三・基本</span><span class="price">¥39,800</span></div>
+              <div class="hv-btn">お客様用リンクを発行する<span class="hv-tap"></span></div>
+            </div>
+            <span class="hv-arrow"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 5 7 7-7 7"/></svg></span>
+            <div class="hv-ticket">
+              <span class="t-label">受付番号</span>
+              <div class="hv-code"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+              <span class="hv-badge">自動で付きます</span>
+            </div>
+          </div>
+          <p class="help-caption">分かる分だけ先に入力して<b class="staff-b">「発行」</b>。<br />4桁の受付番号が自動で付きます。</p>
         </section>
 
-        <section class="help-slide" aria-label="2枚目：お客様に申込書を共有">
-          <div class="help-visual">
-            <span class="help-icon" aria-hidden="true">
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
-            </span>
-            <span class="help-visual-chips"><span>店頭固定QRコード</span><span>受付番号</span></span>
+        <section class="help-slide" aria-label="2枚目：受付番号を伝えて固定QRへ">
+          <div class="help-top">
+            <span class="help-num" aria-hidden="true">2</span>
+            <h3 class="maru">受付番号を伝えて固定QRへ</h3>
+            <span class="help-actor">スタッフ → お客様</span>
           </div>
-          <span class="help-actor">スタッフ → お客様</span>
-          <h3 class="maru">2. 受付番号を伝えて固定QRへ</h3>
-          <p class="help-body">受付番号をお客様へお伝えし、店頭に固定印刷したお客様用QRコードを読み取ってもらいます。お客様が受付番号を入力すると、事前入力した料金などが反映された申込書が開きます。お客様用ページでは、スタッフ欄と下書き一覧は見えません。</p>
-          <p class="help-callout">固定印刷するQRコードは、発行前のお客様用ページ共通リンクのQRコードです（ページ上部のパネルに表示されます）。</p>
+          <div class="hv hv-col" aria-hidden="true">
+            <div class="hv-flow" style="justify-content:flex-start;padding-left:6px">
+              <div class="hv-person">
+                <svg width="58" height="58" viewBox="0 0 72 72"><circle cx="36" cy="24" r="13" fill="#f2c9a4"/><path d="M23 24a13 13 0 0 1 26 0v-3a13 10 0 0 0-26 0z" fill="#4a3b32"/><path d="M12 68c2-14 11-21 24-21s22 7 24 21z" fill="#7655d9"/><rect x="44" y="54" width="13" height="8" rx="2" fill="#fff"/></svg>
+                <br /><span class="p-label">スタッフ</span>
+              </div>
+              <div class="hv-bubble">受付番号は <span class="big-code">1234</span> です。<br />こちらのQRからどうぞ</div>
+            </div>
+            <div class="hv-flow">
+              <div class="hv-poster">
+                <span class="hv-pin">店頭に固定印刷</span>
+                <p class="poster-title">申込書はこちら</p>
+                <svg width="92" height="92" viewBox="0 0 100 100" role="img" aria-label="QRコードのイメージ"><rect width="100" height="100" fill="#fff"/><g fill="#2b2733"><rect x="4" y="4" width="26" height="26"/><rect x="70" y="4" width="26" height="26"/><rect x="4" y="70" width="26" height="26"/><rect x="40" y="6" width="8" height="8"/><rect x="54" y="14" width="8" height="8"/><rect x="40" y="24" width="8" height="8"/><rect x="6" y="40" width="8" height="8"/><rect x="22" y="48" width="8" height="8"/><rect x="40" y="40" width="16" height="16"/><rect x="64" y="40" width="8" height="8"/><rect x="80" y="48" width="8" height="8"/><rect x="48" y="64" width="8" height="8"/><rect x="64" y="72" width="16" height="8"/><rect x="86" y="66" width="8" height="16"/><rect x="40" y="84" width="8" height="8"/><rect x="70" y="88" width="8" height="8"/></g><g fill="#fff"><rect x="10" y="10" width="14" height="14"/><rect x="76" y="10" width="14" height="14"/><rect x="10" y="76" width="14" height="14"/></g><g fill="#2b2733"><rect x="14" y="14" width="6" height="6"/><rect x="80" y="14" width="6" height="6"/><rect x="14" y="80" width="6" height="6"/></g></svg>
+                <p class="poster-note">ずっと同じQRでOK</p>
+              </div>
+              <span class="hv-arrow"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 5 7 7-7 7"/></svg></span>
+              <div class="hv-phone tilt-r">
+                <p class="hv-screen-title">撮影申込書<span class="tag cust">お客様用</span></p>
+                <p class="hv-label">受付番号を入力</p>
+                <div class="hv-field filled"><span style="letter-spacing:.3em;font-size:17px;font-weight:800">1234</span><i class="hv-ok">✓</i></div>
+                <p class="hv-label">スタッフが入れた料金</p>
+                <div class="hv-field filled"><span>七五三・基本</span><span class="price">¥39,800</span></div>
+                <p class="hv-hidden-note"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.2A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a13.6 13.6 0 0 1-3 3.7M6.6 6.9A13.3 13.3 0 0 0 2.5 12c1 2.5 4.5 7 9.5 7 1.5 0 2.9-.4 4.1-1"/></svg>スタッフ欄・下書きは見えません</p>
+              </div>
+            </div>
+          </div>
+          <p class="help-caption">店頭の<b>固定QR</b>を読み取り、受付番号を入力すると、<br />事前入力した料金が反映されます。</p>
         </section>
 
-        <section class="help-slide" aria-label="3枚目：お客様情報を入力">
-          <div class="help-visual">
-            <span class="help-icon" aria-hidden="true">
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-            </span>
-            <span class="help-visual-chips"><span>お名前・お子様</span><span>ご住所</span><span>サイン</span></span>
+        <section class="help-slide" aria-label="3枚目：お客様が入力">
+          <div class="help-top">
+            <span class="help-num" aria-hidden="true">3</span>
+            <h3 class="maru">お客様が入力</h3>
+            <span class="help-actor customer">お客様</span>
           </div>
-          <span class="help-actor customer">お客様</span>
-          <h3 class="maru">3. お客様情報を入力</h3>
-          <p class="help-body">お名前・お子様・ご住所・サインを入力してもらいます。入力内容は、スタッフが作成した同じ下書きに保存されます。</p>
+          <div class="hv" aria-hidden="true">
+            <div class="hv-phone wide tilt-l">
+              <p class="hv-screen-title">撮影申込書<span class="tag cust">お客様用</span></p>
+              <p class="hv-label">保護者のお名前</p>
+              <div class="hv-field filled"><span>山田 花子</span><i class="hv-ok">✓</i></div>
+              <p class="hv-label">お子様</p>
+              <div class="hv-field filled"><span>さくらちゃん・3歳</span><i class="hv-ok">✓</i></div>
+              <p class="hv-label">ご住所</p>
+              <div class="hv-field filled"><span>千葉県千葉市…</span><i class="hv-ok">✓</i></div>
+              <p class="hv-label">手書きサイン</p>
+              <div class="hv-sig">
+                <svg width="130" height="40" viewBox="0 0 130 40" fill="none" stroke="#7655d9" stroke-width="2.6" stroke-linecap="round"><path d="M8 28c10-16 16-18 18-8 2 9-6 14-2 14 6 0 12-20 20-20 7 0 2 18 10 18 9 0 12-14 22-15 8-1 6 10 14 9 9-1 14-8 24-9"/></svg>
+              </div>
+            </div>
+            <div class="hv-checklist">
+              <span class="hv-check"><i>✓</i>お名前</span>
+              <span class="hv-check"><i>✓</i>お子様</span>
+              <span class="hv-check"><i>✓</i>ご住所</span>
+              <span class="hv-check pink"><i>✓</i>サイン</span>
+            </div>
+          </div>
+          <p class="help-caption">お客様の入力は、スタッフが作った<br /><b>同じ下書き</b>にそのまま保存されます。</p>
         </section>
 
-        <section class="help-slide" aria-label="4枚目：申込内容を確認・確定">
-          <div class="help-visual staff-tone">
-            <span class="help-icon" aria-hidden="true">
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="m9 14 2 2 4-4.5"/></svg>
-            </span>
-            <span class="help-visual-chips"><span>下書き一覧から開く</span><span>料金確認・追加発注</span></span>
+        <section class="help-slide" aria-label="4枚目：確認して確定送信">
+          <div class="help-top">
+            <span class="help-num staff-num" aria-hidden="true">4</span>
+            <h3 class="maru">確認して確定送信</h3>
+            <span class="help-actor">スタッフ</span>
           </div>
-          <span class="help-actor">スタッフ</span>
-          <h3 class="maru">4. 申込内容を確認・確定</h3>
-          <p class="help-body">下書き一覧からその件を開き、料金確認・追加発注を入れて確定送信します。</p>
-          <p class="help-callout"><b>「下書き保存」と「確定送信」は別の操作です。</b><br />下書き保存は途中までの保存、確定送信で申込が確定します。</p>
+          <div class="hv staff-tone hv-col" aria-hidden="true">
+            <div class="hv-flow">
+              <div class="hv-draft">
+                <span class="d-status">お客様入力済み</span>
+                <p class="d-title"><span class="code">1234</span>：<span class="memo">七五三・午前</span><br />山田 花子 様</p>
+                <p class="d-sub">下書き一覧からタップして開く</p>
+              </div>
+              <span class="hv-arrow"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 5 7 7-7 7"/></svg></span>
+              <div class="hv-phone tilt-r">
+                <p class="hv-screen-title">最終確認<span class="tag">スタッフ用</span></p>
+                <p class="hv-label">料金の確認</p>
+                <div class="hv-field filled"><span>合計</span><span class="price">¥39,800</span></div>
+                <p class="hv-label">追加発注があれば</p>
+                <div class="hv-field"><span>商品を追加</span><span style="font-size:18px;font-weight:800;color:var(--staff)">＋</span></div>
+                <div class="hv-btn pink">確定送信する<span class="hv-tap"></span></div>
+              </div>
+            </div>
+            <div class="hv-contrast">
+              <div><b>下書き保存</b>途中までの保存</div>
+              <div class="hot"><b>確定送信</b>申込が確定</div>
+            </div>
+          </div>
+          <p class="help-caption">下書き一覧から開いて料金を確認し、<br />最後に<b class="staff-b">確定送信</b>まで行います。</p>
         </section>
 
-        <section class="help-slide" aria-label="5枚目：申込書は自動で保存">
-          <div class="help-visual auto-tone">
-            <span class="help-icon" aria-hidden="true">
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m9 14.5 2 2 4-4.5"/></svg>
-            </span>
-            <span class="help-visual-chips"><span>スプレッドシートへ反映</span><span>申込書画像を保存</span></span>
+        <section class="help-slide" aria-label="5枚目：自動で保存・反映">
+          <div class="help-top">
+            <span class="help-num auto-num" aria-hidden="true">5</span>
+            <h3 class="maru">自動で保存・反映</h3>
+            <span class="help-actor customer">自動</span>
           </div>
-          <span class="help-actor customer">自動</span>
-          <h3 class="maru">5. 申込書は自動で保存</h3>
-          <p class="help-body">確定送信すると、マスター・売り上げスプレッドシートに自動で反映され、申込書画像も専用フォルダに自動で保存されます。</p>
+          <div class="hv auto-tone hv-col" aria-hidden="true">
+            <div class="hv-doc">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#7655d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m8.5 15 2.5 2.5 4.5-5"/></svg>
+              <p class="doc-title">申込書を確定送信</p>
+            </div>
+            <span class="hv-branch"><svg width="180" height="34" viewBox="0 0 180 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M90 2v10"/><path d="M90 12H34v14"/><path d="M90 12h56v14"/><path d="m27 20 7 8 7-8"/><path d="m139 20 7 8 7-8"/></svg></span>
+            <div class="hv-dest-row">
+              <div class="hv-dest">
+                <span class="auto-badge">自動</span>
+                <div class="hv-grid"><span class="head"></span><span class="head"></span><span class="head"></span><span class="fill"></span><span></span><span class="fill"></span><span></span><span class="fill"></span><span></span></div>
+                <p class="dest-label">マスター・売り上げ<br />スプレッドシートへ反映</p>
+              </div>
+              <div class="hv-dest">
+                <span class="auto-badge">自動</span>
+                <svg width="72" height="52" viewBox="0 0 72 52"><path d="M4 10a4 4 0 0 1 4-4h16l6 7h34a4 4 0 0 1 4 4v27a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#e8b34b"/><path d="M4 20h64v24a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#f4c95d"/><rect x="24" y="26" width="24" height="17" rx="2" fill="#fff"/><circle cx="31" cy="32" r="2.6" fill="#e86a92"/><path d="m25 42 7-7 5 5 4-4 6 6z" fill="#7655d9"/></svg>
+                <p class="dest-label">申込書の画像を<br />専用フォルダへ保存</p>
+              </div>
+            </div>
+          </div>
+          <p class="help-caption">確定すると、シートへの反映も画像の保存も<br /><b>自動</b>で行われます。</p>
         </section>
 
-        <section class="help-slide" aria-label="6枚目：途中で閉じても大丈夫">
-          <div class="help-visual auto-tone">
-            <span class="help-icon" aria-hidden="true">
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3.5 2"/></svg>
-            </span>
-            <span class="help-visual-chips"><span>下書き自動保存</span><span>一覧から再開</span></span>
+        <section class="help-slide" aria-label="6枚目：閉じても続きから">
+          <div class="help-top">
+            <span class="help-num auto-num" aria-hidden="true">6</span>
+            <h3 class="maru">閉じても続きから</h3>
+            <span class="help-actor">スタッフ</span>
           </div>
-          <span class="help-actor">スタッフ</span>
-          <h3 class="maru">6. 途中で閉じても大丈夫</h3>
-          <p class="help-body">入力途中は下書きが自動で保存されます。ページを閉じても、下書き一覧から続きを再開できます。</p>
-          <p class="help-callout">自動保存された下書きは、まだ確定ではありません。最後に<b>確定送信</b>まで行ってください。</p>
+          <div class="hv auto-tone hv-col" aria-hidden="true">
+            <div class="hv-flow">
+              <div class="hv-closed">
+                <div class="closed-phone">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>
+                  <span style="font-size:12px;font-weight:800">入力の途中…</span>
+                </div>
+                <p class="closed-label">ページを閉じても<br />大丈夫</p>
+              </div>
+              <span class="hv-arrow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
+              <div class="hv-draft" style="border-color:var(--accent)">
+                <span class="d-status">下書き自動保存済み</span>
+                <p class="d-title"><span class="code">1234</span>：<span class="memo">七五三・午前</span><br />山田 花子 様</p>
+                <div class="hv-btn accent">下書き一覧から再開<span class="hv-tap"></span></div>
+              </div>
+            </div>
+            <p class="hv-warn">自動保存はまだ確定ではありません。最後に<b>確定送信</b>を</p>
+          </div>
+          <p class="help-caption">入力途中は下書きが自動保存されます。<br />一覧からいつでも続きを再開できます。</p>
         </section>
 
       </div>
@@ -2057,6 +2428,7 @@ function goToStep(i){
   if(step===1){renderChildren();drawSignature();}
   if(step===2){renderItems();refreshStep2();}
   if(step===3){renderSummary($("finalList"),true);renderSignStatus();renderFormPreview($("formPreviewCanvas"));}
+  scheduleLivePreview();
   var back=$("backBtn"),next=$("nextBtn");
   back.disabled=(step===0);
   if(isCustomerMode){
@@ -2190,6 +2562,7 @@ var templateReady = false;
 templateImg.onload = function(){
   templateReady = true;
   if(step===3) renderFormPreview($("formPreviewCanvas"));
+  scheduleLivePreview();
   if(!$("doneView").classList.contains("hidden")) renderFormPreview($("donePreviewCanvas"));
   if(!$("layoutEditor").classList.contains("hidden")) renderLayoutEditor();
 };
@@ -2807,8 +3180,186 @@ function initLayoutEditor(){
   });
 }
 
+
+/* ---------- ライブプレビュー（入力中にリアルタイム反映） ---------- */
+var livePreviewTimer=null;
+var livePreviewMinimized=false;
+function livePreviewVisible(){
+  if(step>=3)return false; /* 最終確認では横幅いっぱいのプレビューが既にある */
+  if($("formView").classList.contains("hidden"))return false;
+  if(document.documentElement.hasAttribute("data-code-gate"))return false;
+  if(!$("codeGate").classList.contains("hidden")&&
+     document.documentElement.hasAttribute("data-customer-page"))return false;
+  return true;
+}
+function renderLivePreview(){
+  var show=livePreviewVisible();
+  $("livePreview").classList.toggle("hidden",!show||livePreviewMinimized);
+  $("livePreviewPill").classList.toggle("hidden",!show||!livePreviewMinimized);
+  if(!show)return;
+  renderFormPreview($("livePreviewCanvas"),true);
+  if(!$("livePreviewDialog").classList.contains("hidden"))
+    renderFormPreview($("livePreviewBigCanvas"),true);
+}
+function scheduleLivePreview(){
+  if(livePreviewTimer)return; /* 入力中も約250msごとに描き直す */
+  livePreviewTimer=setTimeout(function(){
+    livePreviewTimer=null;
+    renderLivePreview();
+  },250);
+}
+
+/* 全画面ビューア：ピンチズーム・ドラッグ移動・ダブルタップ・ホイール */
+var lpScale=1,lpTx=0,lpTy=0;
+function lpApplyTransform(){
+  var c=$("livePreviewBigCanvas");
+  c.style.transform="translate("+lpTx+"px,"+lpTy+"px) scale("+lpScale+")";
+  $("livePreviewZoomVal").textContent=Math.round(lpScale*100)+"%";
+}
+function lpClamp(){
+  var stage=$("livePreviewStage"),c=$("livePreviewBigCanvas");
+  var sw=stage.clientWidth,sh=stage.clientHeight;
+  var w=c.clientWidth*lpScale,h=c.clientHeight*lpScale;
+  var maxX=Math.max(0,(w-sw)/2),maxY=Math.max(0,(h-sh)/2);
+  lpTx=Math.min(maxX,Math.max(-maxX,lpTx));
+  lpTy=Math.min(maxY,Math.max(-maxY,lpTy));
+}
+function lpSetScale(next,cx,cy){
+  var stage=$("livePreviewStage");
+  next=Math.min(5,Math.max(1,next));
+  if(cx!=null&&cy!=null){
+    /* 指／カーソルの位置を中心に拡大縮小する */
+    var rect=stage.getBoundingClientRect();
+    var px=cx-rect.left-rect.width/2,py=cy-rect.top-rect.height/2;
+    var ratio=next/lpScale;
+    lpTx=px-(px-lpTx)*ratio;
+    lpTy=py-(py-lpTy)*ratio;
+  }
+  lpScale=next;
+  if(lpScale<=1){lpTx=0;lpTy=0;}
+  lpClamp();lpApplyTransform();
+}
+function lpResetView(){lpScale=1;lpTx=0;lpTy=0;lpApplyTransform();}
+function openLivePreviewViewer(){
+  $("livePreviewDialog").classList.remove("hidden");
+  renderFormPreview($("livePreviewBigCanvas"),true);
+  lpResetView();
+}
+function initLivePreviewViewer(){
+  var stage=$("livePreviewStage");
+  var pointers={};
+  var pinchDist=0,lastTap=0,lastTapX=0,lastTapY=0,moved=false;
+  function pointerList(){return Object.keys(pointers).map(function(k){return pointers[k];});}
+  stage.addEventListener("pointerdown",function(e){
+    stage.setPointerCapture(e.pointerId);
+    pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    moved=false;
+    var list=pointerList();
+    if(list.length===2)
+      pinchDist=Math.hypot(list[0].x-list[1].x,list[0].y-list[1].y);
+  });
+  stage.addEventListener("pointermove",function(e){
+    if(!pointers[e.pointerId])return;
+    var prev=pointers[e.pointerId];
+    var dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+    pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+    var list=pointerList();
+    if(list.length===2){
+      var dist=Math.hypot(list[0].x-list[1].x,list[0].y-list[1].y);
+      var midX=(list[0].x+list[1].x)/2,midY=(list[0].y+list[1].y)/2;
+      if(pinchDist>0)lpSetScale(lpScale*dist/pinchDist,midX,midY);
+      pinchDist=dist;
+    }else if(list.length===1&&lpScale>1){
+      lpTx+=dx;lpTy+=dy;lpClamp();lpApplyTransform();
+    }
+  });
+  function endPointer(e){
+    var wasSingle=pointerList().length===1;
+    delete pointers[e.pointerId];
+    if(pointerList().length<2)pinchDist=0;
+    if(wasSingle&&!moved){
+      var now=Date.now();
+      if(now-lastTap<350&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<40){
+        lpSetScale(lpScale>1?1:2.5,e.clientX,e.clientY);
+        lastTap=0;
+      }else{
+        lastTap=now;lastTapX=e.clientX;lastTapY=e.clientY;
+      }
+    }
+  }
+  stage.addEventListener("pointerup",endPointer);
+  stage.addEventListener("pointercancel",endPointer);
+  stage.addEventListener("wheel",function(e){
+    e.preventDefault();
+    lpSetScale(lpScale*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY);
+  },{passive:false});
+  $("livePreviewZoomIn").addEventListener("click",function(){lpSetScale(lpScale*1.4);});
+  $("livePreviewZoomOut").addEventListener("click",function(){lpSetScale(lpScale/1.4);});
+  $("livePreviewZoomReset").addEventListener("click",lpResetView);
+  window.addEventListener("resize",function(){
+    if(!$("livePreviewDialog").classList.contains("hidden")){lpClamp();lpApplyTransform();}
+  });
+}
+
+function initLivePreview(){
+  /* 入力・選択・チップのタップなど、フォーム内の変更をすべて拾う。
+     各項目のハンドラが data を更新した後にここへ届く（バブリング） */
+  document.addEventListener("input",scheduleLivePreview);
+  document.addEventListener("change",scheduleLivePreview);
+  document.addEventListener("click",scheduleLivePreview);
+  /* サインを描いている間も反映する */
+  var sig=$("sigCanvas");
+  if(sig){
+    sig.addEventListener("pointermove",scheduleLivePreview);
+    sig.addEventListener("pointerup",scheduleLivePreview);
+  }
+  /* キーボード入力中は小さくして、入力欄を隠さない */
+  document.addEventListener("focusin",function(e){
+    if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))
+      $("livePreview").classList.add("typing");
+  });
+  document.addEventListener("focusout",function(){
+    setTimeout(function(){
+      var a=document.activeElement;
+      if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))
+        $("livePreview").classList.remove("typing");
+    },60);
+  });
+  initLivePreviewViewer();
+  $("livePreviewOpen").addEventListener("click",openLivePreviewViewer);
+  ["formPreviewCanvas","donePreviewCanvas"].forEach(function(id){
+    var el=$(id);
+    if(el){
+      el.title="タップで全画面表示";
+      el.addEventListener("click",openLivePreviewViewer);
+    }
+  });
+  $("livePreviewClose").addEventListener("click",function(){
+    $("livePreviewDialog").classList.add("hidden");
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape")$("livePreviewDialog").classList.add("hidden");
+  });
+  $("livePreviewMin").addEventListener("click",function(){
+    livePreviewMinimized=true;renderLivePreview();
+  });
+  $("livePreviewPill").addEventListener("click",function(){
+    livePreviewMinimized=false;renderLivePreview();
+  });
+  /* 画面の切り替え（下書き読み込み・完了表示など）に追随する */
+  if(window.MutationObserver){
+    var mo=new MutationObserver(scheduleLivePreview);
+    ["formView","codeGate","doneView","customerDoneView","loadingView"].forEach(function(id){
+      var el=$(id); if(el)mo.observe(el,{attributes:true,attributeFilter:["class"]});
+    });
+  }
+  scheduleLivePreview();
+}
+
 function initFormPreview(){
   initLayoutEditor();
+  initLivePreview();
   $("savePreviewBtn").addEventListener("click",function(){saveFormPreview($("formPreviewCanvas"));});
   $("saveDonePreviewBtn").addEventListener("click",function(){saveFormPreview($("donePreviewCanvas"));});
   $("printPreviewBtn").addEventListener("click",function(){printFormPreview($("formPreviewCanvas"));});
@@ -3055,6 +3606,7 @@ function applyModeUI(){
     if(step>1)step=1;
   }
   if(isCustomerMode){
+    $("headerLead").classList.remove("hidden");
     $("headerLead").innerHTML=(draftId?"スタッフが入力した内容を引き継いでいます。<br />":"")+
       "お名前・お子様情報・ご住所の入力と、重要事項のご確認・手書きサインをお願いします。<br />"+
       "料金はこの後スタッフが確認しますので、入力が終わったら「入力を送信する」を押してください。";
@@ -3067,9 +3619,8 @@ function applyModeUI(){
       "最後に、下の重要事項をご確認のうえサインをお願いします。サインが終わったら下の「入力を送信する」を押してください。";
     $("completeCardNote").textContent="※料金はスタッフが確認してご案内します。商品のキャンセルは翌営業日18:00までの受付となります。";
   }else{
-    $("headerLead").innerHTML="紙の申込書と同じ項目を、タブレットやスマートフォンで入力できます。<br />"+
-      "お子様情報の入力後に重要事項のご確認と手書きサインをお願いします。その後、スタッフが撮影日時・料金を入力して送信します。<br />"+
-      "入力内容は自動で下書き保存されるので、途中でブラウザが閉じても続きから入力できます。";
+    $("headerLead").textContent="";
+    $("headerLead").classList.add("hidden");
     $("step0Intro").innerHTML="ご来店ありがとうございます。まずは保護者様のお名前とご連絡先をお願いします。<br />"+
       "撮影日・撮影時間・担当スタッフは、後のスタッフ記入欄で入力します。";
     $("step1Intro").innerHTML="撮影されるお子様の情報をお願いします（最大4名まで）。<br />"+
@@ -3089,7 +3640,7 @@ function applyModeUI(){
     $("flowPanelHint").textContent="料金の追加・修正を途中で保存したい場合は「現在の内容で下書きを保存」を押してください。";
   }else{
     $("flowPanelTitle").textContent="スタッフ用：お客様の端末で入力してもらう";
-    $("flowPanelText").textContent="① スタッフが店舗・撮影内容・料金など分かる分を入力（料金は「スタッフ欄」）→ ②「お客様用リンクを発行する」を押すと4桁の受付番号が自動で付きます。受付番号をお客様へお伝えし、店頭に固定印刷したお客様用QRコードを読み取ってもらってください（お客様が受付番号を入力すると、この件の料金などが反映されます）→ ③ お客様がお名前・お子様情報・ご住所・サインを入力 → ④ 下書き一覧から開いて料金確認・追加発注を入れて送信・確定、という流れです。お客様の入力内容は同じ下書きに保存され、このスタッフ用ページとリンクします。";
+    $("flowPanelText").textContent="";
     $("flowPanelHint").textContent="同じ端末で続けて入力する場合は、リンクを発行せずそのまま下へ進んでください。";
   }
   var issueLabel=serverSaving?"処理中…"
