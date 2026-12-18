@@ -30,11 +30,18 @@
   .maru{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
   main{max-width:768px;margin:0 auto;padding:20px 16px calc(24px + var(--bottom-pad))}
   @media(min-width:640px){main{padding-left:24px;padding-right:24px}}
-  header{text-align:center;padding:8px 0 22px}
+  header{text-align:center;padding:44px 0 22px}
   header .brand{font-size:14px;font-weight:600;letter-spacing:.18em;color:var(--dim);margin:0}
   header h1{font-size:30px;margin:8px 0 0}
   header p.lead{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--dim)}
-  .notice{position:fixed;left:16px;right:16px;top:16px;z-index:60;max-width:576px;margin:0 auto;
+  .test-toggle{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:70;
+    display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;
+    border:2px solid var(--border);background:var(--surface);font-size:14px;font-weight:800;
+    color:var(--dim);box-shadow:0 4px 16px rgba(43,39,51,.18);cursor:pointer;user-select:none}
+  .test-toggle input{width:22px;height:22px;margin:0;accent-color:var(--danger)}
+  .test-toggle.on{border-color:var(--danger);background:var(--danger);color:#fff}
+  .test-toggle.on input{accent-color:#fff}
+  .notice{position:fixed;left:16px;right:16px;top:64px;z-index:60;max-width:576px;margin:0 auto;
     background:var(--text);color:var(--bg);border-radius:16px;padding:14px 20px;text-align:center;
     font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25)}
   .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;margin:0 0 24px;padding:0}
@@ -92,10 +99,30 @@
   .item-nums .field{margin-bottom:0}
   .subtotal-label{font-size:14px;font-weight:700;margin-bottom:8px}
   .subtotal{padding:12px 0;text-align:right;font-size:16px;font-weight:700;margin:0}
-  .total-row{display:flex;align-items:baseline;justify-content:space-between;background:var(--surface);
-    border-radius:16px;padding:16px 20px;margin-top:16px}
+  .totals{background:var(--surface);border-radius:16px;padding:16px 20px;margin-top:16px}
+  .total-line{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:8px 0;font-size:16px;font-weight:700}
+  .total-line .amt{white-space:nowrap}
+  .total-line.discount-line{color:var(--danger)}
+  .discount-input-wrap{display:flex;align-items:center;gap:8px}
+  .discount-input-wrap .input{width:150px;text-align:right;font-size:18px;font-weight:700;padding:8px 12px;min-height:48px}
+  .total-row{display:flex;align-items:baseline;justify-content:space-between;
+    border-top:2px solid var(--border);padding:14px 0 4px;margin-top:8px}
   .total-row .lbl{font-size:16px;font-weight:700}
   .total-row .val{font-size:30px;font-weight:700}
+  .submit-error{border:2px solid var(--danger);border-radius:16px;padding:16px 20px;margin-bottom:20px;
+    background:var(--surface);font-size:14px;line-height:1.7}
+  .submit-error .t{font-size:16px;font-weight:800;color:var(--danger);margin:0 0 6px}
+  .submit-error p{margin:0;word-break:break-word}
+  .sign-status{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:15px;font-weight:700}
+  .sign-status .ok{color:var(--accent)}
+  .sign-status .ng{color:var(--danger)}
+  .sign-status button{min-height:44px;border-radius:12px;border:1px solid var(--border);
+    background:var(--surface);padding:8px 16px;font-size:14px;font-weight:700}
+  .name-grid3{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}
+  @media(min-width:640px){.name-grid3{grid-template-columns:1fr 1.2fr 1.2fr}}
+  .name-grid3 .guardian2{grid-column:1/-1}
+  @media(min-width:640px){.name-grid3 .guardian2{grid-column:auto}}
   .warn{background:var(--surface);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:600;color:var(--staff)}
   .note{font-size:12px;color:var(--dim);margin:16px 0 0}
   dl.summary{margin:0;display:grid;gap:14px;font-size:16px}
@@ -205,6 +232,10 @@
 </head>
 <body>
 <main>
+  <label class="test-toggle" id="testToggleLabel">
+    <input type="checkbox" id="testMode" aria-label="テスト中（必須チェックをスキップ）" />
+    <span>テスト中</span>
+  </label>
   <div id="notice" class="notice hidden" role="status"></div>
 
   <div id="formView">
@@ -212,89 +243,49 @@
       <p class="brand">PIC photo &amp; cinema</p>
       <h1 class="maru">撮影申込書</h1>
       <p class="lead">紙の申込書と同じ項目を、タブレットやスマートフォンで入力できます。<br />
-      最後に手書きサインをして「送信する」を押すと、店舗へ申込内容が届きます。</p>
+      お子様情報の入力後に内容確認と手書きサインをお願いします。その後、スタッフが撮影日時・料金を入力して送信します。</p>
     </header>
 
     <ol class="steps" aria-label="入力ステップ" id="stepTabs"></ol>
 
     <!-- STEP 0 -->
     <div id="step0">
-      <p class="intro">ご来店ありがとうございます。まずはご予約内容とご連絡先をお願いします。</p>
+      <p class="intro">ご来店ありがとうございます。まずは保護者様のお名前とご連絡先をお願いします。<br />
+      撮影日・撮影時間・担当スタッフは、後のスタッフ記入欄で入力します。</p>
       <section class="card">
-        <h2 class="maru">撮影日・店舗</h2>
-        <div class="grid2">
-          <div class="field">
-            <div class="field-label">撮影日<span class="badge req">必須</span></div>
-            <input class="input" type="date" id="shootDate" aria-label="撮影日" />
-            <p class="error hidden" data-error="shootDate"></p>
-          </div>
-          <div class="field">
-            <div class="field-label">撮影開始時間<span class="badge opt">任意</span></div>
-            <button type="button" class="time-btn" id="shootTimeBtn" aria-label="撮影開始時間を選ぶ">
-              <span id="shootTimeText" class="placeholder">時間を選ぶ</span>
-              <span class="chev">上下スワイプで選択 ▾</span>
-            </button>
-          </div>
-        </div>
+        <h2 class="maru">撮影店舗</h2>
         <div class="field">
           <div class="field-label">撮影店舗<span class="badge req">必須</span></div>
           <div class="chips" role="group" aria-label="撮影店舗" id="storeChips"></div>
           <input class="input hidden" id="storeOther" aria-label="店舗名" placeholder="店舗名を入力してください" style="margin-top:12px" />
           <p class="error hidden" data-error="store"></p>
         </div>
-        <div class="field">
-          <div class="field-label">担当スタッフ<span class="badge opt">任意</span></div>
-          <input class="input" id="staffName" aria-label="担当スタッフ" placeholder="例：川名" />
-        </div>
       </section>
 
       <section class="card">
-        <h2 class="maru">ご予約者様のお名前</h2>
+        <h2 class="maru">保護者のお名前</h2>
         <div class="field">
           <div class="field-label">フリガナ<span class="badge opt">任意</span></div>
           <input class="input" id="customerFurigana" aria-label="フリガナ" placeholder="例：カワナ シュウ" />
         </div>
         <div class="field">
-          <div class="field-label">お名前<span class="badge req">必須</span></div>
-          <div class="name-grid">
+          <div class="field-label">苗字・保護者のお名前<span class="badge req">必須</span></div>
+          <div class="name-grid3">
             <div>
               <div class="sub-label">苗字</div>
-              <input class="input big" id="customerSurname" aria-label="ご予約者様の苗字" placeholder="例：川名" autocomplete="family-name" />
+              <input class="input big" id="customerSurname" aria-label="苗字" placeholder="例：川名" autocomplete="family-name" />
             </div>
             <div>
-              <div class="sub-label">名前</div>
-              <input class="input big" id="customerGivenName" aria-label="ご予約者様のお名前" placeholder="例：修右" autocomplete="given-name" />
+              <div class="sub-label">保護者1（名前）</div>
+              <input class="input big" id="guardian1GivenName" aria-label="保護者1のお名前" placeholder="例：修右" autocomplete="given-name" />
+            </div>
+            <div class="guardian2">
+              <div class="sub-label">保護者2（名前）<span class="badge opt" style="margin-left:6px">任意</span></div>
+              <input class="input big" id="guardian2GivenName" aria-label="保護者2のお名前" placeholder="名前" />
             </div>
           </div>
+          <p class="hint">苗字は共通です。保護者1・保護者2は名前だけご記入ください。</p>
           <p class="error hidden" data-error="customerName"></p>
-        </div>
-        <div class="grid2">
-          <div class="field">
-            <div class="field-label">保護者1 お名前<span class="badge opt">任意</span></div>
-            <div class="name-grid">
-              <div>
-                <div class="sub-label">苗字</div>
-                <input class="input" id="guardian1Surname" aria-label="保護者1の苗字" placeholder="苗字" />
-              </div>
-              <div>
-                <div class="sub-label">名前</div>
-                <input class="input" id="guardian1GivenName" aria-label="保護者1のお名前" placeholder="名前" />
-              </div>
-            </div>
-          </div>
-          <div class="field">
-            <div class="field-label">保護者2 お名前<span class="badge opt">任意</span></div>
-            <div class="name-grid">
-              <div>
-                <div class="sub-label">苗字</div>
-                <input class="input" id="guardian2Surname" aria-label="保護者2の苗字" placeholder="苗字" />
-              </div>
-              <div>
-                <div class="sub-label">名前</div>
-                <input class="input" id="guardian2GivenName" aria-label="保護者2のお名前" placeholder="名前" />
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -377,31 +368,94 @@
     <!-- STEP 1 -->
     <div id="step1" class="hidden">
       <p class="intro">撮影されるお子様の情報をお願いします（最大4名まで）。<br />
-      撮影時の年齢は生年月日から自動で計算します。</p>
+      入力が終わったら、この下で内容確認とサインをお願いします。</p>
       <div id="childrenList"></div>
       <button type="button" class="add-btn" id="addChildBtn"></button>
+
+      <section class="card">
+        <h2 class="maru">お申し込み内容の確認</h2>
+        <dl class="summary" id="confirmList"></dl>
+        <p class="note">※撮影日時・料金は、この後のスタッフ記入欄でスタッフが入力します。商品のキャンセルは翌営業日18:00までの受付となります。</p>
+      </section>
+      <section class="card">
+        <h2 class="maru">重要事項のご確認・サイン</h2>
+        <div class="field">
+          <label class="agree" id="agreeLabel">
+            <input type="checkbox" id="agreed" aria-label="重要事項を了承しました" />
+            <span>お客様控え裏面の重要事項を確認し、了承しました。<span class="badge req" style="margin-left:8px">必須</span></span>
+          </label>
+          <p class="error hidden" data-error="agreed"></p>
+        </div>
+        <div class="field">
+          <div class="field-label">ご署名（手書きサイン）<span class="badge req">必須</span></div>
+          <div class="sig-wrap">
+            <canvas id="sigCanvas" aria-label="サイン記入欄"></canvas>
+            <p class="sig-placeholder" id="sigPlaceholder">ここに指でサインしてください</p>
+          </div>
+          <div class="sig-btns">
+            <button type="button" id="sigUndo">一画戻す</button>
+            <button type="button" id="sigClear">消して書き直す</button>
+          </div>
+          <p class="error hidden" data-error="signature"></p>
+        </div>
+      </section>
     </div>
 
     <!-- STEP 2 -->
     <div id="step2" class="hidden">
       <div class="staff-banner">
         <p class="t maru">ここからはスタッフ記入欄です</p>
-        <p>料金明細とお支払い額を入力してください。合計は自動で計算します。</p>
+        <p>撮影日時・担当スタッフ・料金明細とお支払い額を入力してください。合計は自動で計算します。</p>
       </div>
+      <section class="card staff-card">
+        <h2 class="maru">撮影日時・担当スタッフ</h2>
+        <div class="grid2">
+          <div class="field">
+            <div class="field-label">撮影日<span class="badge req">必須</span></div>
+            <input class="input" type="date" id="shootDate" aria-label="撮影日" />
+            <p class="error hidden" data-error="shootDate"></p>
+          </div>
+          <div class="field">
+            <div class="field-label">撮影開始時間<span class="badge opt">任意</span></div>
+            <button type="button" class="time-btn" id="shootTimeBtn" aria-label="撮影開始時間を選ぶ">
+              <span id="shootTimeText" class="placeholder">時間を選ぶ</span>
+              <span class="chev">上下スワイプで選択 ▾</span>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">担当スタッフ<span class="badge opt">任意</span></div>
+          <input class="input" id="staffName" aria-label="担当スタッフ" placeholder="例：川名" />
+        </div>
+      </section>
       <section class="card staff-card">
         <h2 class="maru">料金明細</h2>
         <div class="plan-search">
           <div class="field-label">プラン・商品を検索して追加<span class="badge opt">任意</span></div>
           <input class="input" id="planSearch" aria-label="プラン・商品検索" placeholder="例：七五三、バースデー、アルバム、着付け" autocomplete="off" />
           <div class="plan-results" id="planResults"></div>
-          <p class="hint">候補をタップすると料金明細に追加されます。月・平日／土日祝で価格が変わるものは、撮影日に該当する候補が先に表示されます。下の欄への手入力もできます。</p>
+          <p class="hint">候補をタップすると料金明細に追加されます。月・平日／土日祝で価格が変わるものは、撮影日に該当する候補が先に表示されます。追加した後も、各行の名称・単価・数量は自由に書き換えられます。</p>
         </div>
         <div id="itemsList"></div>
-        <button type="button" class="add-btn staff-add" id="addItemBtn">＋ 項目を追加する</button>
-        <p class="hint" style="margin-top:12px">値引きは、マイナス金額の単価で項目を追加してください。</p>
-        <div class="total-row">
-          <span class="lbl">合計（税込）</span>
-          <span class="val maru" id="totalVal">¥0</span>
+        <button type="button" class="add-btn staff-add" id="addItemBtn">＋ カスタム項目を追加する（名称・料金を自由入力）</button>
+        <p class="hint" style="margin-top:12px">カスタム項目は、プラン名の文字も料金も自由に設定できます。</p>
+        <div class="totals">
+          <div class="total-line">
+            <span>小計</span>
+            <span class="amt" id="subtotalVal">¥0</span>
+          </div>
+          <div class="total-line discount-line">
+            <label for="discountAmount">値引き（全体から）</label>
+            <span class="discount-input-wrap">
+              <span aria-hidden="true">− ¥</span>
+              <input class="input" id="discountAmount" aria-label="値引き額（全体から）" inputmode="numeric" placeholder="0" />
+            </span>
+          </div>
+          <p class="warn hidden" id="discountWarn" style="margin:8px 0 0"></p>
+          <div class="total-row">
+            <span class="lbl">合計（税込）</span>
+            <span class="val maru" id="totalVal">¥0</span>
+          </div>
         </div>
       </section>
       <section class="card staff-card">
@@ -433,33 +487,20 @@
 
     <!-- STEP 3 -->
     <div id="step3" class="hidden">
-      <p class="intro">内容をご確認のうえ、重要事項への了承とサインをお願いします。</p>
+      <p class="intro">最終確認です。内容を確認して「送信する」を押してください。</p>
+      <div class="submit-error hidden" id="submitError" role="alert">
+        <p class="t">送信できませんでした</p>
+        <p id="submitErrorDetail"></p>
+        <p style="margin-top:8px">入力内容はそのまま残っています。下の「再送する」を押してもう一度お試しください。</p>
+      </div>
       <section class="card">
-        <h2 class="maru">お申し込み内容の確認</h2>
-        <dl class="summary" id="confirmList"></dl>
+        <h2 class="maru">最終確認</h2>
+        <dl class="summary" id="finalList"></dl>
         <p class="note">※商品のキャンセルは翌営業日18:00までの受付となります。</p>
       </section>
       <section class="card">
-        <h2 class="maru">重要事項のご確認・サイン</h2>
-        <div class="field">
-          <label class="agree" id="agreeLabel">
-            <input type="checkbox" id="agreed" aria-label="重要事項を了承しました" />
-            <span>お客様控え裏面の重要事項を確認し、了承しました。<span class="badge req" style="margin-left:8px">必須</span></span>
-          </label>
-          <p class="error hidden" data-error="agreed"></p>
-        </div>
-        <div class="field">
-          <div class="field-label">ご署名（手書きサイン）<span class="badge req">必須</span></div>
-          <div class="sig-wrap">
-            <canvas id="sigCanvas" aria-label="サイン記入欄"></canvas>
-            <p class="sig-placeholder" id="sigPlaceholder">ここに指でサインしてください</p>
-          </div>
-          <div class="sig-btns">
-            <button type="button" id="sigUndo">一画戻す</button>
-            <button type="button" id="sigClear">消して書き直す</button>
-          </div>
-          <p class="error hidden" data-error="signature"></p>
-        </div>
+        <h2 class="maru">サインの状態</h2>
+        <div class="sign-status" id="signStatus"></div>
       </section>
     </div>
 
@@ -639,8 +680,8 @@ var PLAN_CATALOG = [
   ["LINEスタンプ（固定メッセージ）", 3980], ["スライドショー", 9800],
   ["キャンバス（中）", 22800], ["ｐａｓｔａ", 19800]
 ];
-var STEPS = ["お客様情報","お子様情報","スタッフ欄","確認・サイン"];
-var NEXT_LABELS = ["次へ：お子様情報 →","次へ：スタッフ記入欄へ →","次へ：お客様の確認・サインへ →"];
+var STEPS = ["お客様情報","お子様情報・サイン","スタッフ欄","最終確認・送信"];
+var NEXT_LABELS = ["次へ：お子様情報・サイン →","次へ：スタッフ記入欄へ →","次へ：最終確認・送信へ →"];
 
 function todayLocal(){
   var n=new Date(),p=function(x){return String(x).padStart(2,"0")};
@@ -649,12 +690,12 @@ function todayLocal(){
 function emptyChild(){return{furigana:"",romaji:"",name:"",gender:"",birthDate:""};}
 function emptyForm(){return{
   shootDate:todayLocal(),shootTime:"",staffName:"",store:"",storeOther:"",
-  customerFurigana:"",customerSurname:"",customerGivenName:"",
-  guardian1Surname:"",guardian1GivenName:"",guardian2Surname:"",guardian2GivenName:"",
+  customerFurigana:"",customerSurname:"",
+  guardian1GivenName:"",guardian2GivenName:"",
   shootTypes:[],shichigosanAges:[],maternityDue:"",shootOther:"",
   postalCode:"",prefecture:"千葉県",address:"",building:"",landline:"",mobile:"",
   visitType:"",referral:"",referralOther:"",photoUse:"",postcard:"",
-  children:[emptyChild()],priceItems:[{label:"",qty:"1",unitPrice:""}],
+  children:[emptyChild()],priceItems:[{label:"",qty:"1",unitPrice:""}],discountAmount:"",
   todayAmount:"",todayMethod:"",deliveryAmount:"",deliveryMethod:"",
   remarks:"",agreed:false,signature:[]
 };}
@@ -662,6 +703,8 @@ function emptyForm(){return{
 var data = emptyForm();
 var step = 0;
 var submitting = false;
+var testMode = false;
+var submitErrorMessage = "";
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -692,11 +735,20 @@ function itemSubtotal(item){
   if(!item.label.trim()&&!item.unitPrice.trim())return 0;
   return (parseAmount(item.qty)||0)*parseAmount(item.unitPrice);
 }
-function totalAmount(){return data.priceItems.reduce(function(s,i){return s+itemSubtotal(i);},0);}
+function subtotalAmount(){return data.priceItems.reduce(function(s,i){return s+itemSubtotal(i);},0);}
+function discountValue(){return Math.abs(parseAmount(data.discountAmount));}
+function totalAmount(){return subtotalAmount()-discountValue();}
 function formatYen(n){return n.toLocaleString("ja-JP");}
 function effectiveStore(){return data.store==="その他"?data.storeOther:data.store;}
 function fullName(surname,given){return [surname.trim(),given.trim()].filter(Boolean).join(" ");}
-function customerFullName(){return fullName(data.customerSurname,data.customerGivenName);}
+function customerFullName(){return fullName(data.customerSurname,data.guardian1GivenName);}
+function guardian2FullName(){
+  return data.guardian2GivenName.trim()?fullName(data.customerSurname,data.guardian2GivenName):"";
+}
+function childrenLabel(){
+  var names=data.children.map(function(c){return c.name.trim();}).filter(Boolean);
+  return names.length?names.join("、"):"未入力";
+}
 function referralLabel(){
   if(data.referral==="その他")return data.referralOther.trim()?"その他（"+data.referralOther.trim()+"）":"その他";
   return data.referral;
@@ -793,11 +845,13 @@ function renderChildren(){
     input.addEventListener("input",function(){
       data.children[+input.getAttribute("data-child")][input.getAttribute("data-key")]=input.value;
       if(input.getAttribute("data-key")==="birthDate")renderChildren();
+      if(input.getAttribute("data-key")==="name")renderSummary($("confirmList"),false);
     });
   });
   box.querySelectorAll("[data-del-child]").forEach(function(btn){
     btn.addEventListener("click",function(){
       data.children.splice(+btn.getAttribute("data-del-child"),1); renderChildren();
+      renderSummary($("confirmList"),false);
     });
   });
   var add=$("addChildBtn");
@@ -813,9 +867,9 @@ function renderItems(){
   data.priceItems.forEach(function(item,i){
     var div=document.createElement("div"); div.className="item-box";
     div.innerHTML=
+      '<div class="sub-label">名称（自由に入力・変更できます）</div>'+
       '<div class="item-top">'+
-        (i===0?'<span class="plan-label">プラン：</span>':"")+
-        '<input class="input" data-item="'+i+'" data-key="label" aria-label="項目'+(i+1)+'" placeholder="'+(i===0?"プラン名を入力":"項目名を入力")+'" value="'+esc(item.label)+'">'+
+        '<input class="input" data-item="'+i+'" data-key="label" aria-label="項目'+(i+1)+'の名称" placeholder="プラン名・項目名を自由に入力" value="'+esc(item.label)+'">'+
         (data.priceItems.length>1?'<button type="button" class="del-btn" data-del-item="'+i+'" aria-label="項目'+(i+1)+'を削除">削除</button>':"")+
       '</div>'+
       '<div class="item-nums">'+
@@ -844,8 +898,14 @@ function renderItems(){
   $("addItemBtn").classList.toggle("hidden",data.priceItems.length>=12);
 }
 function updateTotals(){
-  var total=totalAmount();
+  var subtotal=subtotalAmount(),discount=discountValue(),total=subtotal-discount;
+  $("subtotalVal").textContent="¥"+formatYen(subtotal);
   $("totalVal").textContent="¥"+formatYen(total);
+  var dwarn=$("discountWarn");
+  if(discount>subtotal){
+    dwarn.textContent="値引き額（¥"+formatYen(discount)+"）が小計（¥"+formatYen(subtotal)+"）を超えています。";
+    dwarn.classList.remove("hidden");
+  }else dwarn.classList.add("hidden");
   var pay=parseAmount(data.todayAmount)+parseAmount(data.deliveryAmount);
   var warn=$("payWarn");
   if(total!==0&&pay!==total){
@@ -1002,20 +1062,29 @@ function initTimePicker(){
 }
 
 /* ---------- confirm ---------- */
-function summaryRows(){
-  var rows=[
-    ["撮影日",(data.shootDate?formatDateJa(data.shootDate):"未入力")+(data.shootTime?" "+data.shootTime+"〜":"")],
-    ["撮影店舗",effectiveStore()||"未入力"],
-    ["お名前",customerFullName()?customerFullName()+" 様":"未入力"],
-    ["撮影内容",shootTypesLabel()||"未入力"],
-    ["合計（税込）","¥"+formatYen(totalAmount())]
-  ];
-  if(data.todayAmount)rows.push(["当日お支払い","¥"+formatYen(parseAmount(data.todayAmount))+(data.todayMethod?"（"+data.todayMethod+"）":"")]);
-  if(data.deliveryAmount)rows.push(["納品時お支払い","¥"+formatYen(parseAmount(data.deliveryAmount))+(data.deliveryMethod?"（"+data.deliveryMethod+"）":"")]);
+function summaryRows(final){
+  var rows=[];
+  if(final){
+    rows.push(["撮影日",(data.shootDate?formatDateJa(data.shootDate):"未入力")+(data.shootTime?" "+data.shootTime+"〜":"")]);
+    if(data.staffName.trim())rows.push(["担当スタッフ",data.staffName.trim()]);
+  }
+  rows.push(["撮影店舗",effectiveStore()||"未入力"]);
+  rows.push(["保護者1",customerFullName()?customerFullName()+" 様":"未入力"]);
+  if(guardian2FullName())rows.push(["保護者2",guardian2FullName()+" 様"]);
+  rows.push(["撮影内容",shootTypesLabel()||"未入力"]);
+  rows.push(["お子様",childrenLabel()]);
+  if(final){
+    rows.push(["小計","¥"+formatYen(subtotalAmount())]);
+    if(discountValue()>0)rows.push(["値引き","−¥"+formatYen(discountValue())]);
+    rows.push(["合計（税込）","¥"+formatYen(totalAmount())]);
+    if(data.todayAmount)rows.push(["当日お支払い","¥"+formatYen(parseAmount(data.todayAmount))+(data.todayMethod?"（"+data.todayMethod+"）":"")]);
+    if(data.deliveryAmount)rows.push(["納品時お支払い","¥"+formatYen(parseAmount(data.deliveryAmount))+(data.deliveryMethod?"（"+data.deliveryMethod+"）":"")]);
+    if(testMode)rows.push(["送信区分","テスト送信"]);
+  }
   return rows;
 }
-function renderSummary(el){
-  el.innerHTML=summaryRows().map(function(r){
+function renderSummary(el,final){
+  el.innerHTML=summaryRows(final).map(function(r){
     var big=r[0]==="合計（税込）"?' style="font-size:20px;font-weight:700" class="maru"':"";
     return "<div><dt>"+esc(r[0])+"</dt><dd"+big+">"+esc(r[1])+"</dd></div>";
   }).join("");
@@ -1038,13 +1107,14 @@ function goToStep(i){
   step=i;
   [0,1,2,3].forEach(function(n){$("step"+n).classList.toggle("hidden",n!==step);});
   renderStepTabs();
-  if(step===1)renderChildren();
+  if(step===1){renderChildren();renderSummary($("confirmList"),false);drawSignature();}
   if(step===2){renderItems();refreshStep2();}
-  if(step===3){renderSummary($("confirmList"));drawSignature();}
+  if(step===3){renderSummary($("finalList"),true);renderSignStatus();}
   var back=$("backBtn"),next=$("nextBtn");
   back.disabled=(step===0);
   next.className="nav-next"+(step===1?" staff-next":step===3?" submit":"");
-  next.textContent=step<3?NEXT_LABELS[step]:(submitting?"送信中…":"送信する");
+  next.textContent=step<3?NEXT_LABELS[step]
+    :(submitting?"送信中…":submitErrorMessage?"再送する":"送信する");
   next.disabled=submitting;
   window.scrollTo(0,0);
 }
@@ -1056,31 +1126,44 @@ function setErrors(errors){
   });
   $("shootDate").classList.toggle("err",!!errors.shootDate);
   $("customerSurname").classList.toggle("err",!!errors.customerName&&!data.customerSurname.trim());
-  $("customerGivenName").classList.toggle("err",!!errors.customerName&&!data.customerGivenName.trim());
+  $("guardian1GivenName").classList.toggle("err",!!errors.customerName&&!data.guardian1GivenName.trim());
 }
 function validateStep(target){
+  if(testMode){setErrors({});return true;}
   var errors={};
   if(target===0){
-    if(!data.shootDate)errors.shootDate="撮影日を選んでください";
     if(!data.store)errors.store="撮影店舗を選んでください";
     if(data.store==="その他"&&!data.storeOther.trim())errors.store="店舗名を入力してください";
-    if(!data.customerSurname.trim()||!data.customerGivenName.trim())
-      errors.customerName="苗字と名前の両方を入力してください";
+    if(!data.customerSurname.trim()||!data.guardian1GivenName.trim())
+      errors.customerName="苗字と保護者1のお名前を入力してください";
     if(data.shootTypes.length===0)errors.shootTypes="撮影内容を1つ以上選んでください";
-    /* 任意項目（時間・電話番号・住所・きっかけ等）は空欄のまま進める */
+    /* 任意項目（保護者2・電話番号・住所・きっかけ等）は空欄のまま進める */
   }
-  if(target===3){
+  if(target===1){
     if(!data.agreed)errors.agreed="重要事項をご確認のうえ、チェックをお願いします";
     if(data.signature.length===0)errors.signature="サインをお願いします";
   }
+  if(target===2){
+    if(!data.shootDate)errors.shootDate="撮影日を選んでください";
+  }
   setErrors(errors);
   return Object.keys(errors).length===0;
+}
+function renderSignStatus(){
+  var box=$("signStatus"); if(!box)return;
+  var signed=data.signature.length>0;
+  box.innerHTML=
+    '<span class="'+(data.agreed?"ok":"ng")+'">'+(data.agreed?"✓ 重要事項：了承済み":"重要事項：未了承")+'</span>'+
+    '<span class="'+(signed?"ok":"ng")+'">'+(signed?"✓ サイン：記入済み":"サイン：未記入")+'</span>'+
+    ((!data.agreed||!signed)?'<button type="button" id="goSignBtn">確認・サインへ戻る</button>':"");
+  var btn=$("goSignBtn");
+  if(btn)btn.addEventListener("click",function(){goToStep(1);});
 }
 
 /* ---------- signature ---------- */
 var SIG_W=1000,SIG_H=360,drawing=null;
 function drawSignature(){
-  var canvas=$("sigCanvas"); if(!canvas||canvas.offsetParent===null&&step!==3)return;
+  var canvas=$("sigCanvas"); if(!canvas||canvas.offsetParent===null&&step!==1)return;
   var rect=canvas.getBoundingClientRect();
   if(rect.width===0)return;
   var dpr=window.devicePixelRatio||1;
@@ -1143,7 +1226,7 @@ function initSignature(){
   canvas.addEventListener("pointercancel",end);
   $("sigUndo").addEventListener("click",function(){data.signature.pop();drawSignature();});
   $("sigClear").addEventListener("click",function(){data.signature=[];drawSignature();});
-  window.addEventListener("resize",function(){if(step===3)drawSignature();});
+  window.addEventListener("resize",function(){if(step===1)drawSignature();});
 }
 
 /* ---------- submit ---------- */
@@ -1165,12 +1248,15 @@ function buildPayload(){
     staff:data.staffName.trim(),
     surname:customerFullName(),
     familyName:data.customerSurname.trim(),
-    givenName:data.customerGivenName.trim(),
-    parent1:fullName(data.guardian1Surname,data.guardian1GivenName),
-    parent1FamilyName:data.guardian1Surname.trim(),
+    familySurname:data.customerSurname.trim(),
+    givenName:data.guardian1GivenName.trim(),
+    guardian1Name:data.guardian1GivenName.trim(),
+    guardian2Name:data.guardian2GivenName.trim(),
+    parent1:customerFullName(),
+    parent1FamilyName:data.customerSurname.trim(),
     parent1GivenName:data.guardian1GivenName.trim(),
-    parent2:fullName(data.guardian2Surname,data.guardian2GivenName),
-    parent2FamilyName:data.guardian2Surname.trim(),
+    parent2:guardian2FullName(),
+    parent2FamilyName:data.guardian2GivenName.trim()?data.customerSurname.trim():"",
     parent2GivenName:data.guardian2GivenName.trim(),
     furigana:data.customerFurigana.trim(),
     postal:data.postalCode.trim(),
@@ -1194,12 +1280,24 @@ function buildPayload(){
         label:i.label.trim(),qty:parseAmount(i.qty)||0,
         unitPrice:parseAmount(i.unitPrice),subtotal:itemSubtotal(i)
       };}),
+    subtotal:subtotalAmount(),
+    discount:discountValue(),
     total:totalAmount(),
+    testMode:testMode,
     payToday:pay(data.todayAmount,data.todayMethod),
     payDelivery:pay(data.deliveryAmount,data.deliveryMethod),
     notes:data.remarks.trim(),
     signature:signatureDataUrl()
   };
+}
+function showSubmitError(message){
+  submitErrorMessage=message||"";
+  var box=$("submitError");
+  $("submitErrorDetail").textContent=submitErrorMessage;
+  box.classList.toggle("hidden",!submitErrorMessage);
+}
+function responseSnippet(text){
+  return String(text||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,200);
 }
 function submitForm(){
   if(submitting)return;
@@ -1207,39 +1305,60 @@ function submitForm(){
     notice("入力が足りない項目があります。お客様情報の赤い表示をご確認ください。");
     goToStep(0); return;
   }
-  if(!validateStep(3)){
+  if(!validateStep(1)){
     notice("了承チェックとサインをお願いします。");
-    return;
+    goToStep(1); return;
+  }
+  if(!validateStep(2)){
+    notice("撮影日を選んでください。");
+    goToStep(2); return;
   }
   submitting=true;
+  showSubmitError("");
   var next=$("nextBtn"); next.disabled=true; next.textContent="送信中…";
-  fetch(SUBMIT_URL,{
+  var controller=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=controller?setTimeout(function(){controller.abort();},30000):null;
+  var options={
     method:"POST",
     headers:{"Content-Type":"text/plain"},
     body:JSON.stringify(buildPayload()),
     redirect:"follow"
-  }).then(function(res){
-    if(!res.ok)throw new Error("HTTP "+res.status);
-    return res.text();
+  };
+  if(controller)options.signal=controller.signal;
+  fetch(SUBMIT_URL,options).then(function(res){
+    return res.text().then(function(text){
+      if(!res.ok)throw new Error("サーバーエラー（HTTP "+res.status+"）"+(responseSnippet(text)?"："+responseSnippet(text):""));
+      return text;
+    });
   }).then(function(text){
-    var ok=true;
-    try{var j=JSON.parse(text); if(j&&j.ok===false)ok=false;}catch(_){}
-    if(!ok)throw new Error("rejected");
+    var trimmed=String(text||"").trim();
+    var parsed=null;
+    try{parsed=JSON.parse(trimmed);}catch(_){}
+    if(parsed&&parsed.ok===false)
+      throw new Error("受付側でエラーになりました"+(parsed.error||parsed.message?"："+(parsed.error||parsed.message):""));
+    if(!parsed&&(/access denied|you need access|sign in|ログイン|権限/i.test(trimmed)||/^</.test(trimmed)))
+      throw new Error("Google側で受付が拒否されました（承認・公開設定の可能性があります）。応答："+(responseSnippet(trimmed)||"HTMLページが返りました"));
     submitting=false;
-    renderSummary($("doneList"));
+    showSubmitError("");
+    renderSummary($("doneList"),true);
     $("formView").classList.add("hidden");
     $("doneView").classList.remove("hidden");
     window.scrollTo(0,0);
-  }).catch(function(){
+  }).catch(function(err){
     submitting=false;
-    next.disabled=false; next.textContent="送信する";
-    notice("送信に失敗しました。通信環境をご確認のうえ、もう一度「送信する」を押してください。入力内容はそのまま残っています。");
-  });
+    var detail=(err&&err.name==="AbortError")
+      ?"30秒以内に応答がありませんでした（タイムアウト）。"
+      :"エラー内容："+((err&&err.message)?err.message:String(err));
+    showSubmitError(detail);
+    next.disabled=false; next.textContent="再送する";
+    notice("送信に失敗しました。エラー内容を画面に表示しています。");
+    window.scrollTo(0,0);
+  }).then(function(){if(timer)clearTimeout(timer);});
 }
 
 /* ---------- improvement request FAB ---------- */
 var requestTarget="全て",requestImageBase64=null,requestSending=false;
-var REQUEST_TARGETS=["全て","お客様情報","お子様情報","スタッフ記入欄","確認・サイン"];
+var REQUEST_TARGETS=["全て","お客様情報","お子様情報・サイン","スタッフ記入欄","最終確認・送信"];
 function renderRequestTargets(){
   renderChips("requestTargetChips",REQUEST_TARGETS,
     function(o){return requestTarget===o;},
@@ -1371,10 +1490,7 @@ function syncInputsFromData(){
   $("staffName").value=data.staffName;
   $("customerFurigana").value=data.customerFurigana;
   $("customerSurname").value=data.customerSurname;
-  $("customerGivenName").value=data.customerGivenName;
-  $("guardian1Surname").value=data.guardian1Surname;
   $("guardian1GivenName").value=data.guardian1GivenName;
-  $("guardian2Surname").value=data.guardian2Surname;
   $("guardian2GivenName").value=data.guardian2GivenName;
   $("maternityDue").value=data.maternityDue;
   $("shootOther").value=data.shootOther;
@@ -1387,6 +1503,7 @@ function syncInputsFromData(){
   $("referralOther").value=data.referralOther;
   $("planSearch").value="";
   renderPlanResults();
+  $("discountAmount").value=data.discountAmount;
   $("todayAmount").value=data.todayAmount;
   $("deliveryAmount").value=data.deliveryAmount;
   $("remarks").value=data.remarks;
@@ -1399,10 +1516,20 @@ function init(){
     return '<option value="'+esc(p)+'">'+esc(p)+"</option>";
   }).join("");
 
-  ["storeOther","staffName","customerFurigana","customerSurname","customerGivenName",
-   "guardian1Surname","guardian1GivenName","guardian2Surname","guardian2GivenName",
+  ["storeOther","staffName","customerFurigana","customerSurname",
+   "guardian1GivenName","guardian2GivenName",
    "maternityDue","shootOther","postalCode","address","building","mobile",
    "landline","referralOther","remarks"].forEach(function(id){bindText(id,id);});
+  $("testMode").addEventListener("change",function(){
+    testMode=this.checked;
+    $("testToggleLabel").classList.toggle("on",testMode);
+    if(testMode){setErrors({});notice("テスト中：必須項目をスキップして進めます。");}
+    else notice("テスト中を解除しました。必須チェックが有効です。");
+    if(step===3)renderSummary($("finalList"),true);
+  });
+  $("discountAmount").addEventListener("input",function(){
+    data.discountAmount=this.value; updateTotals();
+  });
   $("planSearch").addEventListener("input",renderPlanResults);
   $("shootDate").addEventListener("input",function(){data.shootDate=this.value;});
   $("prefecture").addEventListener("change",function(){data.prefecture=this.value;});
@@ -1443,6 +1570,7 @@ function init(){
   });
   $("newFormBtn").addEventListener("click",function(){
     data=emptyForm(); submitting=false;
+    showSubmitError("");
     setErrors({});
     syncInputsFromData();
     refreshStep0(); renderChildren(); renderItems(); refreshStep2();
