@@ -297,7 +297,7 @@
   #printImg{display:none}
   @media print{
     body{background:#fff}
-    main,#fab,.help-btn,#helpDialog,.notice,.layout-editor,.live-preview,.live-preview-pill,#livePreviewDialog{display:none!important}
+    main,#fab,.help-btn,#helpDialog,.notice,.layout-editor,.live-preview,.live-preview-pill,#livePreviewDialog,#sigDialog{display:none!important}
     #printImg{display:block;width:100%;height:auto}
     @page{size:A4 portrait;margin:8mm}
   }
@@ -659,7 +659,7 @@
   .done .summary-box{text-align:left;margin-top:28px}
   .new-btn{width:100%;min-height:60px;border:0;border-radius:24px;background:var(--accent);
     color:var(--on-accent);padding:14px 24px;font-size:17px;font-weight:700;margin-top:8px}
-  #fab{position:fixed;z-index:40;width:56px;height:56px;border:0;border-radius:50%;
+  #fab{position:fixed;z-index:40;width:48px;height:48px;border:0;border-radius:50%;
     background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;
     box-shadow:0 8px 24px rgba(43,39,51,.3);touch-action:none;right:16px;
     bottom:calc(104px + var(--bottom-pad))}
@@ -1055,6 +1055,50 @@
   details.explain>summary::after{content:"▾";font-size:11px}
   details.explain[open]>summary::after{content:"▴"}
   details.explain .hint{margin-top:2px}
+
+  /* ---------- 署名：欄をタップして大きな記入画面を開く ---------- */
+  .sig-tap{position:relative;display:block;width:100%;padding:0;overflow:hidden;
+    border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--border));
+    border-radius:13px;background:#fff;text-align:center;
+    -webkit-tap-highlight-color:transparent}
+  .sig-tap:active{background:color-mix(in srgb,var(--accent) 6%,#fff)}
+  .sig-tap:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);
+    outline-offset:2px}
+  #sigCanvas{height:118px;border:0;border-radius:0;pointer-events:none}
+  @media(min-width:640px){#sigCanvas{height:132px}}
+  .sig-placeholder{flex-direction:column;gap:5px;color:var(--accent)}
+  .sig-placeholder strong{font-size:16px;font-weight:800}
+  .sig-placeholder small{font-size:12px;font-weight:600;color:#8a8496}
+  .sig-done-badge{position:absolute;right:8px;bottom:8px;border-radius:999px;
+    background:var(--accent);color:var(--on-accent);padding:3px 10px;
+    font-size:11.5px;font-weight:800;line-height:1.5;pointer-events:none}
+  #sigDialog{z-index:96;align-items:stretch;padding:0;background:var(--bg)}
+  .sig-dialog{width:100%;max-width:760px;height:100dvh;max-height:none;margin:0 auto;
+    border-radius:0;box-shadow:none;display:flex;flex-direction:column;overflow:hidden;
+    padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + var(--bottom-pad))}
+  .sig-dialog .dialog-head{margin-bottom:4px}
+  .sig-dialog-lead{margin:0 0 10px;text-align:center;font-size:14px;font-weight:700;color:var(--dim)}
+  .sig-pad-wrap{position:relative;flex:1;min-height:0;display:flex;align-items:center}
+  #sigPadCanvas{display:block;width:100%;aspect-ratio:3/2;max-height:100%;touch-action:none;
+    border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--border));
+    border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(43,39,51,.08);
+    background-image:linear-gradient(to bottom,transparent calc(100% - 43px),
+      var(--border) calc(100% - 43px),var(--border) calc(100% - 42px),
+      transparent calc(100% - 42px))}
+  .sig-pad-placeholder{position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;pointer-events:none;color:#a3a3a3;font-size:16px;margin:0}
+  .sig-pad-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+  .sig-pad-btns button{min-height:52px;border-radius:13px;border:1px solid var(--border);
+    background:var(--surface);padding:10px 14px;font-size:15px;font-weight:700}
+  .sig-pad-btns .sig-done{border:0;background:var(--pink);color:#fff;font-size:16px;font-weight:800}
+
+  /* ---------- 申込書プレビュー：改善リクエストボタンみたいにドラッグで自由に動かせる ---------- */
+  .live-preview,.live-preview-pill{touch-action:none;user-select:none;
+    -webkit-user-select:none;cursor:grab}
+  .live-preview:active,.live-preview-pill:active{cursor:grabbing}
+  .live-preview .lp-open{cursor:grab}
+  .live-preview .lp-min{cursor:pointer}
+  .lp-grip{flex-shrink:0;display:flex;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -1341,14 +1385,16 @@
         </div>
         <div class="field">
           <div class="field-label">ご署名（手書きサイン）<span class="badge req">必須</span></div>
-          <div class="sig-wrap">
-            <canvas id="sigCanvas" aria-label="サイン記入欄"></canvas>
-            <p class="sig-placeholder" id="sigPlaceholder">ここに指でサインしてください</p>
-          </div>
-          <div class="sig-btns">
-            <button type="button" id="sigUndo">一画戻す</button>
-            <button type="button" id="sigClear">消して書き直す</button>
-          </div>
+          <!-- 欄をタップすると大きな記入画面が開く。書いたサインはここに表示される -->
+          <button type="button" class="sig-tap" id="sigTap" aria-haspopup="dialog" aria-label="タップして署名する">
+            <canvas id="sigCanvas" aria-hidden="true"></canvas>
+            <span class="sig-placeholder" id="sigPlaceholder">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+              <strong>タップして署名する</strong>
+              <small>大きな画面で指でサインできます</small>
+            </span>
+            <span class="sig-done-badge hidden" id="sigDoneBadge">✓ 署名済み・タップで書き直す</span>
+          </button>
           <p class="error hidden" data-error="signature"></p>
         </div>
       </section>
@@ -1507,22 +1553,24 @@
 <img id="printImg" alt="" />
 
 <button type="button" id="fab" aria-label="改善リクエストを送る">
-  <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
 </button>
 
-<!-- ライブプレビュー：入力内容をリアルタイムで申込書に反映（タップで横幅いっぱいに拡大） -->
+<!-- ライブプレビュー：入力内容をリアルタイムで申込書に反映。
+     改善リクエストボタンみたいにドラッグで自由に動かせて、タップで拡大する -->
 <div class="live-preview hidden" id="livePreview">
   <div class="lp-head">
-    <span class="lp-dot" aria-hidden="true"></span>
+    <span class="lp-grip" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.6"/><circle cx="7.5" cy="2.5" r="1.6"/><circle cx="2.5" cy="8" r="1.6"/><circle cx="7.5" cy="8" r="1.6"/><circle cx="2.5" cy="13.5" r="1.6"/><circle cx="7.5" cy="13.5" r="1.6"/></svg></span>
     <span class="lp-title">プレビュー</span>
     <button type="button" class="lp-min" id="livePreviewMin" aria-label="プレビューを小さくする">−</button>
   </div>
   <button type="button" class="lp-open" id="livePreviewOpen" aria-label="申込書プレビューを大きく表示する">
     <canvas id="livePreviewCanvas" width="1240" height="1754" aria-hidden="true"></canvas>
   </button>
-  <p class="lp-hint">入力がそのまま反映されます<br />タップで拡大</p>
+  <p class="lp-hint">ドラッグで移動<br />タップで拡大</p>
 </div>
 <button type="button" class="live-preview-pill hidden" id="livePreviewPill" aria-label="申込書プレビューを表示する">
+  <span class="lp-grip" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.6"/><circle cx="7.5" cy="2.5" r="1.6"/><circle cx="2.5" cy="8" r="1.6"/><circle cx="7.5" cy="8" r="1.6"/><circle cx="2.5" cy="13.5" r="1.6"/><circle cx="7.5" cy="13.5" r="1.6"/></svg></span>
   <span class="lp-dot" aria-hidden="true"></span><span>申込書プレビュー</span>
 </button>
 <div id="livePreviewDialog" class="dialog-back hidden" role="dialog" aria-modal="true" aria-labelledby="livePreviewTitle">
@@ -1628,6 +1676,28 @@
     <div class="time-dialog-btns">
       <button type="button" class="clear-btn" id="timeClear">時間を消す</button>
       <button type="button" class="ok-btn" id="timeOk">この時間にする</button>
+    </div>
+  </div>
+</div>
+
+<!-- 署名の記入画面：署名欄をタップすると開く。「完了する」で確定し、
+     キャンセル・×では元のサインのまま戻る -->
+<div id="sigDialog" class="dialog-back hidden" role="dialog" aria-modal="true" aria-labelledby="sigDialogTitle">
+  <div class="dialog sig-dialog">
+    <div class="dialog-head">
+      <h2 class="maru" id="sigDialogTitle">ご署名</h2>
+      <button type="button" class="close-btn" id="sigClose" aria-label="署名せずに閉じる">×</button>
+    </div>
+    <p class="sig-dialog-lead">枠の中に指でサインしてください</p>
+    <div class="sig-pad-wrap">
+      <canvas id="sigPadCanvas" aria-label="サイン記入欄"></canvas>
+      <p class="sig-pad-placeholder" id="sigPadPlaceholder">ここにサインしてください</p>
+    </div>
+    <div class="sig-pad-btns">
+      <button type="button" id="sigUndo">一画戻す</button>
+      <button type="button" id="sigClear">消して書き直す</button>
+      <button type="button" id="sigCancel">キャンセル</button>
+      <button type="button" class="sig-done" id="sigDone">完了する</button>
     </div>
   </div>
 </div>
@@ -2767,19 +2837,28 @@ function validateStep(target){
   return Object.keys(errors).length===0;
 }
 
-/* ---------- signature ---------- */
-var SIG_W=1000,SIG_H=360,drawing=null;
-function drawSignature(){
-  var canvas=$("sigCanvas"); if(!canvas||canvas.offsetParent===null&&step!==1)return;
+/* ---------- signature ----------
+   署名欄はタップで大きな記入画面（sigDialog）を開く形。
+   記入中は sigDraft（コピー）に書き、「完了する」で data.signature に確定する。
+   キャンセル・×・Esc・枠外タップでは元のサインのまま戻るので、
+   書き直しを途中でやめても元のサインは消えない */
+var SIG_W=1000,SIG_H=360,drawing=null,sigDraft=null;
+function copyStrokes(strokes){
+  return (strokes||[]).map(function(stroke){
+    return stroke.map(function(p){return{x:p.x,y:p.y};});
+  });
+}
+function paintStrokes(canvas,strokes){
+  if(!canvas)return;
   var rect=canvas.getBoundingClientRect();
-  if(rect.width===0)return;
+  if(rect.width===0||rect.height===0)return;
   var dpr=window.devicePixelRatio||1;
   canvas.width=Math.max(1,Math.round(rect.width*dpr));
   canvas.height=Math.max(1,Math.round(rect.height*dpr));
   var ctx=canvas.getContext("2d");
   ctx.scale(canvas.width/SIG_W,canvas.height/SIG_H);
   ctx.strokeStyle="#1c2a6b"; ctx.lineWidth=7; ctx.lineCap="round"; ctx.lineJoin="round";
-  data.signature.forEach(function(stroke){
+  strokes.forEach(function(stroke){
     if(!stroke.length)return;
     ctx.beginPath();
     ctx.moveTo(stroke[0].x,stroke[0].y);
@@ -2787,9 +2866,44 @@ function drawSignature(){
     stroke.slice(1).forEach(function(p){ctx.lineTo(p.x,p.y);});
     ctx.stroke();
   });
-  $("sigPlaceholder").classList.toggle("hidden",data.signature.length>0);
-  $("sigUndo").disabled=data.signature.length===0;
-  $("sigClear").disabled=data.signature.length===0;
+}
+/* 署名欄（タップする場所）に確定済みのサインを表示する */
+function drawSignature(){
+  var has=data.signature.length>0;
+  $("sigPlaceholder").classList.toggle("hidden",has);
+  $("sigDoneBadge").classList.toggle("hidden",!has);
+  $("sigTap").setAttribute("aria-label",has?"署名済み。タップして書き直す":"タップして署名する");
+  paintStrokes($("sigCanvas"),data.signature);
+}
+/* 記入画面の中のサイン（未確定のコピー）を表示する */
+function drawSigPad(){
+  if(!sigDraft)return;
+  var has=sigDraft.length>0;
+  $("sigPadPlaceholder").classList.toggle("hidden",has);
+  $("sigUndo").disabled=!has;
+  $("sigClear").disabled=!has;
+  $("sigDone").disabled=!has;
+  paintStrokes($("sigPadCanvas"),sigDraft);
+}
+function openSigDialog(){
+  sigDraft=copyStrokes(data.signature);
+  $("sigDialog").classList.remove("hidden");
+  document.documentElement.style.overflow="hidden";
+  requestAnimationFrame(drawSigPad);
+  try{$("sigClose").focus({preventScroll:true});}catch(_){}
+}
+function closeSigDialog(commit){
+  if(commit&&sigDraft&&sigDraft.length){
+    data.signature=copyStrokes(sigDraft);
+    var err=document.querySelector('[data-error="signature"]');
+    if(err)err.classList.add("hidden");
+  }
+  sigDraft=null; drawing=null;
+  $("sigDialog").classList.add("hidden");
+  document.documentElement.style.overflow="";
+  drawSignature();
+  if(commit)scheduleLivePreview();
+  try{$("sigTap").focus({preventScroll:true});}catch(_){}
 }
 function signatureDataUrl(){
   var canvas=document.createElement("canvas");
@@ -2808,32 +2922,51 @@ function signatureDataUrl(){
   return canvas.toDataURL("image/png");
 }
 function initSignature(){
-  var canvas=$("sigCanvas");
+  $("sigTap").addEventListener("click",openSigDialog);
+  var canvas=$("sigPadCanvas");
   function toPoint(e){
     var rect=canvas.getBoundingClientRect();
-    return{x:Math.round((e.clientX-rect.left)/rect.width*SIG_W),
-           y:Math.round((e.clientY-rect.top)/rect.height*SIG_H)};
+    return{x:Math.max(0,Math.min(SIG_W,Math.round((e.clientX-rect.left)/rect.width*SIG_W))),
+           y:Math.max(0,Math.min(SIG_H,Math.round((e.clientY-rect.top)/rect.height*SIG_H)))};
   }
   canvas.addEventListener("pointerdown",function(e){
+    if(!sigDraft)return;
     e.preventDefault();
     try{canvas.setPointerCapture(e.pointerId);}catch(_){}
     drawing=[toPoint(e)];
-    data.signature.push(drawing);
-    drawSignature();
+    sigDraft.push(drawing);
+    drawSigPad();
   });
   canvas.addEventListener("pointermove",function(e){
     if(!drawing)return;
     var p=toPoint(e),last=drawing[drawing.length-1];
-    if(last&&Math.hypot(p.x-last.x,p.y-last.y)<4)return;
+    if(last&&Math.hypot(p.x-last.x,p.y-last.y)<3)return;
     drawing.push(p);
-    drawSignature();
+    drawSigPad();
   });
   function end(){drawing=null;}
   canvas.addEventListener("pointerup",end);
   canvas.addEventListener("pointercancel",end);
-  $("sigUndo").addEventListener("click",function(){data.signature.pop();drawSignature();});
-  $("sigClear").addEventListener("click",function(){data.signature=[];drawSignature();});
-  window.addEventListener("resize",function(){if(step===1)drawSignature();});
+  $("sigUndo").addEventListener("click",function(){
+    if(sigDraft){sigDraft.pop();drawSigPad();}
+  });
+  $("sigClear").addEventListener("click",function(){
+    if(sigDraft){sigDraft=[];drawSigPad();}
+  });
+  $("sigDone").addEventListener("click",function(){closeSigDialog(true);});
+  $("sigCancel").addEventListener("click",function(){closeSigDialog(false);});
+  $("sigClose").addEventListener("click",function(){closeSigDialog(false);});
+  $("sigDialog").addEventListener("click",function(e){
+    if(e.target===$("sigDialog"))closeSigDialog(false);
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&!$("sigDialog").classList.contains("hidden"))
+      closeSigDialog(false);
+  });
+  window.addEventListener("resize",function(){
+    if(step===1)drawSignature();
+    if(!$("sigDialog").classList.contains("hidden"))drawSigPad();
+  });
 }
 
 /* ---------- paper form preview (template overlay) ---------- */
@@ -3453,6 +3586,63 @@ function initLayoutEditor(){
 var livePreviewTimer=null;
 /* 最初は非表示（「申込書プレビュー」のボタンだけ出し、タップした時に開く） */
 var livePreviewMinimized=true;
+/* ドラッグで動かした位置（左端と下端からの距離）。プレビュー本体と
+   小さくしたボタンで共有するので、開閉しても同じ場所にいる。
+   下端基準なので、小さいボタンから開くと上へ広がる */
+var lpPos=null,lpClickSuppressUntil=0;
+function applyLivePreviewPos(){
+  if(!lpPos)return;
+  [$("livePreview"),$("livePreviewPill")].forEach(function(el){
+    if(!el||el.classList.contains("hidden"))return;
+    var w=el.offsetWidth,h=el.offsetHeight;
+    if(!w||!h)return;
+    el.style.left=Math.min(Math.max(4,lpPos.left),
+      Math.max(4,window.innerWidth-w-4))+"px";
+    el.style.bottom=Math.min(Math.max(4,lpPos.bottom),
+      Math.max(4,window.innerHeight-h-4))+"px";
+    el.style.top="auto"; el.style.right="auto";
+  });
+}
+/* 改善リクエストボタン（initFab）と同じ感覚でドラッグできるようにする。
+   少し動かしたらドラッグ、動かさなければタップ（拡大／開く／小さくする） */
+function initLivePreviewDrag(){
+  [$("livePreview"),$("livePreviewPill")].forEach(function(el){
+    var drag=null;
+    el.addEventListener("pointerdown",function(e){
+      if(e.button!==undefined&&e.button>0)return;
+      var rect=el.getBoundingClientRect();
+      drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,
+        originLeft:rect.left,originBottom:window.innerHeight-rect.bottom,
+        w:rect.width,h:rect.height,moved:false};
+      /* キャプチャは押した要素自身に付ける。親に付けると
+         中のボタン（拡大・−）のタップが届かなくなる */
+      try{e.target.setPointerCapture(e.pointerId);}catch(_){}
+    });
+    el.addEventListener("pointermove",function(e){
+      if(!drag||e.pointerId!==drag.id)return;
+      var dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+      if(Math.hypot(dx,dy)>6)drag.moved=true;
+      if(!drag.moved)return;
+      e.preventDefault();
+      lpPos={
+        left:Math.min(Math.max(4,drag.originLeft+dx),
+          Math.max(4,window.innerWidth-drag.w-4)),
+        bottom:Math.min(Math.max(4,drag.originBottom-dy),
+          Math.max(4,window.innerHeight-drag.h-4))
+      };
+      applyLivePreviewPos();
+    });
+    function end(e){
+      if(!drag||e.pointerId!==drag.id)return;
+      /* ドラッグ直後の click で拡大・開閉が誤作動しないようにする */
+      if(drag.moved)lpClickSuppressUntil=Date.now()+400;
+      drag=null;
+    }
+    el.addEventListener("pointerup",end);
+    el.addEventListener("pointercancel",end);
+  });
+  window.addEventListener("resize",applyLivePreviewPos);
+}
 function livePreviewVisible(){
   if(isCustomerMode||isCustomerPage)return false; /* お客様ビューには申込書プレビューを出さない（スタッフ用のみ） */
   if($("formView").classList.contains("hidden"))return false;
@@ -3467,6 +3657,7 @@ function renderLivePreview(){
   var show=livePreviewVisible();
   $("livePreview").classList.toggle("hidden",!show||livePreviewMinimized);
   $("livePreviewPill").classList.toggle("hidden",!show||!livePreviewMinimized);
+  applyLivePreviewPos();
   if(isCustomerMode||isCustomerPage)$("livePreviewDialog").classList.add("hidden");
   if(!show)return;
   renderFormPreview($("livePreviewCanvas"),true);
@@ -3581,12 +3772,8 @@ function initLivePreview(){
   document.addEventListener("input",scheduleLivePreview);
   document.addEventListener("change",scheduleLivePreview);
   document.addEventListener("click",scheduleLivePreview);
-  /* サインを描いている間も反映する */
-  var sig=$("sigCanvas");
-  if(sig){
-    sig.addEventListener("pointermove",scheduleLivePreview);
-    sig.addEventListener("pointerup",scheduleLivePreview);
-  }
+  /* サインは記入画面で「完了する」を押した時に反映する（上の click で拾える） */
+  initLivePreviewDrag();
   /* キーボード入力中は小さくして、入力欄を隠さない */
   document.addEventListener("focusin",function(e){
     if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))
@@ -3600,7 +3787,10 @@ function initLivePreview(){
     },60);
   });
   initLivePreviewViewer();
-  $("livePreviewOpen").addEventListener("click",openLivePreviewViewer);
+  $("livePreviewOpen").addEventListener("click",function(){
+    if(Date.now()<lpClickSuppressUntil)return; /* ドラッグ直後は拡大しない */
+    openLivePreviewViewer();
+  });
   ["donePreviewCanvas"].forEach(function(id){
     var el=$(id);
     if(el){
@@ -3615,9 +3805,11 @@ function initLivePreview(){
     if(e.key==="Escape")$("livePreviewDialog").classList.add("hidden");
   });
   $("livePreviewMin").addEventListener("click",function(){
+    if(Date.now()<lpClickSuppressUntil)return;
     livePreviewMinimized=true;renderLivePreview();
   });
   $("livePreviewPill").addEventListener("click",function(){
+    if(Date.now()<lpClickSuppressUntil)return; /* ドラッグ直後は開かない */
     livePreviewMinimized=false;renderLivePreview();
   });
   /* 画面の切り替え（下書き読み込み・完了表示など）に追随する */
@@ -5220,7 +5412,8 @@ function initFab(){
   var fab=$("fab"),drag=null;
   fab.addEventListener("pointerdown",function(e){
     var rect=fab.getBoundingClientRect();
-    drag={startX:e.clientX,startY:e.clientY,originX:rect.left,originY:rect.top,moved:false};
+    drag={startX:e.clientX,startY:e.clientY,originX:rect.left,originY:rect.top,
+      w:rect.width,h:rect.height,moved:false};
     try{fab.setPointerCapture(e.pointerId);}catch(_){}
   });
   fab.addEventListener("pointermove",function(e){
@@ -5228,8 +5421,8 @@ function initFab(){
     var dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
     if(Math.hypot(dx,dy)>6)drag.moved=true;
     if(drag.moved){
-      var x=Math.min(Math.max(4,drag.originX+dx),Math.max(4,window.innerWidth-60));
-      var y=Math.min(Math.max(4,drag.originY+dy),Math.max(4,window.innerHeight-60));
+      var x=Math.min(Math.max(4,drag.originX+dx),Math.max(4,window.innerWidth-drag.w-4));
+      var y=Math.min(Math.max(4,drag.originY+dy),Math.max(4,window.innerHeight-drag.h-4));
       fab.style.left=x+"px"; fab.style.top=y+"px";
       fab.style.right="auto"; fab.style.bottom="auto";
     }
