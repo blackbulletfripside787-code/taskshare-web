@@ -224,6 +224,13 @@
     @page{size:A4 portrait;margin:8mm}
   }
   .preview-edit{border:2px solid var(--accent);background:var(--surface);color:var(--accent)}
+  .sheet-link{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;
+    border-radius:16px;background:#188038;color:#fff;text-decoration:none;
+    padding:14px 20px;font-size:16px;font-weight:800;margin:0 0 20px;
+    box-shadow:0 4px 14px rgba(24,128,56,.28)}
+  .sheet-link:active{background:#146c2e}
+  .sheet-link svg{flex-shrink:0}
+  .done .sheet-link{margin:22px 0 4px}
   .layout-editor{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
   .le-head{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;
     background:var(--surface);border-bottom:1px solid var(--border)}
@@ -588,10 +595,11 @@
     <!-- STEP 3 -->
     <div id="step3" class="hidden">
       <p class="intro">最終確認です。内容を確認して「送信する」を押してください。</p>
+      <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1taBGzu7fDYhMyOk4PiaAM9nWM1yy8Mk6K_Ns_s3c2gc/edit" target="_blank" rel="noopener" aria-label="スプレッドシートを開く（新しいタブで開きます）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>スプレッドシートを開く</span></a>
       <div class="submit-error hidden" id="submitError" role="alert">
         <p class="t">送信できませんでした</p>
         <p id="submitErrorDetail"></p>
-        <p style="margin-top:8px">入力内容はそのまま残っています。下の「再送する」を押してもう一度お試しください。再送しても送れない場合は、入力内容をコピーして控えてください。</p>
+        <p style="margin-top:8px">入力内容はそのまま残っています。<strong>Google側の承認・公開設定が未完了の場合は、設定が終わるまで再送しても送信できません。</strong>その場合は入力内容をコピーして控えてください。通信の問題の場合は、下の「再送する」でもう一度お試しください。</p>
         <button type="button" class="copy-btn" id="copySubmitBtn">入力内容をコピーする</button>
       </div>
       <section class="card">
@@ -633,6 +641,7 @@
       </div>
       <h2 class="maru">送信しました</h2>
       <p>お申し込みありがとうございました。<br />申込内容は店舗へ送信されました。スタッフへ画面をお見せください。</p>
+      <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1taBGzu7fDYhMyOk4PiaAM9nWM1yy8Mk6K_Ns_s3c2gc/edit" target="_blank" rel="noopener" aria-label="スプレッドシートを開く（新しいタブで開きます）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>スプレッドシートを開く</span></a>
       <section class="card summary-box">
         <h2 class="maru">送信内容</h2>
         <dl class="summary" id="doneList"></dl>
@@ -1470,7 +1479,10 @@ var LAYOUT_DEFAULT={},LAYOUT_LABEL={};
 LAYOUT_FIELDS.forEach(function(f){
   LAYOUT_DEFAULT[f[0]]={x:f[2],y:f[3],s:f[4]}; LAYOUT_LABEL[f[0]]=f[1];
 });
-var LAYOUT_KEY="dezitaru-form-layout-v2";
+/* 初期配置は2026-12-18に受け取った配置データ（全23項目）。
+   古い保存配置が残っている端末でもこの初期配置が優先されるよう、保存キーの版を上げている。
+   この版で配置を編集した場合は、その編集内容が保存されて次回以降に反映される。 */
+var LAYOUT_KEY="dezitaru-form-layout-v3";
 function mergeLayout(src){
   var out={};
   LAYOUT_FIELDS.forEach(function(f){
@@ -1484,8 +1496,11 @@ function mergeLayout(src){
   return out;
 }
 var formLayout=(function(){
-  try{return mergeLayout(JSON.parse(localStorage.getItem(LAYOUT_KEY)||"null"));}
-  catch(_){return mergeLayout(null);}
+  try{
+    localStorage.removeItem("dezitaru-form-layout-v1");
+    localStorage.removeItem("dezitaru-form-layout-v2");
+    return mergeLayout(JSON.parse(localStorage.getItem(LAYOUT_KEY)||"null"));
+  }catch(_){return mergeLayout(null);}
 })();
 function saveLayout(){
   try{localStorage.setItem(LAYOUT_KEY,JSON.stringify(formLayout));}catch(_){}
@@ -2140,7 +2155,11 @@ function submitForm(){
   if(controller)options.signal=controller.signal;
   fetch(SUBMIT_URL,options).then(function(res){
     return res.text().then(function(text){
-      if(!res.ok)throw new Error("サーバーエラー（HTTP "+res.status+"）"+(responseSnippet(text)?"："+responseSnippet(text):""));
+      if(!res.ok){
+        if(res.status===401||res.status===403||/access denied|you need access/i.test(text))
+          throw new Error("原因：Google側で受付が拒否されました（HTTP "+res.status+"）。受付用スクリプトの承認・公開設定（アクセスできるユーザーを「全員」にすること）が未完了の可能性が高いです。設定が終わるまで再送しても送信できません。応答："+(responseSnippet(text)||"なし"));
+        throw new Error("サーバーエラー（HTTP "+res.status+"）"+(responseSnippet(text)?"："+responseSnippet(text):""));
+      }
       return text;
     });
   }).then(function(text){
@@ -2170,7 +2189,8 @@ function submitForm(){
     showSubmitError(detail);
     next.disabled=false; next.textContent="再送する";
     notice("送信に失敗しました。エラー内容を画面に表示しています。");
-    window.scrollTo(0,0);
+    var errBox=$("submitError");
+    if(errBox&&errBox.scrollIntoView)errBox.scrollIntoView({block:"start"});
   }).then(function(){if(timer)clearTimeout(timer);});
 }
 
