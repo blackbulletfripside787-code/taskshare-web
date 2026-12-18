@@ -586,6 +586,12 @@
   @media(min-width:640px){.dialog{border-radius:24px}}
   .dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
   .dialog-head h2{font-size:20px;margin:0}
+  /* 下書き一覧：タイトルと×は固定し、その下だけスクロールする */
+  .draft-list-dialog{display:flex;flex-direction:column;overflow:hidden;padding:0}
+  .draft-list-head{flex-shrink:0;margin-bottom:0;padding:20px 20px 12px;
+    background:var(--bg);border-bottom:1px solid var(--border)}
+  .draft-list-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;padding:16px 20px calc(20px + var(--bottom-pad))}
   .close-btn{min-width:44px;min-height:44px;border:0;border-radius:50%;background:var(--surface-alt);
     font-size:18px;font-weight:700}
   .dialog .lbl{font-size:14px;font-weight:700;margin:0 0 8px}
@@ -1445,15 +1451,17 @@
 </div>
 
 <div id="draftListDialog" class="dialog-back hidden" role="dialog" aria-modal="true" aria-label="下書き一覧">
-  <div class="dialog">
-    <div class="dialog-head">
+  <div class="dialog draft-list-dialog">
+    <div class="dialog-head draft-list-head">
       <h2 class="maru">下書き一覧</h2>
       <button type="button" class="close-btn" id="draftListClose" aria-label="閉じる">×</button>
     </div>
-    <p class="lbl">お客様用リンクを発行した件の一覧です。各件は「受付番号：メモ：お客様名」の形で表示され、メモはここで編集・保存できます。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。開くと、現在の画面の入力内容はその件の内容に置き換わります。</p>
-    <button type="button" class="flow-btn" id="draftListRefresh" style="width:100%">一覧を更新する</button>
-    <p class="list-msg" id="draftListMsg" role="status">読み込んでいます…</p>
-    <div class="draft-list" id="draftListItems"></div>
+    <div class="draft-list-body">
+      <p class="lbl">お客様用リンクを発行した件の一覧です。各件は「受付番号：メモ：お客様名」の形で表示され、メモはここで編集・保存できます。受付番号をお客様へ伝えると、店頭の固定QRコードからその件の内容を引き継いで入力してもらえます。「スタッフとして開く」で内容を読み込み、料金確認・追加発注・最終送信ができます。開くと、現在の画面の入力内容はその件の内容に置き換わります。</p>
+      <button type="button" class="flow-btn" id="draftListRefresh" style="width:100%">一覧を更新する</button>
+      <p class="list-msg" id="draftListMsg" role="status">読み込んでいます…</p>
+      <div class="draft-list" id="draftListItems"></div>
+    </div>
   </div>
 </div>
 
