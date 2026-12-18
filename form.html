@@ -44,6 +44,15 @@
   .notice{position:fixed;left:16px;right:16px;top:64px;z-index:60;max-width:576px;margin:0 auto;
     background:var(--text);color:var(--bg);border-radius:16px;padding:14px 20px;text-align:center;
     font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .draft-banner{border:2px solid var(--accent);background:var(--surface-alt);
+    border-radius:20px;padding:16px 20px;margin:0 0 20px;text-align:center}
+  .draft-banner .t{font-size:16px;font-weight:800;color:var(--accent);margin:0}
+  .draft-banner p{margin:6px 0 0;font-size:14px;line-height:1.7;color:var(--dim)}
+  .draft-banner button{margin-top:12px;min-height:48px;border-radius:14px;
+    border:1px solid var(--border);background:var(--surface);padding:10px 20px;
+    font-size:14px;font-weight:700;color:var(--danger)}
+  .draft-banner button.confirm{border-color:var(--danger);background:var(--danger);color:#fff}
+  .draft-status{margin:-12px 0 20px;text-align:right;font-size:12px;font-weight:600;color:var(--dim)}
   .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;margin:0 0 24px;padding:0}
   .steps button{width:100%;border:0;border-radius:16px;padding:10px 4px;text-align:center;
     font-size:12px;font-weight:700;line-height:1.35;background:var(--surface-alt);color:var(--dim);min-height:52px}
@@ -350,10 +359,18 @@
       <p class="brand">PIC photo &amp; cinema</p>
       <h1 class="maru">撮影申込書</h1>
       <p class="lead">紙の申込書と同じ項目を、タブレットやスマートフォンで入力できます。<br />
-      お子様情報の入力後に重要事項のご確認と手書きサインをお願いします。その後、スタッフが撮影日時・料金を入力して送信します。</p>
+      お子様情報の入力後に重要事項のご確認と手書きサインをお願いします。その後、スタッフが撮影日時・料金を入力して送信します。<br />
+      入力内容は自動で下書き保存されるので、途中でブラウザが閉じても続きから入力できます。</p>
     </header>
 
+    <div class="draft-banner hidden" id="draftBanner" role="status">
+      <p class="t maru">前回の入力内容を復元しました</p>
+      <p id="draftBannerText"></p>
+      <button type="button" id="draftClearBtn">下書きを消して最初から入力する</button>
+    </div>
+
     <ol class="steps" aria-label="入力ステップ" id="stepTabs"></ol>
+    <p class="draft-status hidden" id="draftStatus" role="status"></p>
 
     <!-- STEP 0 -->
     <div id="step0">
@@ -916,6 +933,145 @@ function notice(msg){
   var el=$("notice"); el.textContent=msg; el.classList.remove("hidden");
   clearTimeout(noticeTimer);
   noticeTimer=setTimeout(function(){el.classList.add("hidden");},5000);
+}
+
+/* ---------- 下書き自動保存（ブラウザを閉じても続きから入力できる） ---------- */
+var DRAFT_KEY="dezitaru-form-draft-v1";
+var DRAFT_MAX_AGE_MS=7*24*60*60*1000;
+var draftSubmitted=false;
+var draftSaveTimer=null;
+var lastDraftSnapshot=null;
+function formatSavedAt(ts){
+  var d=new Date(ts);
+  return (d.getMonth()+1)+"月"+d.getDate()+"日 "+
+    d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");
+}
+function updateDraftStatus(savedAt){
+  var el=$("draftStatus"); if(!el)return;
+  if(savedAt){
+    el.textContent="✓ 下書きを自動保存しました（"+formatSavedAt(savedAt)+"）";
+    el.classList.remove("hidden");
+  }else el.classList.add("hidden");
+}
+function isMeaningfulDraft(d){
+  var base=emptyForm();
+  var skip={shootDate:1,prefecture:1,children:1,priceItems:1,signature:1,
+            agreed:1,shootTypes:1,shichigosanAges:1};
+  for(var k in base){
+    if(skip[k])continue;
+    if(typeof base[k]==="string"&&String(d[k]||"").trim())return true;
+  }
+  if(d.shootDate&&d.shootDate!==todayLocal())return true;
+  if(d.prefecture&&d.prefecture!=="千葉県")return true;
+  if(d.agreed||d.shootTypes.length||d.shichigosanAges.length)return true;
+  if(d.signature.length)return true;
+  if(d.children.some(function(c){
+    return c.furigana.trim()||c.romaji.trim()||c.name.trim()||c.gender||c.birthDate;
+  }))return true;
+  if(d.priceItems.some(function(i){
+    return i.label.trim()||i.unitPrice.trim();
+  }))return true;
+  return false;
+}
+function clearDraft(){
+  lastDraftSnapshot=null;
+  try{localStorage.removeItem(DRAFT_KEY);}catch(_){}
+  updateDraftStatus(null);
+  var banner=$("draftBanner");
+  if(banner)banner.classList.add("hidden");
+}
+function saveDraft(){
+  if(draftSubmitted)return;
+  if(!isMeaningfulDraft(data)){
+    if(lastDraftSnapshot!==null)clearDraft();
+    return;
+  }
+  var snapshot=JSON.stringify({step:step,data:data});
+  if(snapshot===lastDraftSnapshot)return;
+  var savedAt=Date.now();
+  try{
+    localStorage.setItem(DRAFT_KEY,
+      JSON.stringify({v:1,savedAt:savedAt,step:step,data:data}));
+  }catch(_){
+    /* 保存容量を超えた場合はサインを除いて保存し、入力内容だけは守る */
+    try{
+      var trimmed=JSON.parse(JSON.stringify(data));
+      trimmed.signature=[];
+      localStorage.setItem(DRAFT_KEY,
+        JSON.stringify({v:1,savedAt:savedAt,step:step,data:trimmed}));
+    }catch(__){return;}
+  }
+  lastDraftSnapshot=snapshot;
+  updateDraftStatus(savedAt);
+}
+function scheduleSaveDraft(){
+  clearTimeout(draftSaveTimer);
+  draftSaveTimer=setTimeout(saveDraft,300);
+}
+function loadDraft(){
+  var raw=null;
+  try{raw=localStorage.getItem(DRAFT_KEY);}catch(_){}
+  if(!raw)return null;
+  var parsed=null;
+  try{parsed=JSON.parse(raw);}catch(_){}
+  if(!parsed||!parsed.data||typeof parsed.data!=="object"){
+    clearDraft(); return null;
+  }
+  var savedAt=Number(parsed.savedAt)||0;
+  if(!savedAt||Date.now()-savedAt>DRAFT_MAX_AGE_MS){
+    clearDraft(); return null;
+  }
+  var src=parsed.data,out=emptyForm();
+  Object.keys(out).forEach(function(k){
+    if(typeof out[k]==="string"&&typeof src[k]==="string")out[k]=src[k];
+  });
+  if(STORES.indexOf(out.store)<0)out.store="";
+  if(PREFECTURES.indexOf(out.prefecture)<0&&out.prefecture!=="")out.prefecture="千葉県";
+  function strList(v,options){
+    return Array.isArray(v)?v.filter(function(x){
+      return typeof x==="string"&&options.indexOf(x)>=0;
+    }):[];
+  }
+  out.shootTypes=strList(src.shootTypes,SHOOT_TYPES);
+  out.shichigosanAges=strList(src.shichigosanAges,SHICHIGOSAN_AGES);
+  function str(v){return typeof v==="string"?v:(typeof v==="number"?String(v):"");}
+  out.children=(Array.isArray(src.children)?src.children:[]).slice(0,4).map(function(c){
+    c=(c&&typeof c==="object")?c:{};
+    return{furigana:str(c.furigana),romaji:str(c.romaji),name:str(c.name),
+           gender:(c.gender==="男"||c.gender==="女")?c.gender:"",
+           birthDate:str(c.birthDate)};
+  });
+  if(!out.children.length)out.children=[emptyChild()];
+  out.priceItems=(Array.isArray(src.priceItems)?src.priceItems:[]).slice(0,12).map(function(i){
+    i=(i&&typeof i==="object")?i:{};
+    return{label:str(i.label),qty:str(i.qty)||"1",unitPrice:str(i.unitPrice)};
+  });
+  if(!out.priceItems.length)out.priceItems=[{label:"",qty:"1",unitPrice:""}];
+  out.agreed=src.agreed===true;
+  out.signature=(Array.isArray(src.signature)?src.signature:[]).slice(0,200).map(function(stroke){
+    return (Array.isArray(stroke)?stroke:[]).slice(0,2000).filter(function(p){
+      return p&&isFinite(p.x)&&isFinite(p.y);
+    }).map(function(p){
+      return{x:Math.min(1000,Math.max(0,Math.round(p.x))),
+             y:Math.min(360,Math.max(0,Math.round(p.y)))};
+    });
+  }).filter(function(stroke){return stroke.length>0;});
+  if(!isMeaningfulDraft(out)){clearDraft();return null;}
+  var restoredStep=Math.min(3,Math.max(0,Math.floor(Number(parsed.step)||0)));
+  return{data:out,step:restoredStep,savedAt:savedAt};
+}
+function initDraftAutosave(){
+  document.addEventListener("input",scheduleSaveDraft);
+  document.addEventListener("change",saveDraft);
+  document.addEventListener("click",saveDraft);
+  document.addEventListener("pointerup",saveDraft);
+  document.addEventListener("pointercancel",saveDraft);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="hidden")saveDraft();
+  });
+  window.addEventListener("pagehide",saveDraft);
+  window.addEventListener("beforeunload",saveDraft);
+  setInterval(saveDraft,10000);
 }
 
 function parseDate(v){
@@ -2205,6 +2361,8 @@ function submitForm(){
     if(!parsed&&(/access denied|you need access|sign in|ログイン|権限/i.test(trimmed)||/^</.test(trimmed)))
       throw new Error("原因：Google側で受付が拒否されました。受付用スクリプトの承認・公開設定（アクセスできるユーザーを「全員」にすること）が未完了の可能性が高いです。設定が終わるまで再送しても送信できません。応答："+(responseSnippet(trimmed)||"HTMLページが返りました"));
     submitting=false;
+    draftSubmitted=true;
+    clearDraft();
     showSubmitError("");
     renderSummary($("doneList"),true);
     renderFormPreview($("donePreviewCanvas"));
@@ -2380,7 +2538,24 @@ function syncInputsFromData(){
   $("agreed").checked=data.agreed;
   $("agreeLabel").classList.toggle("checked",data.agreed);
 }
+function resetForm(){
+  data=emptyForm(); submitting=false; draftSubmitted=false;
+  clearDraft();
+  showSubmitError("");
+  setErrors({});
+  syncInputsFromData();
+  refreshStep0(); renderChildren(); renderItems(); refreshStep2();
+  $("doneView").classList.add("hidden");
+  $("formView").classList.remove("hidden");
+  goToStep(0);
+}
 function init(){
+  var restoredDraft=loadDraft();
+  if(restoredDraft){
+    data=restoredDraft.data;
+    step=restoredDraft.step;
+    lastDraftSnapshot=JSON.stringify({step:step,data:data});
+  }
   var pref=$("prefecture");
   pref.innerHTML='<option value="">選択してください</option>'+PREFECTURES.map(function(p){
     return '<option value="'+esc(p)+'">'+esc(p)+"</option>";
@@ -2464,15 +2639,28 @@ function init(){
       document.body.removeChild(ta);
     }
   });
-  $("newFormBtn").addEventListener("click",function(){
-    data=emptyForm(); submitting=false;
-    showSubmitError("");
-    setErrors({});
-    syncInputsFromData();
-    refreshStep0(); renderChildren(); renderItems(); refreshStep2();
-    $("doneView").classList.add("hidden");
-    $("formView").classList.remove("hidden");
-    goToStep(0);
+  $("newFormBtn").addEventListener("click",resetForm);
+  var draftClearArmed=false,draftClearTimer=null;
+  $("draftClearBtn").addEventListener("click",function(){
+    var btn=this;
+    if(!draftClearArmed){
+      draftClearArmed=true;
+      btn.textContent="本当に消しますか？もう一度タップすると最初からになります";
+      btn.classList.add("confirm");
+      clearTimeout(draftClearTimer);
+      draftClearTimer=setTimeout(function(){
+        draftClearArmed=false;
+        btn.textContent="下書きを消して最初から入力する";
+        btn.classList.remove("confirm");
+      },4000);
+      return;
+    }
+    clearTimeout(draftClearTimer);
+    draftClearArmed=false;
+    btn.textContent="下書きを消して最初から入力する";
+    btn.classList.remove("confirm");
+    resetForm();
+    notice("下書きを消しました。最初から入力できます。");
   });
 
   initTimePicker();
@@ -2484,7 +2672,14 @@ function init(){
   initSignature();
   initFormPreview();
   initFab();
-  goToStep(0);
+  initDraftAutosave();
+  goToStep(step);
+  if(restoredDraft){
+    $("draftBannerText").textContent=
+      formatSavedAt(restoredDraft.savedAt)+"に保存された下書きです。続きから入力できます。別の方の申込書を始める場合は、下のボタンで下書きを消してください。";
+    $("draftBanner").classList.remove("hidden");
+    updateDraftStatus(restoredDraft.savedAt);
+  }
 }
 init();
 </script>
