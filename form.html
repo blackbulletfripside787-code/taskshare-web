@@ -1453,15 +1453,15 @@ templateImg.src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBA
 
 /* ---------- 配置データ（項目ごとの位置と文字サイズ） ---------- */
 var LAYOUT_FIELDS=[
-  ["shootDate","撮影日",240,124,30],["shootTime","撮影時間",657,124,30],
-  ["staff","担当",935,124,30],["store","店舗",355,170,30],
+  ["shootDate","撮影日",237,111,30],["shootTime","撮影時間",656,115,30],
+  ["staff","担当",921,112,30],["store","店舗",355,170,30],
   ["furigana","フリガナ",235,217,22],["name","名前",172,292,38],
   ["shootChecks","撮影内容チェック",670,237,26],["address","住所",230,336,28],
   ["phone","電話",222,488,23],["visit","来店区分チェック",670,368,26],
   ["referral","きっかけ",992,400,32],["photoPost","写真使用・ハガキ",839,453,26],
   ["child1","お子様1",42,545,44],["child2","お子様2",620,545,44],
   ["child3","お子様3",42,735,44],["child4","お子様4",620,735,44],
-  ["agreed","了承チェック",962,959,32],["items","料金明細",56,1058,25],
+  ["agreed","了承チェック",969,968,32],["items","料金明細",67,1073,25],
   ["total","合計",912,1658,42],["remarks","備考",56,1628,24],
   ["payToday","当日お支払額",1185,1102,34],["payDelivery","納品時お支払額",1185,1190,34],
   ["signature","サイン",950,1260,22]
@@ -1470,7 +1470,7 @@ var LAYOUT_DEFAULT={},LAYOUT_LABEL={};
 LAYOUT_FIELDS.forEach(function(f){
   LAYOUT_DEFAULT[f[0]]={x:f[2],y:f[3],s:f[4]}; LAYOUT_LABEL[f[0]]=f[1];
 });
-var LAYOUT_KEY="dezitaru-form-layout-v1";
+var LAYOUT_KEY="dezitaru-form-layout-v2";
 function mergeLayout(src){
   var out={};
   LAYOUT_FIELDS.forEach(function(f){
