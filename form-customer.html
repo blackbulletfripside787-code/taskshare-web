@@ -43,6 +43,7 @@
   html[data-customer-page="1"] #livePreviewPill,
   html[data-customer-page="1"] #livePreviewDialog,
   html[data-customer-page="1"] #layoutEditor,
+  html[data-customer-page="1"] #customerDonePopup,
   html[data-customer-page="1"] #doneView{display:none!important}
   html[data-code-gate="1"] #formView{display:none!important}
   html[data-code-gate="1"] #codeGate{display:block!important}
@@ -191,7 +192,7 @@
     background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(8px);
     padding:8px 16px calc(8px + var(--bottom-pad))}
   @media(min-width:640px){nav.bottom{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
-  /* 次へ（スタッフ用）／入力を送信する（お客様用）：上部に固定する。
+  /* 次へ（スタッフ用）／入力完了（お客様用）：上部に固定する。
      スタッフ用では最上部の下書きタイトルバーの下に付く。
      スタッフの送信／再送信は右下の下タブだけに置くので、最後のステップでは
      この上部バー自体を出さない（renderTopNav）。
@@ -207,6 +208,29 @@
     color:var(--on-accent);padding:12px 16px;font-size:16px;font-weight:700}
   .nav-next.staff-next{background:var(--staff);color:#fff}
   .nav-next.submit{background:var(--pink);color:#fff}
+  /* お客様の入力完了：サイン欄の下に大きなボタンを置く（上部には重複させない） */
+  .customer-complete-btn{width:100%;min-height:64px;border:0;border-radius:20px;
+    background:var(--pink);color:#fff;padding:14px 24px;font-size:20px;font-weight:800;
+    box-shadow:0 8px 24px rgba(232,106,146,.35);margin-bottom:8px}
+  .customer-complete-btn:disabled{box-shadow:none}
+  .customer-complete-note{margin:0 0 20px;text-align:center;font-size:13px;
+    font-weight:700;color:var(--dim);line-height:1.6}
+  /* スタッフ側ポップアップ：お客様が入力完了を押したら受付番号・名前で知らせる */
+  #customerDonePopup{z-index:85}
+  .customer-done-dialog{text-align:center;padding:28px 24px calc(24px + var(--bottom-pad))}
+  .customer-done-dialog .check{width:72px;height:72px;margin:0 auto;border-radius:50%;
+    background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center}
+  .customer-done-dialog h2{font-size:22px;margin:16px 0 0;line-height:1.45}
+  .customer-done-who{margin:14px 0 0;padding:14px 16px;border-radius:16px;
+    background:var(--surface-alt);font-size:20px;font-weight:800;line-height:1.5;
+    overflow-wrap:anywhere}
+  .customer-done-who .code{color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .customer-done-sub{margin:14px 0 0;font-size:14px;line-height:1.7;color:var(--dim)}
+  .customer-done-btns{display:flex;gap:12px;margin-top:22px}
+  .customer-done-btns button{flex:1;min-height:56px;border-radius:16px;
+    padding:12px 16px;font-size:16px;font-weight:800}
+  .customer-done-open{border:0;background:var(--accent);color:var(--on-accent)}
+  .customer-done-close{border:1px solid var(--border);background:var(--surface);color:var(--text)}
   /* スタッフ用：下部タブ（申込書／下書き一覧）。下書き一覧の入口はここだけに置く */
   .staff-tab-row{display:flex;gap:4px;margin-top:6px;padding:3px;border-radius:999px;
     border:1px solid var(--border);
@@ -227,9 +251,8 @@
   .staff-tab.bottom-submit{background:var(--pink);color:#fff;
     box-shadow:0 3px 10px rgba(232,106,146,.4)}
   .staff-tab.bottom-submit:disabled{opacity:.45;box-shadow:none}
-  /* タブ行の分だけ、浮いているプレビュー／改善リクエストボタンを上へ逃がす */
-  body.has-staff-tabs .live-preview,
-  body.has-staff-tabs .live-preview-pill{bottom:calc(126px + var(--bottom-pad))}
+  /* タブ行の分だけ、浮いている改善リクエストボタンを上へ逃がす
+     （申込書プレビューは初期位置が右上なので対象外） */
   body.has-staff-tabs #fab{bottom:calc(132px + var(--bottom-pad))}
   .name-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}
   .sub-label{font-size:12px;font-weight:700;color:var(--dim);margin-bottom:6px}
@@ -297,14 +320,16 @@
   #printImg{display:none}
   @media print{
     body{background:#fff}
-    main,#fab,.help-btn,#helpDialog,.notice,.layout-editor,.live-preview,.live-preview-pill,#livePreviewDialog,#sigDialog{display:none!important}
+    main,#fab,.help-btn,#helpDialog,.notice,.layout-editor,.live-preview,.live-preview-pill,#livePreviewDialog,#sigDialog,#customerDonePopup{display:none!important}
     #printImg{display:block;width:100%;height:auto}
     @page{size:A4 portrait;margin:8mm}
   }
   .preview-edit{border:2px solid var(--accent);background:var(--surface);color:var(--accent)}
 
-  /* ---------- ライブプレビュー（入力中にリアルタイム反映） ---------- */
-  .live-preview{position:fixed;left:12px;bottom:calc(98px + var(--bottom-pad));z-index:45;
+  /* ---------- ライブプレビュー（入力中にリアルタイム反映） ----------
+     初期位置は右上（下書きタイトルバーのすぐ下）。ドラッグで自由に動かせる */
+  .live-preview{position:fixed;right:12px;
+    top:calc(20px + var(--staff-title-h,45px) + env(safe-area-inset-top,0px));z-index:45;
     width:122px;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;
     padding:8px 8px 7px;box-shadow:0 12px 32px rgba(43,39,51,.28);
     transition:width .25s ease,opacity .25s ease}
@@ -325,16 +350,17 @@
   .live-preview.typing{width:66px;opacity:.92}
   .live-preview.typing .lp-title,.live-preview.typing .lp-hint{display:none}
   /* 最小化時はピルだけ */
-  .live-preview-pill{position:fixed;left:12px;bottom:calc(98px + var(--bottom-pad));z-index:45;
+  .live-preview-pill{position:fixed;right:12px;
+    top:calc(20px + var(--staff-title-h,45px) + env(safe-area-inset-top,0px));z-index:45;
     display:flex;align-items:center;gap:7px;min-height:44px;border-radius:999px;
     border:1.5px solid var(--border);background:var(--surface);color:var(--accent);
     padding:9px 16px;font-size:13.5px;font-weight:800;box-shadow:0 10px 26px rgba(43,39,51,.25)}
   .live-preview-pill .lp-dot{width:8px;height:8px;border-radius:50%;background:var(--pink)}
   @media(min-width:1024px){
-    .live-preview{width:184px;left:20px}
+    .live-preview{width:184px;right:20px}
     .live-preview.typing{width:184px}
     .live-preview.typing .lp-title,.live-preview.typing .lp-hint{display:block}
-    .live-preview-pill{left:20px}
+    .live-preview-pill{right:20px}
   }
   @media(prefers-reduced-motion:reduce){
     .live-preview{transition:none}
@@ -1398,6 +1424,9 @@
           <p class="error hidden" data-error="signature"></p>
         </div>
       </section>
+      <!-- お客様用：押すと「お客様入力済み」になり、スタッフ側にポップアップが出る -->
+      <button type="button" class="customer-complete-btn hidden" id="customerCompleteBtn">✓ 入力完了</button>
+      <p class="customer-complete-note hidden" id="customerCompleteNote">入力が終わったら押してください。スタッフへ完了が伝わります。</p>
     </div>
 
     <!-- STEP 2 -->
@@ -1436,7 +1465,7 @@
         <h2 class="maru">料金明細</h2>
         <details class="explain" style="margin:0 0 10px"><summary>説明</summary><p class="hint">名称を入れると候補が出ます。タップで料金が入ります。</p></details>
         <div id="itemsList"></div>
-        <button type="button" class="add-btn staff-add" id="addItemBtn">＋ カスタム項目を追加する（名称・料金を自由入力）</button>
+        <button type="button" class="add-btn staff-add" id="addItemBtn">＋ 項目を追加する</button>
         <div class="totals">
           <div class="total-line">
             <span>小計</span>
@@ -1702,6 +1731,22 @@
   </div>
 </div>
 
+<!-- スタッフ用：お客様が入力完了を押した時のポップアップ（受付番号と名前で知らせる） -->
+<div id="customerDonePopup" class="dialog-back hidden" role="dialog" aria-modal="true" aria-labelledby="customerDonePopupTitle">
+  <div class="dialog customer-done-dialog">
+    <div class="check" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <h2 class="maru" id="customerDonePopupTitle">お客様の入力が完了しました</h2>
+    <p class="customer-done-who hidden" id="customerDoneWho"></p>
+    <p class="customer-done-sub" id="customerDoneSub">料金を確認して、送信してください。</p>
+    <div class="customer-done-btns">
+      <button type="button" class="customer-done-close" id="customerDoneCloseBtn">閉じる</button>
+      <button type="button" class="customer-done-open" id="customerDoneOpenBtn">この申込書を開く</button>
+    </div>
+  </div>
+</div>
+
 <div id="draftListDialog" class="dialog-back hidden" role="dialog" aria-modal="true" aria-label="下書き一覧">
   <div class="dialog draft-list-dialog">
     <div class="dialog-head draft-list-head">
@@ -1837,7 +1882,7 @@
               <span class="hv-check pink"><i>✓</i>サイン</span>
             </div>
           </div>
-          <p class="help-caption">お客様の入力は、スタッフが作った<br /><b>同じ下書き</b>にそのまま保存されます。</p>
+          <p class="help-caption">お客様が<b>「入力完了」</b>を押すと、受付番号と名前で<br />スタッフ側に<b>ポップアップ</b>が出ます。</p>
         </section>
 
         <section class="help-slide" aria-label="4枚目：確認して確定送信">
@@ -2067,7 +2112,7 @@ function convertFuriganaInput(input){
   }
   return input.value;
 }
-function emptyChild(){return{furigana:"",romaji:"",name:"",gender:"",birthDate:""};}
+function emptyChild(){return{furigana:"",name:"",gender:"",birthDate:""};}
 function emptyForm(){return{
   shootDate:todayLocal(),shootTime:"",staffName:"",staffMemo:"",receptionCode:"",store:"",storeOther:"",
   customerFurigana:"",customerSurname:"",
@@ -2196,7 +2241,7 @@ function isMeaningfulDraft(d){
   if(d.agreed||d.shootTypes.length||d.shichigosanAges.length)return true;
   if(d.signature.length)return true;
   if(d.children.some(function(c){
-    return c.furigana.trim()||c.romaji.trim()||c.name.trim()||c.gender||c.birthDate;
+    return c.furigana.trim()||c.name.trim()||c.gender||c.birthDate;
   }))return true;
   if(d.priceItems.some(function(i){
     return i.label.trim()||i.unitPrice.trim();
@@ -2265,7 +2310,7 @@ function normalizeFormData(src){
   function str(v){return typeof v==="string"?v:(typeof v==="number"?String(v):"");}
   out.children=(Array.isArray(src.children)?src.children:[]).slice(0,4).map(function(c){
     c=(c&&typeof c==="object")?c:{};
-    return{furigana:toHiragana(str(c.furigana)),romaji:str(c.romaji),name:str(c.name),
+    return{furigana:toHiragana(str(c.furigana)),name:str(c.name),
            gender:(c.gender==="男"||c.gender==="女")?c.gender:"",
            birthDate:str(c.birthDate)};
   });
@@ -2466,12 +2511,8 @@ function renderChildren(){
     var sec=document.createElement("section"); sec.className="card";
     sec.innerHTML=
       '<h2 class="maru">お子様 '+(i+1)+'</h2>'+
-      '<div class="grid2">'+
-        '<div class="field"><div class="field-label">ふりがな<span class="badge opt">任意</span></div>'+
-        '<input class="input" data-child="'+i+'" data-key="furigana" aria-label="お子様'+(i+1)+'ふりがな" placeholder="例：かくう はな" value="'+esc(toHiragana(child.furigana))+'"></div>'+
-        '<div class="field"><div class="field-label">ローマ字<span class="badge opt">任意</span></div>'+
-        '<input class="input" data-child="'+i+'" data-key="romaji" aria-label="お子様'+(i+1)+'ローマ字" value="'+esc(child.romaji)+'"></div>'+
-      '</div>'+
+      '<div class="field"><div class="field-label">ふりがな<span class="badge opt">任意</span></div>'+
+      '<input class="input" data-child="'+i+'" data-key="furigana" aria-label="お子様'+(i+1)+'ふりがな" placeholder="例：かくう はな" value="'+esc(toHiragana(child.furigana))+'"></div>'+
       '<div class="field"><div class="field-label">お名前<span class="badge opt">任意</span></div>'+
       '<input class="input big" data-child="'+i+'" data-key="name" aria-label="お子様'+(i+1)+'お名前" value="'+esc(child.name)+'"></div>'+
       '<div class="grid2">'+
@@ -2777,10 +2818,11 @@ function renderBottomSubmit(){
 }
 /* 上部バーの表示：スタッフの最後のステップでは、上の送信／再送信ボタンが
    右下の下タブの確定ボタンと重複するのでバーごと隠す。
-   次へ（入力チェック付き）と、お客様の「入力を送信する」は上だけなので残す */
+   お客様の最後のステップも、サイン欄の下の「入力完了」ボタンだけにして
+   上部バーは出さない（重複させない） */
 function renderTopNav(){
   var nav=$("topNav"); if(!nav)return;
-  nav.classList.toggle("hidden",!isCustomerMode&&step===2);
+  nav.classList.toggle("hidden",step===(isCustomerMode?1:2));
 }
 function goToStep(i){
   i=Math.min(isCustomerMode?1:2,Math.max(0,i));
@@ -2791,10 +2833,18 @@ function goToStep(i){
   if(step===2){renderItems();refreshStep2();}
   scheduleLivePreview();
   var next=$("nextBtn");
+  /* 入力完了ボタンはお客様モードだけ（スタッフには出さない） */
+  var completeBtn=$("customerCompleteBtn"),completeNote=$("customerCompleteNote");
+  if(completeBtn){
+    completeBtn.classList.toggle("hidden",!isCustomerMode);
+    completeBtn.disabled=serverSaving;
+    completeBtn.textContent=serverSaving?"送信中…":"✓ 入力完了";
+  }
+  if(completeNote)completeNote.classList.toggle("hidden",!isCustomerMode);
   if(isCustomerMode){
     next.className="nav-next"+(step===1?" submit":"");
     next.textContent=step===0?NEXT_LABELS[0]
-      :(serverSaving?"送信中…":"入力を送信する");
+      :(serverSaving?"送信中…":"入力完了");
     next.disabled=serverSaving;
   }else{
     /* スタッフ欄が最後のステップ。送信／再送信は右下の下タブだけ（上は出さない） */
@@ -3052,6 +3102,11 @@ function renderFormPreview(canvas,skipPrint){
   var W=1240,H=1754;
   ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,W,H);
   if(templateReady)ctx.drawImage(templateImg,0,0,W,H);
+  /* ローマ字は不要のため、紙面テンプレートのお子様欄「ローマ字」の文字も消す */
+  ctx.fillStyle="#ffffff";
+  [[48,592],[626,592],[48,786],[626,786]].forEach(function(p){
+    ctx.fillRect(p[0],p[1],72,22);
+  });
   var INK="#1c2a6b";
   ctx.fillStyle=INK; ctx.strokeStyle=INK;
   ctx.textBaseline="alphabetic";
@@ -3208,7 +3263,6 @@ function renderFormPreview(canvas,skipPrint){
     var y0=(i<2)?545:735;
     section("child"+(i+1),function(){
     text(toHiragana(child.furigana),x0+118,y0+30,23,"left",450);
-    text(child.romaji,x0+118,y0+60,23,"left",450);
     text(child.name,x0+300,y0+125,44,"center",500);
     if(child.gender==="男")circle(x0+508,y0+157,22,16);
     if(child.gender==="女")circle(x0+540,y0+157,22,16);
@@ -3358,15 +3412,15 @@ function sampleMergedData(){
   if(!d.visitType){d.visitType="ご新規";if(!d.referral)d.referral="ホームページ";}
   fill("photoUse","全員可能"); fill("postcard","可能");
   var kids=[
-    {furigana:"かくう はな",romaji:"HANA KAKUU",name:"花",gender:"女",birthDate:"2023-04-01"},
-    {furigana:"かくう そら",romaji:"SORA KAKUU",name:"空",gender:"男",birthDate:"2021-06-15"},
-    {furigana:"かくう ゆき",romaji:"YUKI KAKUU",name:"雪",gender:"女",birthDate:"2025-01-20"},
-    {furigana:"かくう りく",romaji:"RIKU KAKUU",name:"陸",gender:"男",birthDate:"2019-09-09"}
+    {furigana:"かくう はな",name:"花",gender:"女",birthDate:"2023-04-01"},
+    {furigana:"かくう そら",name:"空",gender:"男",birthDate:"2021-06-15"},
+    {furigana:"かくう ゆき",name:"雪",gender:"女",birthDate:"2025-01-20"},
+    {furigana:"かくう りく",name:"陸",gender:"男",birthDate:"2019-09-09"}
   ];
   while(d.children.length<4)d.children.push(emptyChild());
   d.children=d.children.slice(0,4).map(function(c,i){
     var k=kids[i];
-    return{furigana:c.furigana||k.furigana,romaji:c.romaji||k.romaji,
+    return{furigana:c.furigana||k.furigana,
       name:c.name||k.name,gender:c.gender||k.gender,birthDate:c.birthDate||k.birthDate};
   });
   if(!d.agreed)d.agreed=true;
@@ -4011,6 +4065,11 @@ function postServerDraft(id,status,draftData){
   }).then(function(parsed){
     if(!parsed.id)
       throw new Error("下書きを保存できませんでした（受付側からIDが返りませんでした）。受付用スクリプトの下書き機能が有効かご確認ください。");
+    /* スタッフが「お客様入力待ち」で保存した件は状態を控えておく。
+       一覧を開く前にお客様が入力完了しても、変化として検知して
+       ポップアップを出せるようにするため */
+    if(status==="お客様入力待ち"&&!isCustomerMode&&draftStatusSnapshot)
+      draftStatusSnapshot[String(parsed.id)]=status;
     return String(parsed.id);
   });
 }
@@ -4022,7 +4081,7 @@ function saveServerDraft(status){
    スタッフが開いている下書き（受付番号発行済み／下書きIDあり）は、
    入力のたびに少し待ってからサーバーへ自動保存する。
    確定済みだけは自動保存しない（修正は再送信で上書き更新する）。
-   お客様モードでは自動保存しない（「入力を送信する」で保存される）。 */
+   お客様モードでは自動保存しない（「入力完了」で保存される）。 */
 var serverAutosaveTimer=null;
 var serverAutosaveRetryTimer=null;
 var serverAutosaveInFlight=false;
@@ -4123,7 +4182,7 @@ function updateModeBanner(){
   if(isCustomerMode){
     if(draftStatus==="お客様入力済み"){
       title="入力済みの申込書です";
-      text="修正したら、もう一度「入力を送信する」を押してください。";
+      text="修正したら、もう一度「入力完了」を押してください。";
     }else{
       title="スタッフが入力した内容を引き継いでいます";
       text="お名前・お子様情報・ご住所・サインの入力をお願いします。";
@@ -4164,6 +4223,7 @@ function applyModeUI(){
     $("livePreviewDialog").classList.add("hidden");
     $("layoutEditor").classList.add("hidden");
     $("doneView").classList.add("hidden");
+    $("customerDonePopup").classList.add("hidden");
     $("draftBanner").classList.add("hidden");
     $("draftStatus").classList.add("hidden");
     if(step>1)step=1;
@@ -4186,6 +4246,8 @@ function applyModeUI(){
     $("completeCardNote").textContent="※キャンセルは翌営業日18:00まで。";
   }
   $("duplicateDraftBtn").disabled=serverSaving;
+  $("customerCompleteBtn").classList.toggle("hidden",!isCustomerMode);
+  $("customerCompleteNote").classList.toggle("hidden",!isCustomerMode);
   renderTopNav();
   renderBottomSubmit();
   renderCustomerQrPanel();
@@ -4205,13 +4267,17 @@ function customerSubmit(){
   }
   if(!validateStep(1)){
     notice("了承チェックとサインをお願いします。");
-    window.scrollTo({top:0,behavior:"smooth"});
+    var agree=$("agreeLabel");
+    if(agree&&agree.scrollIntoView)
+      agree.scrollIntoView({behavior:"smooth",block:"center"});
     return;
   }
   setErrors({});
   serverSaving=true;
   var next=$("nextBtn");
   next.disabled=true; next.textContent="送信中…";
+  var completeBtn=$("customerCompleteBtn");
+  completeBtn.disabled=true; completeBtn.textContent="送信中…";
   /* ここでは最終送信はせず、同じ下書きIDのまま「お客様入力済み」に更新するだけ。
      スタッフ用ページの下書き一覧から同じ内容が開ける。
      料金確認・追加発注・確定はスタッフが後から行う。 */
@@ -4227,7 +4293,8 @@ function customerSubmit(){
     window.scrollTo(0,0);
   }).catch(function(err){
     serverSaving=false;
-    next.disabled=false; next.textContent="入力を送信する";
+    next.disabled=false; next.textContent="入力完了";
+    completeBtn.disabled=false; completeBtn.textContent="✓ 入力完了";
     notice("送信できませんでした："+err.message+
       " 入力内容はそのまま残っています。もう一度お試しください。");
   });
@@ -4258,6 +4325,111 @@ var draftDetailPending=0;      /* 詳細の読み込み中（終わるまで次�
 var draftDetailCache={};       /* id -> {updatedKey,displayName,memo,code,shootDate,shootTime} */
 var draftStatusSnapshot={};    /* id -> 状態（変化の検出用） */
 var draftListHasLoaded=false;  /* 初回読み込みでは変化通知を出さない */
+/* お客様が「入力完了」を押した時のスタッフ側ポップアップ。
+   状態が「お客様入力済み」に変わった件を、受付番号と名前で知らせる。
+   複数件が同時に完了した場合は1件ずつ順番に出す */
+var customerDoneQueue=[];
+var customerDonePopupOpen=false;
+var customerDonePollFetching=false;
+function renderCustomerDonePopup(entry){
+  var who=$("customerDoneWho");
+  var parts=[];
+  if(entry.code)parts.push('<span class="code">受付番号 '+esc(entry.code)+'</span>');
+  if(entry.name)parts.push(esc(entry.name)+' 様');
+  who.innerHTML=parts.join('　');
+  who.classList.toggle("hidden",!parts.length);
+  $("customerDoneSub").textContent=customerDoneQueue.length>1
+    ?"他にあと"+(customerDoneQueue.length-1)+"件、入力完了があります。"
+    :"料金を確認して、送信してください。";
+}
+function showNextCustomerDonePopup(){
+  if(customerDonePopupOpen||!customerDoneQueue.length)return;
+  if(isCustomerMode||isCustomerPage)return; /* お客様側には出さない */
+  customerDonePopupOpen=true;
+  renderCustomerDonePopup(customerDoneQueue[0]);
+  $("customerDonePopup").classList.remove("hidden");
+  var closeBtn=$("customerDoneCloseBtn");
+  if(closeBtn&&closeBtn.focus)closeBtn.focus();
+}
+function closeCustomerDonePopup(openDraft){
+  var entry=customerDoneQueue.shift();
+  customerDonePopupOpen=false;
+  $("customerDonePopup").classList.add("hidden");
+  if(openDraft&&entry&&entry.id){
+    closeDraftList();
+    hideStaffHome();
+    loadDraftById(entry.id,true); /* お客様の入力内容を取り直して開く */
+  }
+  if(customerDoneQueue.length)
+    setTimeout(showNextCustomerDonePopup,openDraft?600:0);
+}
+function enqueueCustomerDone(item){
+  var id=String(item.id||"");
+  if(!id)return;
+  for(var i=0;i<customerDoneQueue.length;i++)
+    if(customerDoneQueue[i].id===id)return; /* 同じ件を二重に出さない */
+  var entry={id:id,
+    code:normalizeReceptionCode(item.receptionCode||item.code),
+    name:String(item.customerName||item.name||"")};
+  var cached=draftDetailCache[id];
+  if(cached){
+    if(!entry.code)entry.code=cached.code||"";
+    if(!entry.name)entry.name=cached.displayName||"";
+  }
+  customerDoneQueue.push(entry);
+  showNextCustomerDonePopup();
+  /* 受付番号・名前が一覧から分からない場合は詳細を取り直して表示に反映する */
+  if(!entry.code||!entry.name){
+    gasFetchJson(SUBMIT_URL+"?id="+encodeURIComponent(id),{method:"GET"})
+    .then(function(parsed){
+      if(!parsed.draft||typeof parsed.draft!=="object")return;
+      var detail=normalizeFormData(parsed.draft);
+      if(!entry.name)
+        entry.name=fullName(detail.customerSurname,detail.guardian1GivenName);
+      if(!entry.code)
+        entry.code=detail.receptionCode||normalizeReceptionCode(parsed.receptionCode);
+      draftDetailCache[id]={updatedKey:String(item.updated||""),
+        displayName:entry.name,memo:detail.staffMemo,code:entry.code,
+        shootDate:detail.shootDate,shootTime:detail.shootTime};
+      if(customerDonePopupOpen&&customerDoneQueue[0]===entry)
+        renderCustomerDonePopup(entry);
+    }).catch(function(){ /* 名前が取れなくてもポップアップ自体は出す */ });
+  }
+}
+/* 一覧の状態変化を検知する。初回読み込みでは通知せず、
+   「お客様入力済み」に変わった件（新規に現れた完了件も含む）を返す */
+function detectDraftStatusChanges(items){
+  var justUpdated={},doneItems=[],nextSnapshot={};
+  items.forEach(function(item){
+    var itemId=String(item.id||""),itemStatus=String(item.status||"状態不明");
+    if(!itemId)return;
+    var prev=Object.prototype.hasOwnProperty.call(draftStatusSnapshot,itemId)
+      ?draftStatusSnapshot[itemId]:undefined;
+    nextSnapshot[itemId]=itemStatus;
+    if((draftListHasLoaded||prev!==undefined)&&prev!==itemStatus){
+      justUpdated[itemId]=true;
+      if(itemStatus==="お客様入力済み")doneItems.push(item);
+    }
+  });
+  draftStatusSnapshot=nextSnapshot;
+  draftListHasLoaded=true;
+  return {justUpdated:justUpdated,doneItems:doneItems};
+}
+/* 一覧が見えていない間（申込書画面など）も、裏で状態だけ確認して
+   入力完了をポップアップで知らせる */
+function pollCustomerDone(){
+  if(isCustomerPage||isCustomerMode||document.hidden||customerDonePollFetching)
+    return;
+  if(visibleDraftListTarget())return; /* 一覧表示中は一覧の自動更新が検知する */
+  customerDonePollFetching=true;
+  gasFetchJson(SUBMIT_URL+"?list=1",{method:"GET"}).then(function(parsed){
+    if(!Array.isArray(parsed.items))return;
+    detectDraftStatusChanges(parsed.items).doneItems
+      .forEach(enqueueCustomerDone);
+  }).catch(function(){
+    /* 通信失敗時は次の定期確認で再試行する（表示は邪魔しない） */
+  }).then(function(){customerDonePollFetching=false;});
+}
 function draftListTargetIds(target){
   target=target||{};
   return {msg:target.msg||"draftListMsg",items:target.items||"draftListItems",
@@ -4321,19 +4493,10 @@ function fetchDraftList(target,opts){
       return ts(b.updated)-ts(a.updated);
     });
     /* 前回との差分：状態が変わった件・新しく増えた件を目立たせ、
-       お客様の入力が終わった件は通知する（初回読み込み時は通知しない） */
-    var justUpdated={},customerDoneCount=0,nextSnapshot={};
-    items.forEach(function(item){
-      var itemId=String(item.id||""),itemStatus=String(item.status||"状態不明");
-      if(!itemId)return;
-      nextSnapshot[itemId]=itemStatus;
-      if(draftListHasLoaded&&draftStatusSnapshot[itemId]!==itemStatus){
-        justUpdated[itemId]=true;
-        if(itemStatus==="お客様入力済み")customerDoneCount++;
-      }
-    });
-    draftStatusSnapshot=nextSnapshot;
-    draftListHasLoaded=true;
+       お客様の入力が終わった件はポップアップで知らせる
+       （初回読み込み時は通知しない） */
+    var detected=detectDraftStatusChanges(items);
+    var justUpdated=detected.justUpdated;
     /* 描き直しの前に、未保存のメモ・スクロール位置を控えておく */
     var preserved=captureDraftListState(box);
     var dialogBody=box.closest?box.closest(".draft-list-body"):null;
@@ -4342,10 +4505,7 @@ function fetchDraftList(target,opts){
     box.innerHTML="";
     msg.classList.remove("error");
     setDraftLive(target,"自動更新中（5秒ごと）・最終更新 "+formatClock(new Date()));
-    if(customerDoneCount)
-      notice(customerDoneCount>1
-        ?"お客様の入力が完了しました（"+customerDoneCount+"件）。下書き一覧で確認できます。"
-        :"お客様の入力が完了しました。下書き一覧で確認できます。");
+    detected.doneItems.forEach(enqueueCustomerDone);
     if(!items.length){
       msg.textContent="下書きはまだありません。「新規作成」で新しいお客様の申込書を作成すると、受付番号が自動で発行され、ここに表示されます。";
       return;
@@ -4722,7 +4882,7 @@ function pollDraftList(){
   var active=document.activeElement;
   if(active&&box.contains(active))return;
   if(box.querySelector('.draft-item[data-saving="1"]'))return;
-  var overlays=["helpDialog","requestDialog"];
+  var overlays=["helpDialog","requestDialog","customerDonePopup"];
   for(var i=0;i<overlays.length;i++){
     var el=$(overlays[i]);
     if(el&&!el.classList.contains("hidden"))return;
@@ -4733,11 +4893,14 @@ var draftPollStarted=false;
 function startDraftListPolling(){
   if(draftPollStarted||isCustomerPage)return;
   draftPollStarted=true;
-  setInterval(pollDraftList,DRAFT_POLL_MS);
+  setInterval(function(){pollDraftList();pollCustomerDone();},DRAFT_POLL_MS);
   /* 画面に戻ってきたら、次回を待たずにすぐ取り直す */
   document.addEventListener("visibilitychange",function(){
-    if(!document.hidden)pollDraftList();
+    if(!document.hidden){pollDraftList();pollCustomerDone();}
   });
+  /* 申込書画面から始めた場合も、まず現在の状態を控えておく
+     （その後にお客様が入力完了したらポップアップを出す） */
+  pollCustomerDone();
 }
 /* 下部タブ（申込書／下書き一覧）の選択状態を切り替える */
 function setStaffTabActive(which){
@@ -5072,6 +5235,8 @@ function loadDraftById(id,staff){
       throw new Error("下書きが見つかりませんでした。受付番号が正しいかご確認ください。");
     draftId=String(parsed.id||id);
     draftStatus=String(parsed.status||"");
+    if(staff&&draftStatus==="お客様入力待ち")
+      draftStatusSnapshot[draftId]=draftStatus;
     data=normalizeFormData(parsed.draft);
     if(!data.receptionCode)
       data.receptionCode=normalizeReceptionCode(parsed.receptionCode);
@@ -5192,7 +5357,7 @@ function initDraftFlow(){
   $("loadingCodeBtn").addEventListener("click",backToCodeGate);
   $("customerDoneEditBtn").addEventListener("click",function(){
     /* 送信済みの内容・サインを残したまま入力画面へ戻す。
-       修正して「入力を送信する」を押すと、同じ下書きに上書き送信される */
+       修正して「入力完了」を押すと、同じ下書きに上書き送信される */
     hideCodeGate();
     $("customerDoneView").classList.add("hidden");
     $("formView").classList.remove("hidden");
@@ -5244,9 +5409,9 @@ function buildPayload(){
     photoUse:data.photoUse,
     postcard:data.postcard,
     children:data.children
-      .filter(function(c){return c.name.trim()||c.furigana.trim()||c.romaji.trim()||c.gender||c.birthDate;})
+      .filter(function(c){return c.name.trim()||c.furigana.trim()||c.gender||c.birthDate;})
       .map(function(c){return{
-        name:c.name.trim(),furigana:toHiragana(c.furigana.trim()),romaji:c.romaji.trim(),
+        name:c.name.trim(),furigana:toHiragana(c.furigana.trim()),romaji:"", /* ローマ字は廃止。受付側互換のため空で送る */
         gender:c.gender,birthDate:c.birthDate,age:ageAtShoot(c.birthDate,data.shootDate)
       };}),
     items:data.priceItems
@@ -5712,6 +5877,20 @@ function init(){
     }
   });
   $("bottomSubmitBtn").addEventListener("click",function(){submitForm();});
+  /* お客様の入力完了（押すとスタッフ側にポップアップが出る） */
+  $("customerCompleteBtn").addEventListener("click",function(){customerSubmit();});
+  $("customerDoneOpenBtn").addEventListener("click",function(){
+    closeCustomerDonePopup(true);
+  });
+  $("customerDoneCloseBtn").addEventListener("click",function(){
+    closeCustomerDonePopup(false);
+  });
+  $("customerDonePopup").addEventListener("click",function(e){
+    if(e.target===$("customerDonePopup"))closeCustomerDonePopup(false);
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&customerDonePopupOpen)closeCustomerDonePopup(false);
+  });
   $("nextBtn").addEventListener("click",function(){
     if(isCustomerMode){
       if(step===0){
