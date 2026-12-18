@@ -34,6 +34,7 @@
   html[data-customer-page="1"] #step2,
   html[data-customer-page="1"] #step3,
   html[data-customer-page="1"] #issuedDialog,
+  html[data-customer-page="1"] #staffTabRow,
   html[data-customer-page="1"] #draftListDialog,
   html[data-customer-page="1"] #livePreview,
   html[data-customer-page="1"] #livePreviewPill,
@@ -197,6 +198,26 @@
     color:var(--on-accent);padding:12px 16px;font-size:16px;font-weight:700}
   .nav-next.staff-next{background:var(--staff);color:#fff}
   .nav-next.submit{background:var(--pink);color:#fff}
+  /* スタッフ用：下部タブ（申込書／下書き一覧）。下書き一覧の入口はここだけに置く */
+  .staff-tab-row{display:flex;gap:4px;margin-top:10px;padding:4px;border-radius:999px;
+    border:1px solid var(--border);
+    background:linear-gradient(120deg,
+      color-mix(in srgb,var(--accent) 16%,var(--surface)),
+      color-mix(in srgb,var(--pink) 10%,var(--surface)));
+    box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent),
+      0 6px 18px rgba(43,39,51,.10)}
+  .staff-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+    min-height:46px;border:0;border-radius:999px;background:transparent;
+    color:var(--dim);padding:8px 12px;font-size:15px;font-weight:800;line-height:1.3}
+  .staff-tab svg{flex-shrink:0}
+  .staff-tab.is-active{background:var(--surface);color:var(--accent);
+    box-shadow:0 3px 10px rgba(43,39,51,.16)}
+  .staff-tab:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);
+    outline-offset:2px}
+  /* タブ行の分だけ、浮いているプレビュー／改善リクエストボタンを上へ逃がす */
+  body.has-staff-tabs .live-preview,
+  body.has-staff-tabs .live-preview-pill{bottom:calc(160px + var(--bottom-pad))}
+  body.has-staff-tabs #fab{bottom:calc(166px + var(--bottom-pad))}
   .name-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}
   .sub-label{font-size:12px;font-weight:700;color:var(--dim);margin-bottom:6px}
   .time-btn{width:100%;min-height:48px;border:1px solid var(--border);background:var(--surface);
@@ -902,7 +923,6 @@
         <button type="button" class="flow-btn" id="gotoStaffStepBtn">スタッフ欄（料金）を入力する</button>
         <button type="button" class="flow-btn primary" id="issueLinkBtn">お客様用リンクを発行する</button>
         <button type="button" class="flow-btn hidden" id="saveServerDraftBtn">現在の内容で下書きを保存</button>
-        <button type="button" class="flow-btn" id="draftListBtn">下書き一覧</button>
       </div>
       <p class="hint" id="flowPanelHint" style="margin-top:12px">同じ端末で続けて入力する場合は、リンクを発行せずそのまま下へ進んでください。</p>
       <p class="flow-error hidden" id="flowError" role="alert"></p>
@@ -1206,6 +1226,19 @@
       <div class="row">
         <button type="button" class="nav-back" id="backBtn">← 戻る</button>
         <button type="button" class="nav-next" id="nextBtn"></button>
+      </div>
+      <!-- スタッフ用タブ：下書き一覧はこの下部タブから開く（お客様ビューでは非表示） -->
+      <div class="staff-tab-row" id="staffTabRow" role="tablist" aria-label="スタッフ用タブ">
+        <button type="button" class="staff-tab is-active" id="formTabBtn" role="tab"
+          aria-selected="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+          <span>申込書</span>
+        </button>
+        <button type="button" class="staff-tab" id="draftListBtn" role="tab"
+          aria-selected="false" aria-haspopup="dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+          <span>下書き一覧</span>
+        </button>
       </div>
     </nav>
   </div>
@@ -3595,6 +3628,10 @@ function applyModeUI(){
   /* お客様モード（お客様用ページ）では、スタッフ欄・下書き一覧・発行ボタン・
      テスト表示・申込書プレビューを一切出さず、お客様入力欄だけを表示する */
   $("flowPanel").classList.toggle("hidden",isCustomerMode);
+  /* 下書き一覧の下部タブはスタッフ用だけ。お客様ビューでは出さない */
+  $("staffTabRow").classList.toggle("hidden",isCustomerMode);
+  document.body.classList.toggle("has-staff-tabs",!isCustomerMode);
+  if(isCustomerMode)setStaffTabActive("form");
   $("testToggleLabel").classList.toggle("hidden",isCustomerMode);
   $("helpBtn").classList.toggle("hidden",isCustomerMode);
   if(isCustomerMode)$("helpDialog").classList.add("hidden");
@@ -4004,7 +4041,7 @@ function fetchDraftList(){
       openBtn.textContent="スタッフとして開く";
       openBtn.disabled=!id;
       openBtn.addEventListener("click",function(){
-        $("draftListDialog").classList.add("hidden");
+        closeDraftList();
         loadDraftById(id,true);
       });
       var copyBtn=document.createElement("button");
@@ -4046,8 +4083,22 @@ function fetchDraftList(){
     if(generation===draftListGeneration)refresh.disabled=false;
   });
 }
+/* 下部タブ（申込書／下書き一覧）の選択状態を切り替える */
+function setStaffTabActive(which){
+  var formTab=$("formTabBtn"),draftTab=$("draftListBtn");
+  if(!formTab||!draftTab)return;
+  formTab.classList.toggle("is-active",which!=="draft");
+  formTab.setAttribute("aria-selected",which!=="draft"?"true":"false");
+  draftTab.classList.toggle("is-active",which==="draft");
+  draftTab.setAttribute("aria-selected",which==="draft"?"true":"false");
+}
+function closeDraftList(){
+  $("draftListDialog").classList.add("hidden");
+  setStaffTabActive("form");
+}
 function openDraftList(){
   if(isCustomerMode)return;
+  setStaffTabActive("draft");
   $("draftListDialog").classList.remove("hidden");
   fetchDraftList();
 }
@@ -4238,6 +4289,14 @@ function initDraftFlow(){
   $("issueLinkBtn2").addEventListener("click",issueCustomerLink);
   $("saveServerDraftBtn").addEventListener("click",staffSaveDraft);
   $("draftListBtn").addEventListener("click",openDraftList);
+  $("formTabBtn").addEventListener("click",function(){
+    var wasOpen=!$("draftListDialog").classList.contains("hidden");
+    closeDraftList();
+    if(!wasOpen){
+      var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+    }
+  });
   $("doneDraftListBtn").addEventListener("click",openDraftList);
   $("gotoStaffStepBtn").addEventListener("click",function(){goToStep(2);});
   function closeIssued(){$("issuedDialog").classList.add("hidden");}
@@ -4252,10 +4311,9 @@ function initDraftFlow(){
   $("copyStaffLinkBtn").addEventListener("click",function(){
     copyText($("staffLinkInput").value,"スタッフ用リンクをコピーしました。");
   });
-  function closeList(){$("draftListDialog").classList.add("hidden");}
-  $("draftListClose").addEventListener("click",closeList);
+  $("draftListClose").addEventListener("click",closeDraftList);
   $("draftListDialog").addEventListener("click",function(e){
-    if(e.target===$("draftListDialog"))closeList();
+    if(e.target===$("draftListDialog"))closeDraftList();
   });
   $("draftListRefresh").addEventListener("click",fetchDraftList);
   $("loadingRetryBtn").addEventListener("click",function(){
