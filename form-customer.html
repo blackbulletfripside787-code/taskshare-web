@@ -3643,8 +3643,9 @@ function updateModeBanner(){
       text="お名前・お子様情報・ご住所・サインの入力をお願いします。";
     }
   }else if(draftStatus==="確定済み"){
-    title="確定済みの申込書です（編集できます）";
-    text="編集して「再送信する（上書き更新）」を押すと上書き更新されます。";
+    /* 確定済みの説明パネルは出さない（再送信ボタンだけで伝わる） */
+    banner.classList.add("hidden");
+    return;
   }else if(draftStatus==="お客様入力済み"){
     title="お客様入力済みです";
     text="料金を確認して、上の「送信する」を押してください。";
