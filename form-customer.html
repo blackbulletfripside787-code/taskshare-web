@@ -118,6 +118,8 @@
     padding:12px 16px;font-size:16px;outline:none;min-height:48px}
   .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
   .input.err{border-color:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 25%,transparent)}
+  .chips.err .chip{border-color:var(--danger)}
+  .time-btn.err{border-color:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 25%,transparent)}
   .input.big{font-size:18px}
   .input.right{text-align:right}
   textarea.input{resize:vertical}
@@ -1279,25 +1281,25 @@
       <section class="card">
         <h2 class="maru">保護者のお名前</h2>
         <div class="field">
-          <div class="field-label">苗字・保護者のお名前<span class="badge req">必須</span><span class="badge opt">ふりがなは任意</span></div>
+          <div class="field-label">苗字・保護者のお名前<span class="badge req">必須</span></div>
           <div class="guardian-rows">
             <div class="guardian-row">
               <div>
-                <div class="sub-label">苗字</div>
+                <div class="sub-label">苗字<span class="badge req" style="margin-left:6px">必須</span></div>
                 <input class="input big" id="customerSurname" aria-label="苗字" placeholder="例：架空" autocomplete="family-name" />
               </div>
               <div>
-                <div class="sub-label">ふりがな</div>
+                <div class="sub-label">ふりがな<span class="badge req" style="margin-left:6px">必須</span></div>
                 <input class="input" id="surnameFurigana" aria-label="苗字のふりがな" placeholder="例：かくう" />
               </div>
             </div>
             <div class="guardian-row">
               <div>
-                <div class="sub-label">保護者1（名前）</div>
+                <div class="sub-label">保護者1（名前）<span class="badge req" style="margin-left:6px">必須</span></div>
                 <input class="input big" id="guardian1GivenName" aria-label="保護者1のお名前" placeholder="例：花子" autocomplete="given-name" />
               </div>
               <div>
-                <div class="sub-label">ふりがな</div>
+                <div class="sub-label">ふりがな<span class="badge req" style="margin-left:6px">必須</span></div>
                 <input class="input" id="guardian1Furigana" aria-label="保護者1のふりがな" placeholder="例：はなこ" />
               </div>
             </div>
@@ -1307,7 +1309,7 @@
                 <input class="input big" id="guardian2GivenName" aria-label="保護者2のお名前" placeholder="例：太郎" />
               </div>
               <div>
-                <div class="sub-label">ふりがな</div>
+                <div class="sub-label">ふりがな<span class="badge opt" style="margin-left:6px">任意</span></div>
                 <input class="input" id="guardian2Furigana" aria-label="保護者2のふりがな" placeholder="例：たろう" />
               </div>
             </div>
@@ -1325,16 +1327,19 @@
           <p class="error hidden" data-error="shootTypes"></p>
         </div>
         <div class="field hidden" id="shichigosanField">
-          <div class="field-label">七五三の年齢<span class="badge opt">任意</span></div>
+          <div class="field-label">七五三の年齢<span class="badge req">必須</span></div>
           <div class="chips" role="group" aria-label="七五三の年齢" id="shichigosanChips"></div>
+          <p class="error hidden" data-error="shichigosanAges"></p>
         </div>
         <div class="field hidden" id="maternityField">
-          <div class="field-label">出産予定日<span class="badge opt">任意</span></div>
+          <div class="field-label">出産予定日<span class="badge req">必須</span></div>
           <input class="input" type="date" id="maternityDue" aria-label="出産予定日" />
+          <p class="error hidden" data-error="maternityDue"></p>
         </div>
         <div class="field hidden" id="shootOtherField">
-          <div class="field-label">その他の撮影内容<span class="badge opt">任意</span></div>
+          <div class="field-label">その他の撮影内容<span class="badge req">必須</span></div>
           <input class="input" id="shootOther" aria-label="その他の撮影内容" placeholder="撮影内容を入力してください" />
+          <p class="error hidden" data-error="shootOther"></p>
         </div>
       </section>
 
@@ -1342,23 +1347,27 @@
         <h2 class="maru">ご住所・お電話番号</h2>
         <div class="grid2 grid-postal">
           <div class="field">
-            <div class="field-label">郵便番号<span class="badge opt">任意</span></div>
+            <div class="field-label">郵便番号<span class="badge req">必須</span></div>
             <input class="input" id="postalCode" aria-label="郵便番号" inputmode="numeric" placeholder="000-0000" autocomplete="postal-code" />
+            <p class="error hidden" data-error="postalCode"></p>
           </div>
           <div class="field">
-            <div class="field-label">都道府県<span class="badge opt">任意</span></div>
+            <div class="field-label">都道府県<span class="badge req">必須</span></div>
             <select class="input" id="prefecture" aria-label="都道府県"></select>
+            <p class="error hidden" data-error="prefecture"></p>
           </div>
         </div>
         <div class="field">
-          <div class="field-label">住所（市区町村・番地・建物名・部屋番号）<span class="badge opt">任意</span></div>
+          <div class="field-label">住所（市区町村・番地・建物名・部屋番号）<span class="badge req">必須</span></div>
           <input class="input" id="address" aria-label="住所" placeholder="例：架空市架空町1-2-3 ○○マンション101号室" autocomplete="street-address" />
+          <p class="error hidden" data-error="address"></p>
           <details class="explain"><summary>説明</summary><p class="hint">建物名・部屋番号も住所と一緒に1つの欄にご記入ください。</p></details>
         </div>
         <div class="grid2">
           <div class="field">
-            <div class="field-label">携帯電話<span class="badge opt">任意</span></div>
+            <div class="field-label">携帯電話<span class="badge req">必須</span></div>
             <input class="input" id="mobile" aria-label="携帯電話" type="tel" inputmode="tel" placeholder="090-0000-0000" autocomplete="tel" />
+            <p class="error hidden" data-error="mobile"></p>
           </div>
           <div class="field">
             <div class="field-label">固定電話<span class="badge opt">任意</span></div>
@@ -1367,30 +1376,35 @@
         </div>
       </section>
 
-      <!-- 全て任意なので、普段はアコーディオンにしまう（入力済みの件を開いた時は開いて表示） -->
-      <details class="card acc" id="visitAcc">
-        <summary class="maru">ご来店について<span class="badge opt">任意</span></summary>
+      <!-- 必須項目なので開いた状態で表示する（アコーディオンで閉じることはできる） -->
+      <details class="card acc" id="visitAcc" open>
+        <summary class="maru">ご来店について<span class="badge req">必須</span></summary>
         <div class="field">
-          <div class="field-label">ご来店区分<span class="badge opt">任意</span></div>
+          <div class="field-label">ご来店区分<span class="badge req">必須</span></div>
           <div class="chips" role="group" aria-label="ご来店区分" id="visitTypeChips"></div>
+          <p class="error hidden" data-error="visitType"></p>
         </div>
         <div class="field hidden" id="repeaterCategoryField">
-          <div class="field-label">リピーターの撮影区分<span class="badge opt">任意</span></div>
+          <div class="field-label">リピーターの撮影区分<span class="badge req">必須</span></div>
           <div class="chips" role="group" aria-label="リピーターの撮影区分" id="repeaterCategoryChips"></div>
+          <p class="error hidden" data-error="repeaterShootCategory"></p>
           <details class="explain"><summary>説明</summary><p class="hint">イベント撮影か、本番撮影かをお選びください。</p></details>
         </div>
         <div class="field" id="referralField">
-          <div class="field-label">ご来店のきっかけは何ですか？<span class="badge opt">任意</span></div>
+          <div class="field-label">ご来店のきっかけは何ですか？<span class="badge req">必須</span></div>
           <div class="chips" role="group" aria-label="ご来店のきっかけ" id="referralChips"></div>
           <input class="input hidden" id="referralOther" aria-label="ご来店のきっかけ（その他）" placeholder="きっかけをご記入ください" style="margin-top:12px" />
+          <p class="error hidden" data-error="referral"></p>
         </div>
         <div class="field">
-          <div class="field-label">写真の使用について<span class="badge opt">任意</span></div>
+          <div class="field-label">写真の使用について<span class="badge req">必須</span></div>
           <div class="chips" role="group" aria-label="写真の使用について" id="photoUseChips"></div>
+          <p class="error hidden" data-error="photoUse"></p>
         </div>
         <div class="field">
-          <div class="field-label">キャンペーンのハガキをお送りしてもよいですか？<span class="badge opt">任意</span></div>
+          <div class="field-label">キャンペーンのハガキをお送りしてもよいですか？<span class="badge req">必須</span></div>
           <div class="chips" role="group" aria-label="キャンペーンのハガキ" id="postcardChips"></div>
+          <p class="error hidden" data-error="postcard"></p>
         </div>
       </details>
     </div>
@@ -1458,22 +1472,25 @@
             <p class="error hidden" data-error="shootDate"></p>
           </div>
           <div class="field">
-            <div class="field-label">撮影開始時間<span class="badge opt">任意</span></div>
+            <div class="field-label">撮影開始時間<span class="badge req">必須</span></div>
             <button type="button" class="time-btn" id="shootTimeBtn" aria-label="撮影開始時間を選ぶ">
               <span id="shootTimeText" class="placeholder">時間を選ぶ</span>
               <span class="chev">上下スワイプで選択 ▾</span>
             </button>
+            <p class="error hidden" data-error="shootTime"></p>
           </div>
         </div>
         <div class="field">
-          <div class="field-label">担当スタッフ<span class="badge opt">任意</span></div>
+          <div class="field-label">担当スタッフ<span class="badge req">必須</span></div>
           <input class="input" id="staffName" aria-label="担当スタッフ" placeholder="例：架空" />
+          <p class="error hidden" data-error="staffName"></p>
         </div>
       </section>
       <section class="card staff-card">
         <h2 class="maru">料金明細</h2>
         <details class="explain" style="margin:0 0 10px"><summary>説明</summary><p class="hint">名称を入れると候補が出ます。タップで料金が入ります。</p></details>
         <div id="itemsList"></div>
+        <p class="error hidden" data-error="priceItems"></p>
         <button type="button" class="add-btn staff-add" id="addItemBtn">＋ 項目を追加する</button>
         <div class="totals">
           <div class="total-line">
@@ -1481,12 +1498,13 @@
             <span class="amt" id="subtotalVal">¥0</span>
           </div>
           <div class="total-line discount-line">
-            <label for="discountAmount">値引き（全体から）</label>
+            <label for="discountAmount">値引き（全体から）<span class="badge req" style="margin-left:8px">必須</span></label>
             <span class="discount-input-wrap">
               <span aria-hidden="true">− ¥</span>
               <input class="input" id="discountAmount" aria-label="値引き額（全体から）" inputmode="numeric" placeholder="0" />
             </span>
           </div>
+          <p class="error hidden" data-error="discountAmount"></p>
           <p class="warn hidden" id="discountWarn" style="margin:8px 0 0"></p>
           <div class="total-row">
             <span class="lbl">合計（税込）</span>
@@ -1497,17 +1515,20 @@
       <section class="card staff-card">
         <h2 class="maru">お支払い</h2>
         <div class="field">
-          <div class="field-label">当日お支払額（円）<span class="badge opt">任意</span></div>
+          <div class="field-label">当日お支払額（円）<span class="badge req">必須</span></div>
           <input class="input right big" id="todayAmount" aria-label="当日お支払額" inputmode="numeric" placeholder="0" />
+          <p class="error hidden" data-error="todayAmount"></p>
         </div>
         <div class="field">
-          <div class="field-label">当日のお支払い方法<span class="badge opt">任意</span></div>
+          <div class="field-label">当日のお支払い方法<span class="badge req">必須</span></div>
           <div class="chips" role="group" aria-label="当日のお支払い方法" id="todayMethodChips"></div>
+          <p class="error hidden" data-error="todayMethod"></p>
         </div>
         <p class="warn hidden" id="payWarn"></p>
         <div class="field">
-          <div class="field-label">備考<span class="badge opt">任意</span></div>
-          <textarea class="input" id="remarks" aria-label="備考" rows="3"></textarea>
+          <div class="field-label">備考<span class="badge req">必須</span></div>
+          <textarea class="input" id="remarks" aria-label="備考" rows="3" placeholder="備考をご記入ください（ない場合は「なし」）"></textarea>
+          <p class="error hidden" data-error="remarks"></p>
         </div>
       </section>
       <!-- 複製は普段使わないのでアコーディオンにしまう。下書きは自動保存されるため保存ボタンは置かない -->
@@ -2559,22 +2580,37 @@ function renderChildren(){
     var sec=document.createElement("section"); sec.className="card";
     sec.innerHTML=
       '<h2 class="maru">お子様 '+(i+1)+'</h2>'+
-      '<div class="field"><div class="field-label">ふりがな<span class="badge opt">任意</span></div>'+
+      '<div class="field"><div class="field-label">ふりがな<span class="badge req">必須</span></div>'+
       '<input class="input" data-child="'+i+'" data-key="furigana" aria-label="お子様'+(i+1)+'ふりがな" placeholder="例：かくう はな" value="'+esc(toHiragana(child.furigana))+'"></div>'+
-      '<div class="field"><div class="field-label">お名前<span class="badge opt">任意</span></div>'+
+      '<div class="field"><div class="field-label">お名前<span class="badge req">必須</span></div>'+
       '<input class="input big" data-child="'+i+'" data-key="name" aria-label="お子様'+(i+1)+'お名前" value="'+esc(child.name)+'"></div>'+
       '<div class="grid2">'+
-        '<div class="field"><div class="field-label">性別<span class="badge opt">任意</span></div>'+
+        '<div class="field"><div class="field-label">性別<span class="badge req">必須</span></div>'+
         '<div class="chips" role="group" aria-label="お子様'+(i+1)+'性別" id="genderChips'+i+'"></div></div>'+
-        '<div class="field"><div class="field-label">お誕生日<span class="badge opt">任意</span></div>'+
+        '<div class="field"><div class="field-label">お誕生日<span class="badge req">必須</span></div>'+
         '<input class="input" type="date" data-child="'+i+'" data-key="birthDate" aria-label="お子様'+(i+1)+'お誕生日" value="'+esc(child.birthDate)+'">'+
         (age?'<span class="age-pill">撮影時 '+esc(age)+'</span>':"")+'</div>'+
       '</div>'+
+      '<p class="error hidden" data-error="child'+i+'"></p>'+
       (data.children.length>1?'<button type="button" class="del-btn" data-del-child="'+i+'">お子様'+(i+1)+'を削除する</button>':"");
     box.appendChild(sec);
     renderChips("genderChips"+i,["男","女"],
       function(o){return data.children[i].gender===o;},
       function(o){data.children[i].gender=(data.children[i].gender===o?"":o);renderChildren();});
+  });
+  /* 再描画後も入力チェックの赤い表示を残す */
+  data.children.forEach(function(child,i){
+    var msg=lastValidationErrors["child"+i];
+    if(!msg)return;
+    var errEl=box.querySelector('[data-error="child'+i+'"]');
+    if(errEl){errEl.textContent=msg;errEl.classList.remove("hidden");}
+    [["furigana",child.furigana],["name",child.name],["birthDate",child.birthDate]]
+      .forEach(function(pair){
+        var input=box.querySelector('[data-child="'+i+'"][data-key="'+pair[0]+'"]');
+        if(input)input.classList.toggle("err",!String(pair[1]||"").trim());
+      });
+    var genderBox=$("genderChips"+i);
+    if(genderBox)genderBox.classList.toggle("err",!child.gender);
   });
   box.querySelectorAll("[data-child]").forEach(function(input){
     var key=input.getAttribute("data-key");
@@ -2607,21 +2643,30 @@ function renderItems(){
   data.priceItems.forEach(function(item,i){
     var div=document.createElement("div"); div.className="item-box";
     div.innerHTML=
-      '<div class="sub-label">名称（検索できます・候補にないものはそのまま入力）</div>'+
+      '<div class="sub-label">名称（検索できます・候補にないものはそのまま入力）<span class="badge req" style="margin-left:6px">必須</span></div>'+
       '<div class="item-top">'+
         '<input class="input" data-item="'+i+'" data-key="label" aria-label="項目'+(i+1)+'の名称" placeholder="例：七五三、バースデー、アルバム" autocomplete="off" value="'+esc(item.label)+'">'+
         (data.priceItems.length>1?'<button type="button" class="del-btn" data-del-item="'+i+'" aria-label="項目'+(i+1)+'を削除">削除</button>':"")+
       '</div>'+
       '<div class="item-results" id="itemResults'+i+'"></div>'+
       '<div class="item-nums">'+
-        '<div class="field"><div class="field-label">数量</div>'+
+        '<div class="field"><div class="field-label">数量<span class="badge req">必須</span></div>'+
         '<input class="input right" data-item="'+i+'" data-key="qty" aria-label="項目'+(i+1)+'数量" inputmode="numeric" value="'+esc(item.qty)+'"></div>'+
-        '<div class="field"><div class="field-label">単価（円）</div>'+
+        '<div class="field"><div class="field-label">単価（円）<span class="badge req">必須</span></div>'+
         '<input class="input right" data-item="'+i+'" data-key="unitPrice" aria-label="項目'+(i+1)+'単価" inputmode="numeric" placeholder="0" value="'+esc(item.unitPrice)+'"></div>'+
         '<div><div class="subtotal-label">小計</div><p class="subtotal" id="subtotal'+i+'">¥'+formatYen(itemSubtotal(item))+'</p></div>'+
       '</div>';
     box.appendChild(div);
   });
+  if(lastValidationErrors.priceItems){
+    box.querySelectorAll("[data-item]").forEach(function(input){
+      var item=data.priceItems[+input.getAttribute("data-item")];
+      var key=input.getAttribute("data-key");
+      var bad=key==="qty"?(!item.qty.trim()||parseAmount(item.qty)<=0)
+        :!String(item[key]||"").trim();
+      input.classList.toggle("err",bad);
+    });
+  }
   box.querySelectorAll("[data-item]").forEach(function(input){
     input.addEventListener("input",function(){
       var i=+input.getAttribute("data-item");
@@ -2904,32 +2949,113 @@ function goToStep(i){
   renderBottomSubmit();
   window.scrollTo(0,0);
 }
+/* 直近の入力チェック結果。お子様・料金明細は再描画されるため、
+   再描画後も赤い表示を残せるよう保持する */
+var lastValidationErrors={};
 function setErrors(errors){
+  lastValidationErrors=errors||{};
   document.querySelectorAll("[data-error]").forEach(function(el){
     var key=el.getAttribute("data-error");
     if(errors[key]){el.textContent=errors[key];el.classList.remove("hidden");}
     else el.classList.add("hidden");
   });
-  $("shootDate").classList.toggle("err",!!errors.shootDate);
-  $("customerSurname").classList.toggle("err",!!errors.customerName&&!data.customerSurname.trim());
-  $("guardian1GivenName").classList.toggle("err",!!errors.customerName&&!data.guardian1GivenName.trim());
+  /* 空欄の入力欄を赤くする（固定電話・保護者2だけ任意） */
+  var inputErr={
+    storeOther:!!errors.store&&data.store==="その他"&&!data.storeOther.trim(),
+    customerSurname:!!errors.customerName&&!data.customerSurname.trim(),
+    surnameFurigana:!!errors.customerName&&!data.surnameFurigana.trim(),
+    guardian1GivenName:!!errors.customerName&&!data.guardian1GivenName.trim(),
+    guardian1Furigana:!!errors.customerName&&!data.guardian1Furigana.trim(),
+    maternityDue:!!errors.maternityDue,
+    shootOther:!!errors.shootOther,
+    postalCode:!!errors.postalCode,
+    prefecture:!!errors.prefecture,
+    address:!!errors.address,
+    mobile:!!errors.mobile,
+    referralOther:!!errors.referral&&data.referral==="その他"&&!data.referralOther.trim(),
+    shootDate:!!errors.shootDate,
+    shootTimeBtn:!!errors.shootTime,
+    staffName:!!errors.staffName,
+    discountAmount:!!errors.discountAmount,
+    todayAmount:!!errors.todayAmount,
+    remarks:!!errors.remarks
+  };
+  Object.keys(inputErr).forEach(function(id){
+    var el=$(id); if(el)el.classList.toggle("err",inputErr[id]);
+  });
+  var chipErr={storeChips:"store",shootTypeChips:"shootTypes",
+    shichigosanChips:"shichigosanAges",visitTypeChips:"visitType",
+    repeaterCategoryChips:"repeaterShootCategory",referralChips:"referral",
+    photoUseChips:"photoUse",postcardChips:"postcard",todayMethodChips:"todayMethod"};
+  Object.keys(chipErr).forEach(function(id){
+    var el=$(id); if(el)el.classList.toggle("err",!!errors[chipErr[id]]);
+  });
+  /* ご来店についての不足は、アコーディオンを開いて見せる */
+  if(errors.visitType||errors.repeaterShootCategory||errors.referral||
+     errors.photoUse||errors.postcard){
+    var acc=$("visitAcc"); if(acc)acc.open=true;
+  }
 }
+function scrollToFirstError(){
+  var el=document.querySelector("#step"+step+" .error:not(.hidden)");
+  if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"center"});
+}
+/* 固定電話と保護者2（名前・ふりがな）以外はすべて必須。
+   条件付きの項目（七五三の年齢・出産予定日・その他の撮影内容・
+   リピーターの撮影区分・きっかけ）は、該当する選択をした時に必須になる */
 function validateStep(target){
   var errors={};
   if(target===0){
     if(!data.store)errors.store="撮影店舗を選んでください";
     if(data.store==="その他"&&!data.storeOther.trim())errors.store="店舗名を入力してください";
-    if(!data.customerSurname.trim()||!data.guardian1GivenName.trim())
-      errors.customerName="苗字と保護者1のお名前を入力してください";
+    if(!data.customerSurname.trim()||!data.surnameFurigana.trim()||
+       !data.guardian1GivenName.trim()||!data.guardian1Furigana.trim())
+      errors.customerName="苗字・保護者1のお名前と、それぞれのふりがなを入力してください";
     if(data.shootTypes.length===0)errors.shootTypes="撮影内容を1つ以上選んでください";
-    /* 任意項目（保護者2・電話番号・住所・きっかけ等）は空欄のまま進める */
+    if(data.shootTypes.indexOf("七五三")>=0&&data.shichigosanAges.length===0)
+      errors.shichigosanAges="七五三の年齢を選んでください";
+    if(data.shootTypes.indexOf("マタニティ")>=0&&!data.maternityDue)
+      errors.maternityDue="出産予定日を選んでください";
+    if(data.shootTypes.indexOf("その他")>=0&&!data.shootOther.trim())
+      errors.shootOther="その他の撮影内容を入力してください";
+    if(!data.postalCode.trim())errors.postalCode="郵便番号を入力してください";
+    if(!data.prefecture)errors.prefecture="都道府県を選んでください";
+    if(!data.address.trim())errors.address="住所を入力してください";
+    if(!data.mobile.trim())errors.mobile="携帯電話を入力してください";
+    if(!data.visitType)errors.visitType="ご来店区分を選んでください";
+    if(data.visitType==="リピーター"&&!data.repeaterShootCategory)
+      errors.repeaterShootCategory="リピーターの撮影区分を選んでください";
+    if(data.visitType==="ご新規"){
+      if(!data.referral)errors.referral="ご来店のきっかけを選んでください";
+      else if(data.referral==="その他"&&!data.referralOther.trim())
+        errors.referral="ご来店のきっかけをご記入ください";
+    }
+    if(!data.photoUse)errors.photoUse="写真の使用について選んでください";
+    if(!data.postcard)errors.postcard="キャンペーンのハガキについて選んでください";
   }
   if(target===1){
+    data.children.forEach(function(child,i){
+      if(!child.furigana.trim()||!child.name.trim()||!child.gender||!child.birthDate)
+        errors["child"+i]="お子様"+(i+1)+"のふりがな・お名前・性別・お誕生日をすべて入力してください";
+    });
     if(!data.agreed)errors.agreed="重要事項をご確認のうえ、チェックをお願いします";
     if(data.signature.length===0)errors.signature="サインをお願いします";
   }
   if(target===2){
     if(!data.shootDate)errors.shootDate="撮影日を選んでください";
+    if(!data.shootTime)errors.shootTime="撮影開始時間を選んでください";
+    if(!data.staffName.trim())errors.staffName="担当スタッフを入力してください";
+    var itemBad=data.priceItems.some(function(item){
+      return !item.label.trim()||!item.qty.trim()||parseAmount(item.qty)<=0||
+        !item.unitPrice.trim();
+    });
+    if(itemBad)errors.priceItems="料金明細の名称・数量・単価をすべて入力してください（単価は0円でも入力してください）";
+    if(!data.discountAmount.trim())
+      errors.discountAmount="値引き額を入力してください（ない場合は0）";
+    if(!data.todayAmount.trim())
+      errors.todayAmount="当日お支払額を入力してください（ない場合は0）";
+    if(!data.todayMethod)errors.todayMethod="当日のお支払い方法を選んでください";
+    if(!data.remarks.trim())errors.remarks="備考を入力してください（ない場合は「なし」）";
   }
   setErrors(errors);
   return Object.keys(errors).length===0;
@@ -4320,13 +4446,11 @@ function customerSubmit(){
   }
   if(!validateStep(0)){
     notice("入力が足りない項目があります。お客様情報の赤い表示をご確認ください。");
-    goToStep(0); return;
+    goToStep(0); scrollToFirstError(); return;
   }
   if(!validateStep(1)){
-    notice("了承チェックとサインをお願いします。");
-    var agree=$("agreeLabel");
-    if(agree&&agree.scrollIntoView)
-      agree.scrollIntoView({behavior:"smooth",block:"center"});
+    notice("入力が足りない項目があります。赤い表示をご確認ください。");
+    scrollToFirstError();
     return;
   }
   setErrors({});
@@ -5514,15 +5638,15 @@ function submitForm(){
   var wasConfirmed=draftStatus==="確定済み"; /* 確定済みは再送信で上書き更新 */
   if(!validateStep(0)){
     notice("入力が足りない項目があります。お客様情報の赤い表示をご確認ください。");
-    goToStep(0); return;
+    goToStep(0); scrollToFirstError(); return;
   }
   if(!validateStep(1)){
-    notice("了承チェックとサインをお願いします。");
-    goToStep(1); return;
+    notice("入力が足りない項目があります。お子様情報・サインの赤い表示をご確認ください。");
+    goToStep(1); scrollToFirstError(); return;
   }
   if(!validateStep(2)){
-    notice("撮影日を選んでください。");
-    goToStep(2); return;
+    notice("入力が足りない項目があります。スタッフ欄の赤い表示をご確認ください。");
+    goToStep(2); scrollToFirstError(); return;
   }
   submitting=true;
   showSubmitError("");
@@ -5751,10 +5875,9 @@ function syncInputsFromData(){
   $("remarks").value=data.remarks;
   $("agreed").checked=data.agreed;
   $("agreeLabel").classList.toggle("checked",data.agreed);
-  /* ご来店については入力がある件だけ開く。複製は普段閉じておく */
+  /* ご来店については必須項目なので開いた状態で表示する。複製は普段閉じておく */
   var visitAcc=$("visitAcc");
-  if(visitAcc)visitAcc.open=!!(data.visitType||data.repeaterShootCategory||
-    data.referral||data.referralOther||data.photoUse||data.postcard);
+  if(visitAcc)visitAcc.open=true;
   var issueCard=$("issueCard");
   if(issueCard)issueCard.open=false;
 }
@@ -5961,7 +6084,7 @@ function init(){
       if(step===0){
         if(!validateStep(0)){
           notice("入力が足りない項目があります。赤い表示をご確認ください。");
-          window.scrollTo({top:0,behavior:"smooth"});
+          scrollToFirstError();
           return;
         }
         setErrors({});
@@ -5972,7 +6095,7 @@ function init(){
     if(step<2){
       if(!validateStep(step)){
         notice("入力が足りない項目があります。赤い表示をご確認ください。");
-        window.scrollTo({top:0,behavior:"smooth"});
+        scrollToFirstError();
         return;
       }
       setErrors({});
