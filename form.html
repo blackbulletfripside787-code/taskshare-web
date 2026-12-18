@@ -369,22 +369,22 @@
         <h2 class="maru">保護者のお名前</h2>
         <div class="field">
           <div class="field-label">フリガナ<span class="badge opt">任意</span></div>
-          <input class="input" id="customerFurigana" aria-label="フリガナ" placeholder="例：カワナ シュウ" />
+          <input class="input" id="customerFurigana" aria-label="フリガナ" placeholder="例：ナカムラ タクミ" />
         </div>
         <div class="field">
           <div class="field-label">苗字・保護者のお名前<span class="badge req">必須</span></div>
           <div class="name-grid3">
             <div>
               <div class="sub-label">苗字</div>
-              <input class="input big" id="customerSurname" aria-label="苗字" placeholder="例：川名" autocomplete="family-name" />
+              <input class="input big" id="customerSurname" aria-label="苗字" placeholder="例：中村" autocomplete="family-name" />
             </div>
             <div>
               <div class="sub-label">保護者1（名前）</div>
-              <input class="input big" id="guardian1GivenName" aria-label="保護者1のお名前" placeholder="例：修右" autocomplete="given-name" />
+              <input class="input big" id="guardian1GivenName" aria-label="保護者1のお名前" placeholder="例：拓海" autocomplete="given-name" />
             </div>
             <div class="guardian2">
               <div class="sub-label">保護者2（名前）<span class="badge opt" style="margin-left:6px">任意</span></div>
-              <input class="input big" id="guardian2GivenName" aria-label="保護者2のお名前" placeholder="名前" />
+              <input class="input big" id="guardian2GivenName" aria-label="保護者2のお名前" placeholder="例：彩乃" />
             </div>
           </div>
           <p class="hint">苗字は共通です。保護者1・保護者2は名前だけご記入ください。</p>
@@ -418,7 +418,7 @@
         <div class="grid2 grid-postal">
           <div class="field">
             <div class="field-label">郵便番号<span class="badge opt">任意</span></div>
-            <input class="input" id="postalCode" aria-label="郵便番号" inputmode="numeric" placeholder="264-0021" autocomplete="postal-code" />
+            <input class="input" id="postalCode" aria-label="郵便番号" inputmode="numeric" placeholder="263-0043" autocomplete="postal-code" />
           </div>
           <div class="field">
             <div class="field-label">都道府県<span class="badge opt">任意</span></div>
@@ -427,7 +427,7 @@
         </div>
         <div class="field">
           <div class="field-label">住所（市区町村・番地）<span class="badge opt">任意</span></div>
-          <input class="input" id="address" aria-label="住所" placeholder="例：千葉市若葉区若松町902-26" autocomplete="street-address" />
+          <input class="input" id="address" aria-label="住所" placeholder="例：千葉市稲毛区小仲台3-12-5" autocomplete="street-address" />
         </div>
         <div class="field">
           <div class="field-label">建物名・部屋番号<span class="badge opt">任意</span></div>
@@ -537,7 +537,7 @@
         </div>
         <div class="field">
           <div class="field-label">担当スタッフ<span class="badge opt">任意</span></div>
-          <input class="input" id="staffName" aria-label="担当スタッフ" placeholder="例：川名" />
+          <input class="input" id="staffName" aria-label="担当スタッフ" placeholder="例：小林" />
         </div>
       </section>
       <section class="card staff-card">
@@ -1830,21 +1830,21 @@ function layoutMsg(msg){
 function sampleMergedData(){
   var d=JSON.parse(JSON.stringify(data));
   function fill(k,v){if(!String(d[k]||"").trim())d[k]=v;}
-  fill("shootTime","10:00"); fill("staffName","川名");
+  fill("shootTime","10:00"); fill("staffName","小林");
   if(!d.store){d.store="千葉中央店";}
-  fill("customerFurigana","カワナ シュウ"); fill("customerSurname","川名");
-  fill("guardian1GivenName","修右"); fill("guardian2GivenName","花子");
+  fill("customerFurigana","ナカムラ タクミ"); fill("customerSurname","中村");
+  fill("guardian1GivenName","拓海"); fill("guardian2GivenName","彩乃");
   if(!d.shootTypes.length){d.shootTypes=["七五三","家族写真"];d.shichigosanAges=["3歳"];}
-  fill("postalCode","264-0021"); fill("address","千葉市若葉区若松町902-26");
+  fill("postalCode","263-0043"); fill("address","千葉市稲毛区小仲台3-12-5");
   fill("building","○○マンション 101号室");
   fill("landline","043-000-0000"); fill("mobile","090-0000-0000");
   if(!d.visitType){d.visitType="ご新規";if(!d.referral)d.referral="ホームページ";}
   fill("photoUse","全員可能"); fill("postcard","可能");
   var kids=[
-    {furigana:"カワナ ハナ",romaji:"HANA KAWANA",name:"花",gender:"女",birthDate:"2023-04-01"},
-    {furigana:"カワナ ソラ",romaji:"SORA KAWANA",name:"空",gender:"男",birthDate:"2021-06-15"},
-    {furigana:"カワナ ユキ",romaji:"YUKI KAWANA",name:"雪",gender:"女",birthDate:"2025-01-20"},
-    {furigana:"カワナ リク",romaji:"RIKU KAWANA",name:"陸",gender:"男",birthDate:"2019-09-09"}
+    {furigana:"ナカムラ ハナ",romaji:"HANA NAKAMURA",name:"花",gender:"女",birthDate:"2023-04-01"},
+    {furigana:"ナカムラ ソラ",romaji:"SORA NAKAMURA",name:"空",gender:"男",birthDate:"2021-06-15"},
+    {furigana:"ナカムラ ユキ",romaji:"YUKI NAKAMURA",name:"雪",gender:"女",birthDate:"2025-01-20"},
+    {furigana:"ナカムラ リク",romaji:"RIKU NAKAMURA",name:"陸",gender:"男",birthDate:"2019-09-09"}
   ];
   while(d.children.length<4)d.children.push(emptyChild());
   d.children=d.children.slice(0,4).map(function(c,i){
