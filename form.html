@@ -52,7 +52,7 @@
   html[data-code-gate="1"] #codeGate{display:block!important}
   html[data-staff-home="1"] #formView{display:none!important}
   html[data-staff-home="1"] #staffHomeView{display:block!important}
-  html[data-staff-home="1"] #fab{display:none!important}
+  /* 改善リクエスト（名前・更新履歴）はホームからも開けるように出す */
   html[data-staff-home="1"] #staffTitleBar{display:none!important}
   :root{
     color-scheme: light dark;
@@ -742,6 +742,12 @@
   .dialog textarea{width:100%;resize:vertical;border:1px solid var(--border);background:var(--surface);
     border-radius:16px;padding:12px 16px;font-size:16px;outline:none}
   .dialog textarea:focus{border-color:var(--accent)}
+  /* 改善リクエスト：誰からの要望か分かるように名前を必須で受け取る */
+  .dialog .request-name-input{width:100%;min-height:52px;border:1px solid var(--border);
+    background:var(--surface);border-radius:16px;padding:12px 16px;font-size:16px;outline:none}
+  .dialog .request-name-input:focus{border-color:var(--accent);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+  .dialog .lbl .badge{margin-left:2px;vertical-align:2px}
   .attach-row{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
   .attach-btn{min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface);
     padding:8px 16px;font-size:14px;font-weight:600}
@@ -750,6 +756,42 @@
   .dialog-msg{margin-top:16px;font-size:14px;font-weight:600;color:var(--accent)}
   .dialog-submit{margin-top:20px;width:100%;min-height:56px;border:0;border-radius:16px;
     background:var(--accent);color:var(--on-accent);padding:12px 16px;font-size:16px;font-weight:700}
+  /* 改善リクエストの更新履歴：過去の要望と対応状況（新しい順） */
+  .request-history{margin-top:28px;border-top:1px solid var(--border);padding-top:20px}
+  .request-history-head{display:flex;align-items:center;gap:12px}
+  .request-history-head h3{flex:1;font-size:16px;margin:0}
+  .request-history-refresh{min-height:44px;border:1px solid var(--border);border-radius:999px;
+    background:var(--surface);padding:8px 16px;font-size:13px;font-weight:800;color:var(--accent)}
+  .request-history-note{margin:6px 0 0;font-size:12.5px;line-height:1.65;color:var(--dim)}
+  .request-history-list{display:flex;flex-direction:column;gap:10px;margin-top:14px;
+    max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;padding-right:2px}
+  .request-history-item{border:1px solid var(--border);background:var(--surface);
+    border-radius:16px;padding:12px 14px}
+  .request-history-item.is-question{border-color:color-mix(in srgb,var(--pink) 65%,transparent);
+    background:color-mix(in srgb,var(--pink) 8%,var(--surface))}
+  .request-history-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;
+    font-size:12px;font-weight:700;color:var(--dim);line-height:1.5}
+  .request-status{border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:800;
+    background:var(--surface-alt);color:var(--dim)}
+  .request-status.done{background:var(--accent);color:var(--on-accent)}
+  .request-status.working{background:var(--staff-bg);color:var(--staff);
+    border:1px solid color-mix(in srgb,var(--staff) 50%,transparent)}
+  .request-status.waiting{background:var(--pink);color:#fff}
+  .request-history-sender{color:var(--accent)}
+  .request-history-text{margin:8px 0 0;font-size:14px;line-height:1.7;
+    white-space:pre-wrap;overflow-wrap:anywhere}
+  .request-history-detail{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);
+    font-size:13px;line-height:1.7;color:var(--dim);white-space:pre-wrap;overflow-wrap:anywhere}
+  .request-history-detail .lbl2{font-weight:800;color:var(--accent)}
+  .request-history-detail a{color:var(--accent);font-weight:700}
+  .request-history-question{margin:8px 0 0;padding:10px 12px;border-radius:12px;
+    background:var(--surface);font-size:13.5px;line-height:1.7;white-space:pre-wrap;
+    overflow-wrap:anywhere}
+  .request-history-question .lbl2{font-weight:800;color:var(--pink)}
+  .request-history-msg{margin:14px 0 0;font-size:13.5px;font-weight:700;
+    line-height:1.7;color:var(--dim)}
+  .request-history-msg.error{color:var(--danger)}
   /* ---------- 使い方スライド（スタッフ用のみ）：画面イメージ中心 ---------- */
   .help-btn{
     display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border-radius:999px;
@@ -1862,7 +1904,11 @@
       <h2 class="maru">改善リクエスト</h2>
       <button type="button" class="close-btn" id="requestClose" aria-label="閉じる">×</button>
     </div>
-    <p class="lbl">対象</p>
+    <label class="lbl" for="requestName" style="display:block">お名前 <span class="badge req">必須</span></label>
+    <input type="text" class="request-name-input" id="requestName" maxlength="50"
+      autocomplete="name" placeholder="例：山田" />
+    <p class="hint">誰からの要望か分かるように、名前を入れてください。</p>
+    <p class="lbl" style="margin-top:20px">対象</p>
     <div class="chips" role="group" aria-label="対象" id="requestTargetChips"></div>
     <label class="lbl" for="requestText" style="display:block;margin-top:20px">要望・気づいたこと</label>
     <textarea id="requestText" rows="4" placeholder="例：お子様情報で、年齢の表示をもっと大きくしてほしい"></textarea>
@@ -1874,6 +1920,15 @@
     </div>
     <p class="dialog-msg hidden" id="requestMessage" role="status"></p>
     <button type="button" class="dialog-submit" id="requestSubmit" disabled>要望を送信する</button>
+    <section class="request-history" aria-label="更新履歴">
+      <div class="request-history-head">
+        <h3 class="maru">更新履歴</h3>
+        <button type="button" class="request-history-refresh" id="requestHistoryRefresh">更新する</button>
+      </div>
+      <p class="request-history-note">今までの要望と、対応が終わったかどうかです（新しい順）。</p>
+      <p class="request-history-msg" id="requestHistoryMsg" role="status">読み込んでいます…</p>
+      <div class="request-history-list" id="requestHistoryList"></div>
+    </section>
   </div>
 </div>
 
@@ -6155,8 +6210,138 @@ function setRequestMessage(msg){
   el.classList.toggle("hidden",!msg);
 }
 function updateRequestSubmit(){
-  $("requestSubmit").disabled=requestSending||!$("requestText").value.trim();
+  /* 名前が無いと誰からの要望か分からないので、名前と要望の両方が入るまで送れない */
+  $("requestSubmit").disabled=requestSending||
+    !$("requestName").value.trim()||!$("requestText").value.trim();
   $("requestSubmit").textContent=requestSending?"送信中…":"要望を送信する";
+}
+/* 更新履歴：シートにたまった要望と対応状況を新しい順に表示する */
+var requestHistoryLoading=false;
+function requestHistoryEl(tag,className,text){
+  var el=document.createElement(tag);
+  if(className)el.className=className;
+  if(text!=null)el.textContent=text;
+  return el;
+}
+function appendRequestDetail(parent,detail){
+  var text=String(detail||"").trim();
+  if(!text)return;
+  var box=requestHistoryEl("p","request-history-detail");
+  box.appendChild(requestHistoryEl("span","lbl2","対応："));
+  if(/^https?:\/\/\S+$/.test(text)){
+    var only=document.createElement("a");
+    only.href=text; only.target="_blank"; only.rel="noopener";
+    only.textContent="対応ページを開く";
+    box.appendChild(only);
+  }else{
+    var parts=text.split(/(https?:\/\/[^\s]+)/g);
+    parts.forEach(function(part){
+      if(/^https?:\/\//.test(part)){
+        var a=document.createElement("a");
+        a.href=part; a.target="_blank"; a.rel="noopener"; a.textContent=part;
+        box.appendChild(a);
+      }else if(part){
+        box.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+  parent.appendChild(box);
+}
+function formatRequestDate(ms){
+  var d=new Date(Number(ms)||0);
+  if(!ms||isNaN(d.getTime()))return "";
+  var p=function(n){return (n<10?"0":"")+n;};
+  return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+
+    " "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function renderRequestHistory(rows){
+  var list=$("requestHistoryList"),msg=$("requestHistoryMsg");
+  list.textContent="";
+  if(!rows.length){
+    msg.textContent="まだ要望の履歴はありません。";
+    msg.className="request-history-msg";
+    return;
+  }
+  msg.textContent="";
+  msg.className="request-history-msg hidden";
+  rows.forEach(function(row){
+    var status=String(row.status||"未対応");
+    var item=requestHistoryEl("article","request-history-item"+
+      (status==="質問中"?" is-question":""));
+    var meta=requestHistoryEl("div","request-history-meta");
+    var statusClass=status==="完了"?"done":
+      (status==="対応中"?"working":
+      ((status==="質問中"||status==="未対応")?"waiting":""));
+    meta.appendChild(requestHistoryEl("span",
+      "request-status"+(statusClass?" "+statusClass:""),status));
+    var dateText=formatRequestDate(row.date);
+    if(dateText)meta.appendChild(requestHistoryEl("span","",dateText));
+    if(row.version)meta.appendChild(requestHistoryEl("span","",String(row.version)));
+    if(row.target&&row.target!=="全て")
+      meta.appendChild(requestHistoryEl("span","",String(row.target)));
+    /* 名前は sender 欄か、内容の先頭の【名前：…】から取る */
+    var text=String(row.text||"");
+    var sender=String(row.sender||"").trim();
+    var nameMatch=text.match(/^【名前：([^】]+)】\n?/);
+    if(nameMatch){
+      if(!sender)sender=nameMatch[1].trim();
+      text=text.slice(nameMatch[0].length);
+    }
+    if(sender)meta.appendChild(requestHistoryEl("span",
+      "request-history-sender",sender+"さん"));
+    item.appendChild(meta);
+    if(text.trim())
+      item.appendChild(requestHistoryEl("p","request-history-text",text.trim()));
+    if(status==="質問中"&&row.question){
+      var q=requestHistoryEl("p","request-history-question");
+      q.appendChild(requestHistoryEl("span","lbl2","質問："));
+      q.appendChild(document.createTextNode(String(row.question)));
+      if(row.options&&row.options.length)
+        q.appendChild(document.createTextNode("\n選択肢："+row.options.join(" / ")));
+      item.appendChild(q);
+    }
+    if(row.answer){
+      var ans=requestHistoryEl("p","request-history-detail");
+      ans.appendChild(requestHistoryEl("span","lbl2","回答："));
+      ans.appendChild(document.createTextNode(String(row.answer)));
+      item.appendChild(ans);
+    }
+    appendRequestDetail(item,row.detail);
+    if(row.image&&/^https?:\/\//.test(String(row.image))){
+      var imgBox=requestHistoryEl("p","request-history-detail");
+      var imgLink=document.createElement("a");
+      imgLink.href=String(row.image); imgLink.target="_blank"; imgLink.rel="noopener";
+      imgLink.textContent="添付画像を見る";
+      imgBox.appendChild(imgLink);
+      item.appendChild(imgBox);
+    }
+    list.appendChild(item);
+  });
+}
+function loadRequestHistory(){
+  if(requestHistoryLoading)return;
+  requestHistoryLoading=true;
+  var msg=$("requestHistoryMsg");
+  if(!$("requestHistoryList").children.length){
+    msg.textContent="読み込んでいます…";
+    msg.className="request-history-msg";
+  }
+  fetch(REQUEST_URL+"?app="+encodeURIComponent(REQUEST_APP),{cache:"no-store"})
+    .then(function(res){
+      if(!res.ok)throw new Error("HTTP "+res.status);
+      return res.json();
+    }).then(function(j){
+      if(!j||j.ok===false||!Array.isArray(j.rows))throw new Error("bad response");
+      var rows=j.rows.slice().sort(function(a,b){
+        return (Number(b.date)||0)-(Number(a.date)||0);
+      });
+      renderRequestHistory(rows);
+    }).catch(function(){
+      if(!$("requestHistoryList").children.length){
+        msg.textContent="更新履歴を読み込めませんでした。「更新する」を押してもう一度お試しください。";
+        msg.className="request-history-msg error";
+      }
+    }).then(function(){requestHistoryLoading=false;});
 }
 function fileToJpegBase64(file){
   return new Promise(function(resolve,reject){
@@ -6203,7 +6388,9 @@ function initFab(){
     if(!moved){
       setRequestMessage("");
       renderRequestTargets();
+      updateRequestSubmit();
       $("requestDialog").classList.remove("hidden");
+      loadRequestHistory();
     }
   });
   fab.addEventListener("pointercancel",function(){drag=null;});
@@ -6212,6 +6399,8 @@ function initFab(){
   $("requestDialog").addEventListener("click",function(e){
     if(e.target===$("requestDialog"))$("requestDialog").classList.add("hidden");
   });
+  $("requestHistoryRefresh").addEventListener("click",loadRequestHistory);
+  $("requestName").addEventListener("input",updateRequestSubmit);
   $("requestText").addEventListener("input",updateRequestSubmit);
   $("requestAttachBtn").addEventListener("click",function(){$("requestImageInput").click();});
   $("requestImageInput").addEventListener("change",function(e){
@@ -6233,10 +6422,19 @@ function initFab(){
     $("requestImageRemove").classList.add("hidden");
   });
   $("requestSubmit").addEventListener("click",function(){
+    var name=$("requestName").value.trim();
     var text=$("requestText").value.trim();
+    if(!name){
+      setRequestMessage("お名前を入れてください。");
+      $("requestName").focus();
+      return;
+    }
     if(!text||requestSending)return;
     requestSending=true; updateRequestSubmit();
-    var payload={app:REQUEST_APP,target:requestTarget||"全て",text:text};
+    /* sender はシートの名前欄（M列）へ。内容の先頭にも名前を付けて、
+       一覧で見たときに誰からの要望かすぐ分かるようにする */
+    var payload={app:REQUEST_APP,target:requestTarget||"全て",sender:name,
+      text:"【名前："+name+"】\n"+text};
     if(requestImageBase64)payload.image=requestImageBase64;
     fetch(REQUEST_URL,{
       method:"POST",
@@ -6251,12 +6449,14 @@ function initFab(){
       try{var j=JSON.parse(body); if(j&&j.ok===false)ok=false;}catch(_){}
       if(!ok)throw new Error("rejected");
       requestSending=false;
+      /* 名前は残しておく（続けて送るときに入れ直さなくて済む） */
       $("requestText").value="";
       requestImageBase64=null;
       $("requestImagePreview").classList.add("hidden");
       $("requestImageRemove").classList.add("hidden");
       setRequestMessage("要望を送信しました。ありがとうございます。");
       updateRequestSubmit();
+      loadRequestHistory();
     }).catch(function(){
       requestSending=false; updateRequestSubmit();
       setRequestMessage("送信に失敗しました。もう一度お試しください。");
