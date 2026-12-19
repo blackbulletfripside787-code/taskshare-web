@@ -1634,7 +1634,7 @@
             <span class="amt" id="subtotalVal">¥0</span>
           </div>
           <div class="total-line discount-line">
-            <label for="discountAmount">値引き（全体から）<span class="badge req" style="margin-left:8px">必須</span></label>
+            <label for="discountAmount">値引き（全体から）<span class="badge opt" style="margin-left:8px">任意</span></label>
             <span class="discount-input-wrap">
               <span aria-hidden="true">− ¥</span>
               <input class="input" id="discountAmount" aria-label="値引き額（全体から）" inputmode="numeric" placeholder="0" />
@@ -1651,12 +1651,12 @@
       <section class="card staff-card">
         <h2 class="maru">お支払い</h2>
         <div class="field">
-          <div class="field-label">当日お支払額（円）<span class="badge req">必須</span></div>
+          <div class="field-label">当日お支払額（円）<span class="badge opt">任意</span></div>
           <input class="input right big" id="todayAmount" aria-label="当日お支払額" inputmode="numeric" placeholder="0" />
           <p class="error hidden" data-error="todayAmount"></p>
         </div>
         <div class="field">
-          <div class="field-label">当日のお支払い方法<span class="badge req">必須</span></div>
+          <div class="field-label">当日のお支払い方法<span class="badge opt">任意</span></div>
           <div class="chips" role="group" aria-label="当日のお支払い方法" id="todayMethodChips"></div>
           <p class="error hidden" data-error="todayMethod"></p>
         </div>
@@ -2928,7 +2928,7 @@ function updateTotals(){
   }else dwarn.classList.add("hidden");
   var pay=parseAmount(data.todayAmount);
   var warn=$("payWarn");
-  if(total!==0&&pay!==total){
+  if(String(data.todayAmount||"").trim()&&total!==0&&pay!==total){
     warn.textContent="当日お支払額（¥"+formatYen(pay)+"）が、料金合計（¥"+formatYen(total)+"）と異なっています。";
     warn.classList.remove("hidden");
   }else warn.classList.add("hidden");
@@ -3256,7 +3256,9 @@ function scrollToFirstError(){
   var el=document.querySelector("#step"+step+" .error:not(.hidden)");
   if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"center"});
 }
-/* 固定電話と保護者2（名前・ふりがな）以外はすべて必須。
+/* 固定電話・保護者2（名前・ふりがな）・お客様備考と、
+   スタッフ欄の値引きから下（値引き・当日お支払額・当日のお支払い方法・備考）
+   以外はすべて必須。
    条件付きの項目（七五三の年齢・出産予定日・その他の撮影内容・
    リピーターの撮影区分・きっかけ）は、該当する選択をした時に必須になる。
    例外：お客様備考（任意）にイレギュラーな事情が書いてある時は、
@@ -3319,11 +3321,8 @@ function validateStep(target,opts){
         !item.unitPrice.trim();
     });
     if(itemBad)errors.priceItems="料金明細の名称・数量・単価をすべて入力してください（単価は0円でも入力してください）";
-    if(!data.discountAmount.trim())
-      errors.discountAmount="値引き額を入力してください（ない場合は0）";
-    if(!data.todayAmount.trim())
-      errors.todayAmount="当日お支払額を入力してください（ない場合は0）";
-    if(!data.todayMethod)errors.todayMethod="当日のお支払い方法を選んでください";
+    /* 値引きから下（値引き・当日お支払額・当日のお支払い方法・備考）は任意。
+       空欄のまま送信できる（値引き・当日お支払額の空欄は0として扱う） */
   }
   setErrors(errors);
   return Object.keys(errors).length===0;
