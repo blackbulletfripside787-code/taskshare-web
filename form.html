@@ -1203,6 +1203,39 @@
   .live-preview .lp-open{cursor:grab}
   .live-preview .lp-min{cursor:pointer}
   .lp-grip{flex-shrink:0;display:flex;color:var(--dim)}
+
+  /* ---------- iPhone（iOS Safari）向けのフォールバック ---------- */
+  html{-webkit-text-size-adjust:100%;scroll-padding-top:96px;scroll-padding-bottom:120px}
+  .input{min-width:0}
+  input[type="date"].input{min-height:44px}
+  /* 入力欄フォーカス時の自動ズーム防止：すべての入力欄を16px以上にする */
+  .draft-memo-row .input,.link-row .input,.le-import textarea{font-size:16px}
+  /* dvh未対応の古いiOSでも高さが崩れないよう vh を先に書く */
+  .sig-dialog{height:100vh;height:100dvh}
+  .live-preview-dialog{height:100vh;height:100dvh}
+  .customer-qr-body{max-height:92vh;max-height:92dvh}
+  .dialog{max-height:92vh;max-height:92dvh}
+  .lp-stage canvas{width:min(100vw,calc((100vh - 148px)*0.7071));
+    width:min(100vw,calc((100dvh - 148px)*0.7071))}
+  /* color-mix未対応の古いiOSでは、背景・枠線が消えないよう単色に落とす */
+  @supports not (aspect-ratio:3/2){
+    #sigPadCanvas{height:56vw;max-height:100%}
+  }
+  @supports not (color:color-mix(in srgb,red 50%,transparent)){
+    nav.top,nav.bottom{background:var(--bg)}
+    .staff-title-bar{background:var(--surface);border-color:var(--accent)}
+    .staff-tab-row{background:var(--surface-alt)}
+    .card.staff-card,.staff-banner,.plan-result{border-color:var(--staff)}
+    .add-btn{border-color:var(--accent)}
+    .add-btn.staff-add{border-color:var(--staff)}
+    .customer-qr-code,.issued-code{border-color:var(--accent)}
+    .sig-tap,#sigPadCanvas{border-color:var(--accent)}
+    .le-tag{background:var(--accent)}
+    .lock-badge{background:var(--surface)}
+    .customer-qr-lock{background:var(--surface);border-color:var(--danger)}
+    .draft-item:hover{border-color:var(--accent)}
+    .input:focus{border-color:var(--accent)}
+  }
 </style>
 </head>
 <body>
@@ -1629,8 +1662,8 @@
         </div>
         <p class="warn hidden" id="payWarn"></p>
         <div class="field">
-          <div class="field-label">備考<span class="badge req">必須</span></div>
-          <textarea class="input" id="remarks" aria-label="備考" rows="3" placeholder="備考をご記入ください（ない場合は「なし」）"></textarea>
+          <div class="field-label">備考<span class="badge opt">任意</span></div>
+          <textarea class="input" id="remarks" aria-label="備考" rows="3" placeholder="備考があればご記入ください"></textarea>
           <p class="error hidden" data-error="remarks"></p>
         </div>
       </section>
@@ -2504,9 +2537,9 @@ function clearDraft(){
   if(banner)banner.classList.add("hidden");
 }
 function saveDraft(){
-  /* サーバー下書き（?id=付き）の編集中は、この端末の下書きを上書きしない。
-     お客様用ページでは下書き表示を出さないため、この端末への自動保存もしない
-     （お客様の入力は送信時に同じ下書きIDへ保存され、スタッフ用ページとリンクする）。 */
+  /* サーバー下書きの編集中は、この端末の下書きを上書きしない。
+     お客様の入力は途中から同じ下書きIDへサーバー自動保存されるため、
+     この端末への自動保存はしない（スタッフの未発行の入力だけ端末に残す）。 */
   if(draftSubmitted||draftId||isCustomerMode)return;
   if(!isMeaningfulDraft(data)){
     if(lastDraftSnapshot!==null)clearDraft();
@@ -3291,7 +3324,6 @@ function validateStep(target,opts){
     if(!data.todayAmount.trim())
       errors.todayAmount="当日お支払額を入力してください（ない場合は0）";
     if(!data.todayMethod)errors.todayMethod="当日のお支払い方法を選んでください";
-    if(!data.remarks.trim())errors.remarks="備考を入力してください（ない場合は「なし」）";
   }
   setErrors(errors);
   return Object.keys(errors).length===0;
@@ -3362,7 +3394,7 @@ function closeSigDialog(commit){
   $("sigDialog").classList.add("hidden");
   document.documentElement.style.overflow="";
   drawSignature();
-  if(commit)scheduleLivePreview();
+  if(commit){scheduleLivePreview();scheduleServerAutosave(600);}
   try{$("sigTap").focus({preventScroll:true});}catch(_){}
 }
 function signatureDataUrl(){
@@ -4348,7 +4380,10 @@ function setCustomerQrAccordion(open){
    全文はアコーディオン（ポップアップ）の一番上に折り返して出す */
 function updateStaffTitleBar(){
   var bar=$("staffTitleBar"); if(!bar)return;
-  if(isCustomerMode){bar.classList.add("hidden");return;}
+  /* :has未対応の古いiOSでも、申込書を開いていない時はタイトルバーを出さない */
+  if(isCustomerMode||$("formView").classList.contains("hidden")){
+    bar.classList.add("hidden");return;
+  }
   var memo=String(data.staffMemo||"").trim();
   var name=customerFullName();
   /* 何も入っていない新規の間は、初期値の撮影日だけを出さず「新規申込書」と表示する */
@@ -4454,10 +4489,11 @@ function unlockCurrentDraft(){
   var snapshot=JSON.stringify(data);
   serverSaving=true;
   renderCustomerQrPanel(); updateModeBanner();
-  saveServerDraft(draftStatus||"お客様入力待ち").then(function(id){
+  enqueueServerSave(function(){
+    return saveDraftWithMerge(draftStatus||"お客様入力待ち",{preserveStatus:true});
+  }).then(function(result){
     serverSaving=false;
-    draftId=id; draftLoadState="loaded";
-    markServerSavedSnapshot();
+    draftId=result.id; draftLoadState="loaded";
     renderCustomerQrPanel(); updateModeBanner();
     notice("ロックを解除しました。受付番号 "+data.receptionCode+" は"+
       codeValidUntilLabel(data.receptionCodeIssuedAt,data.receptionCodeUnlockedAt)+
@@ -4564,27 +4600,328 @@ function postServerDraft(id,status,draftData){
 function saveServerDraft(status){
   return postServerDraft(draftId,status,data);
 }
-/* ---------- サーバー下書き自動保存（手動の保存ボタンは置かない） ----------
-   スタッフが開いている下書き（受付番号発行済み／下書きIDあり）は、
-   入力のたびに少し待ってからサーバーへ自動保存する。
-   確定済みだけは自動保存しない（修正は再送信で上書き更新する）。
-   お客様モードでは自動保存しない（「入力完了」で保存される）。 */
+/* ---------- リアルタイム連動（入力途中の自動保存＋開いている画面への反映） ----------
+   お客様・スタッフのどちらが入力しても、約1.2秒のデバウンスで同じ下書きへ
+   自動保存し、相手が開いている画面は約4秒ごとに取り直してその場で反映する。
+   下書き一覧は従来通り5秒ごとの自動更新で名前・撮影日時などが反映される。
+
+   同時編集で上書きし合わないための仕組み（3方向マージ）：
+   - lastSyncedData … 最後にサーバーと一致していた内容（読み込み時／保存成功時／
+     取り直し時に更新する基準）
+   - 保存の直前・取り直しのたびに最新の下書きを取得し、項目ごとに
+     「自分だけ変えた→自分の値」「相手だけ変えた→相手の値」でマージする。
+   - 両方が同じ項目を変えていた場合は担当で決める：
+     お客様担当＝保護者名・ふりがな・撮影内容・住所・電話・来店区分・きっかけ・
+       写真使用・ハガキ・お子様情報・お客様備考・重要事項チェック・サイン
+     スタッフ担当＝撮影日時・担当スタッフ・料金明細・値引き・当日支払・
+       スタッフ備考・スタッフメモ・受付番号関連
+     店舗（共有項目）は直近に変更した側（保存する側／手元で変えた側）を優先する。
+   - 最新取得に失敗した自動保存は上書きせず、後で自動再試行する。
+   - 途中保存では状態を「お客様入力待ち」のままにし（既に「お客様入力済み」なら
+     そのまま維持）、スタッフ側ポップアップは入力完了／サイン完了で状態が
+     変わった時だけ出す。確定済みの件は途中保存で巻き戻さない。 */
+var CUSTOMER_OWNED_FIELDS={customerFurigana:1,surnameFurigana:1,guardian1Furigana:1,
+  guardian2Furigana:1,customerSurname:1,guardian1GivenName:1,guardian2GivenName:1,
+  shootTypes:1,shichigosanAges:1,maternityDue:1,shootOther:1,postalCode:1,
+  prefecture:1,address:1,building:1,landline:1,mobile:1,visitType:1,
+  repeaterShootCategory:1,referral:1,referralOther:1,photoUse:1,postcard:1,
+  children:1,customerRemarks:1,agreed:1,signature:1};
+var SHARED_FIELDS={store:1,storeOther:1};
 var serverAutosaveTimer=null;
 var serverAutosaveRetryTimer=null;
 var serverAutosaveInFlight=false;
 var lastServerSnapshot=null;
+var lastSyncedData=null; /* 最後にサーバーと一致していた内容（マージの基準） */
+var customerCreatedDraft=false; /* 受付番号なし新規入力で途中保存から作った件か */
+function cloneData(d){return JSON.parse(JSON.stringify(d));}
+function fieldEq(a,b){return JSON.stringify(a)===JSON.stringify(b);}
 function setAutosaveStatusText(text){
   var el=$("draftStatus"); if(!el||isCustomerMode)return;
   el.textContent=text||"";
   el.classList.toggle("hidden",!text);
 }
-function markServerSavedSnapshot(){lastServerSnapshot=JSON.stringify(data);}
+function markServerSavedSnapshot(){
+  lastServerSnapshot=JSON.stringify(data);
+  lastSyncedData=cloneData(data);
+}
+/* 3方向マージ：base=最後に一致していた内容、local=手元の入力、remote=サーバー最新。
+   role は手元側の担当（"customer" / "staff"） */
+function mergeDraftData(base,local,remote,role){
+  var out={},keys=Object.keys(emptyForm());
+  keys.forEach(function(k){
+    var b=base?base[k]:remote[k],l=local[k],r=remote[k];
+    if(fieldEq(l,r))out[k]=cloneData(l);
+    else if(fieldEq(l,b))out[k]=cloneData(r);       /* 相手だけ変えた */
+    else if(fieldEq(r,b))out[k]=cloneData(l);       /* 自分だけ変えた */
+    else if(SHARED_FIELDS[k])out[k]=cloneData(l);   /* 店舗は直近の変更側 */
+    else{
+      var owner=CUSTOMER_OWNED_FIELDS[k]?"customer":"staff";
+      out[k]=cloneData(role===owner?l:r);           /* 両方変えたら担当側 */
+    }
+  });
+  return out;
+}
+/* 同時保存の巻き戻し防止：相手が古い内容で保存して、直前に自分が保存した項目が
+   保存前の値へ戻っていた場合は、自分の値を保って再保存する
+   （全体保存の受付側では、取得〜保存の間に相手の保存が挟まると起こり得る） */
+var lastOwnSave=null; /* {at,before,after} */
+function applyRevertGuard(merged,local,remote){
+  if(!lastOwnSave||Date.now()-lastOwnSave.at>20000)return merged;
+  Object.keys(merged).forEach(function(k){
+    if(fieldEq(local[k],lastOwnSave.after[k])&&
+       fieldEq(remote[k],lastOwnSave.before[k])&&
+       !fieldEq(local[k],remote[k]))
+      merged[k]=cloneData(local[k]);
+  });
+  return merged;
+}
+function changedFieldKeys(before,after){
+  return Object.keys(emptyForm()).filter(function(k){
+    return !fieldEq(before[k],after[k]);
+  });
+}
+/* 最新の下書きを取得する。お客様用ページでは ?id= を使わず受付番号照合（?code=）で取り、
+   返ってきたIDが開いている件と一致する場合だけ使う（番号の重なりで別件を掴まない） */
+function fetchLatestDraft(){
+  if(!draftId)return Promise.resolve(null);
+  var idAtStart=String(draftId);
+  if(isCustomerPage){
+    var code=normalizeReceptionCode(data.receptionCode);
+    if(!code)return Promise.reject(new Error("受付番号が分からないため最新内容を取得できませんでした。"));
+    return findDraftByReceptionCode(code).then(function(found){
+      if(!found||found.locked||!found.draft||String(found.id)!==idAtStart)
+        throw new Error("最新の下書きを取得できませんでした。");
+      return {id:idAtStart,status:String(found.status||""),
+              data:normalizeFormData(found.draft)};
+    });
+  }
+  return gasFetchJson(staffDraftUrl(idAtStart),{method:"GET"})
+  .then(function(parsed){
+    if(!parsed.draft||typeof parsed.draft!=="object")
+      throw new Error("下書きが見つかりませんでした。");
+    return {id:idAtStart,status:String(parsed.status||""),
+            data:normalizeFormData(parsed.draft)};
+  });
+}
+/* 保存は直列化する（自動保存・入力完了・確定・ロック解除が重なって
+   古い内容が後から上書きしないように） */
+var serverSaveChain=Promise.resolve();
+function enqueueServerSave(task){
+  var run=serverSaveChain.then(task,task);
+  serverSaveChain=run.then(function(){},function(){});
+  return run;
+}
+/* 最新を取り込んでマージしてから保存する。
+   desiredStatus … 保存したい状態。opts.autosave の途中保存では
+   「お客様入力待ち」のまま（既に入力済みなら入力済みを維持）。
+   opts.preserveStatus ではサーバー側の最新状態をそのまま保つ（ロック解除など）。
+   確定済みの件を途中保存・入力完了で巻き戻そうとした場合は
+   err.confirmed=true で失敗させる（確定送信＝desiredStatusが確定済みの時だけ上書き可） */
+function saveDraftWithMerge(desiredStatus,opts){
+  opts=opts||{};
+  var dataRef=data,localAtStart=cloneData(data);
+  var baseAtStart=lastSyncedData?cloneData(lastSyncedData):null;
+  var role=isCustomerMode?"customer":"staff";
+  var idAtStart=draftId;
+  return fetchLatestDraft().then(function(latest){
+    var remoteStatus=latest?latest.status:"";
+    if(remoteStatus==="確定済み"&&desiredStatus!=="確定済み"){
+      if(data===dataRef){
+        draftStatus="確定済み";
+        updateModeBanner(); renderBottomSubmit(); renderCustomerQrPanel();
+      }
+      var err=new Error("この申込書は確定済みです。");
+      err.confirmed=true;
+      throw err;
+    }
+    var finalStatus;
+    if(opts.preserveStatus)finalStatus=remoteStatus||desiredStatus;
+    else if(opts.autosave)
+      finalStatus=(desiredStatus==="お客様入力済み"||remoteStatus==="お客様入力済み")
+        ?"お客様入力済み":"お客様入力待ち";
+    else finalStatus=desiredStatus;
+    var merged=latest
+      ?mergeDraftData(lastSyncedData,localAtStart,latest.data,role)
+      :cloneData(localAtStart);
+    if(role==="customer"&&latest){
+      Object.keys(merged).forEach(function(k){
+        if(!CUSTOMER_OWNED_FIELDS[k]&&!SHARED_FIELDS[k])
+          merged[k]=cloneData(latest.data[k]);
+      });
+    }
+    if(latest)merged=applyRevertGuard(merged,localAtStart,latest.data);
+    return postServerDraft(idAtStart,finalStatus,merged).then(function(id){
+      if(data===dataRef&&baseAtStart)
+        lastOwnSave={at:Date.now(),before:baseAtStart,after:cloneData(merged)};
+      if(data===dataRef){
+        /* 保存中に手元で更に入力された項目は残し、それ以外は
+           マージ結果（相手の最新入力を含む）を画面へ反映する */
+        var before=cloneData(data);
+        Object.keys(emptyForm()).forEach(function(k){
+          if(fieldEq(data[k],localAtStart[k]))data[k]=cloneData(merged[k]);
+        });
+        draftId=id; draftStatus=finalStatus; draftLoadState="loaded";
+        lastSyncedData=cloneData(merged);
+        lastServerSnapshot=JSON.stringify(merged);
+        var changed=changedFieldKeys(before,data);
+        if(changed.length)refreshAfterRemoteChange(changed,false);
+        if(JSON.stringify(data)!==JSON.stringify(merged))
+          scheduleServerAutosave(600); /* 保存中の追加入力を続けて保存する */
+      }
+      return {id:id,status:finalStatus};
+    });
+  });
+}
+/* 相手の入力を画面へ反映する。表示ステップ・スクロール位置・フォーカス中の
+   入力（カーソル位置含む）を壊さない */
+function refreshAfterRemoteChange(changedKeys,showNotice){
+  var active=document.activeElement;
+  var focusInfo=null;
+  if(active&&active!==document.body){
+    focusInfo={id:active.id||"",
+      child:active.getAttribute?active.getAttribute("data-child"):null,
+      item:active.getAttribute?active.getAttribute("data-item"):null,
+      key:active.getAttribute?active.getAttribute("data-key"):null,
+      chipParent:(active.classList&&active.classList.contains("chip")&&active.parentNode)
+        ?active.parentNode.id:"",
+      chipText:(active.classList&&active.classList.contains("chip"))
+        ?active.textContent.replace(/^✓\s*/,""):"",
+      selStart:(typeof active.selectionStart==="number")?active.selectionStart:null,
+      selEnd:(typeof active.selectionEnd==="number")?active.selectionEnd:null};
+  }
+  var scrollY=window.scrollY;
+  var has=function(k){return changedKeys.indexOf(k)>=0;};
+  /* テキスト欄は変わった項目だけ書き換える。フォーカス中の欄も相手の最新値に
+     合わせる（担当外の項目を古い表示のまま打ち続けて上書きしないため）が、
+     フォーカスとカーソル位置はそのまま保つ */
+  ["shootDate","storeOther","staffName","staffMemo","surnameFurigana",
+   "guardian1Furigana","guardian2Furigana","customerSurname","guardian1GivenName",
+   "guardian2GivenName","maternityDue","shootOther","postalCode","prefecture",
+   "address","mobile","landline","referralOther","discountAmount","todayAmount",
+   "customerRemarks","remarks"].forEach(function(k){
+    if(!has(k))return;
+    var el=$(k);
+    if(el&&el.value!==data[k]){
+      el.value=data[k];
+      if(el===active&&focusInfo&&focusInfo.selStart!=null&&el.setSelectionRange){
+        try{el.setSelectionRange(
+          Math.min(focusInfo.selStart,el.value.length),
+          Math.min(focusInfo.selEnd,el.value.length));}catch(_){}
+      }
+    }
+  });
+  if(has("shootTime"))updateTimeButton();
+  if(["store","shootTypes","shichigosanAges","visitType","repeaterShootCategory",
+      "referral","photoUse","postcard"].some(has))refreshStep0();
+  if(has("todayMethod"))refreshStep2();
+  if(has("children")||has("shootDate"))renderChildren();
+  if(has("priceItems"))renderItems();
+  if(has("priceItems")||has("discountAmount")||has("todayAmount"))updateTotals();
+  if(has("agreed")){
+    var agreedEl=$("agreed");
+    if(agreedEl)agreedEl.checked=data.agreed;
+    $("agreeLabel").classList.toggle("checked",data.agreed);
+  }
+  if(has("signature"))drawSignature();
+  renderCustomerQrPanel();
+  updateModeBanner();
+  renderBottomSubmit();
+  if(!$("customerDoneView").classList.contains("hidden"))
+    renderSummary($("customerDoneList"),false);
+  scheduleLivePreview();
+  /* 再描画でフォーカスが外れた場合は、同じ欄へ戻す */
+  if(focusInfo&&(!document.activeElement||document.activeElement===document.body)){
+    var target=null;
+    if(focusInfo.child!=null)
+      target=document.querySelector('[data-child="'+focusInfo.child+
+        '"][data-key="'+focusInfo.key+'"]');
+    else if(focusInfo.item!=null)
+      target=document.querySelector('[data-item="'+focusInfo.item+
+        '"][data-key="'+focusInfo.key+'"]');
+    else if(focusInfo.chipParent){
+      var chips=$(focusInfo.chipParent);
+      if(chips)chips.querySelectorAll(".chip").forEach(function(c){
+        if(c.textContent.replace(/^✓\s*/,"")===focusInfo.chipText)target=c;
+      });
+    }
+    else if(focusInfo.id)target=$(focusInfo.id);
+    if(target&&target.focus){
+      try{target.focus({preventScroll:true});}catch(_){target.focus();}
+      if(focusInfo.selStart!=null&&target.setSelectionRange){
+        try{target.setSelectionRange(focusInfo.selStart,focusInfo.selEnd);}catch(_){}
+      }
+    }
+  }
+  if(Math.abs(window.scrollY-scrollY)>2)window.scrollTo(0,scrollY);
+  if(showNotice&&!isCustomerMode){
+    var now=new Date();
+    setAutosaveStatusText("お客様の入力を反映しました（"+
+      String(now.getHours()).padStart(2,"0")+":"+
+      String(now.getMinutes()).padStart(2,"0")+":"+
+      String(now.getSeconds()).padStart(2,"0")+"）");
+  }
+}
+/* 開いている申込書を約4秒ごとに取り直し、相手の入力途中をその場で反映する */
+var openDraftPollFetching=false;
+function pollOpenDraft(){
+  if(!draftId||draftLoadState!=="loaded"||document.hidden||
+     serverSaving||serverAutosaveInFlight||submitting||
+     openDraftPollFetching||draftStatus==="確定済み")return;
+  var formVisible=!$("formView").classList.contains("hidden");
+  var doneVisible=!$("customerDoneView").classList.contains("hidden");
+  if(!formVisible&&!doneVisible)return;
+  var overlays=["draftListDialog","helpDialog","requestDialog","layoutEditor",
+    "livePreviewDialog","sigDialog","timeDialog","customerDonePopup"];
+  for(var i=0;i<overlays.length;i++){
+    var el=$(overlays[i]);
+    if(el&&!el.classList.contains("hidden"))return;
+  }
+  if(customerQrAccordionOpen)return;
+  var dataRef=data,idAtStart=String(draftId);
+  openDraftPollFetching=true;
+  fetchLatestDraft().then(function(latest){
+    if(!latest||data!==dataRef||String(draftId)!==idAtStart||submitting)return;
+    var role=isCustomerMode?"customer":"staff";
+    var merged=mergeDraftData(lastSyncedData,data,latest.data,role);
+    if(role==="customer"){
+      Object.keys(merged).forEach(function(k){
+        if(!CUSTOMER_OWNED_FIELDS[k]&&!SHARED_FIELDS[k])
+          merged[k]=cloneData(latest.data[k]);
+      });
+    }
+    merged=applyRevertGuard(merged,data,latest.data);
+    var changed=changedFieldKeys(data,merged);
+    Object.keys(emptyForm()).forEach(function(k){data[k]=cloneData(merged[k]);});
+    lastSyncedData=cloneData(latest.data);
+    lastServerSnapshot=JSON.stringify(latest.data);
+    var statusChanged=latest.status&&latest.status!==draftStatus;
+    if(statusChanged){
+      draftStatus=latest.status;
+      if(draftStatus==="確定済み"&&isCustomerMode)
+        notice("この申込書は確定済みです。スタッフへお声がけください。");
+    }
+    if(changed.length)refreshAfterRemoteChange(changed,true);
+    else if(statusChanged){updateModeBanner();renderCustomerQrPanel();renderBottomSubmit();}
+    /* 手元の未保存分（店舗の競合で手元を優先した分など）は続けて保存する */
+    if(JSON.stringify(data)!==JSON.stringify(latest.data)&&
+       draftStatus!=="確定済み")scheduleServerAutosave(800);
+  }).catch(function(){
+    /* 通信失敗時は次の定期確認で再試行する（入力は邪魔しない） */
+  }).then(function(){openDraftPollFetching=false;});
+}
 function serverAutosaveEligible(){
-  if(isCustomerMode||draftSubmitted||submitting)return false;
+  if(draftSubmitted||submitting)return false;
   if(draftStatus==="確定済み")return false;
-  if(!draftId&&!data.receptionCode)return false;
   var form=$("formView");
   if(!form||form.classList.contains("hidden"))return false;
+  if(isCustomerMode){
+    /* 受付番号で開いた件は途中保存。受付番号なし新規入力は、
+       意味のある最初の入力が入ったら下書きを作ってスタッフ一覧に出す
+       （空のまま開いただけでは作らない） */
+    if(draftId)return true;
+    return isMeaningfulDraft(data);
+  }
+  if(!draftId&&!data.receptionCode)return false;
   return true;
 }
 function scheduleServerAutosave(delay){
@@ -4600,32 +4937,38 @@ function runServerAutosave(){
   if(serverSaving||serverAutosaveInFlight){scheduleServerAutosave(1500);return;}
   var list=$("draftListDialog");
   if(list&&!list.classList.contains("hidden")){scheduleServerAutosave(2000);return;}
-  var snapshot=JSON.stringify(data);
-  if(snapshot===lastServerSnapshot)return;
-  var savedData=data,savedId=draftId;
-  var status=draftStatus==="お客様入力済み"?"お客様入力済み":"お客様入力待ち";
+  if(draftId&&JSON.stringify(data)===lastServerSnapshot)return;
+  var dataRef=data,wasNew=!draftId;
+  var desired=draftStatus==="お客様入力済み"?"お客様入力済み":"お客様入力待ち";
   serverAutosaveInFlight=true;
   setAutosaveStatusText("自動保存しています…");
-  saveServerDraft(status).then(function(id){
+  enqueueServerSave(function(){
+    return saveDraftWithMerge(desired,{autosave:true});
+  }).then(function(){
     serverAutosaveInFlight=false;
-    if(data!==savedData)return; /* 保存中に別の件を開いた場合は画面に触らない */
-    draftId=id; draftStatus=status; draftLoadState="loaded";
-    lastServerSnapshot=snapshot;
-    if(!savedId){clearDraft(); updateUrlForDraft(); applyModeUI();}
+    if(data!==dataRef)return; /* 保存中に別の件を開いた場合は画面に触らない */
+    if(wasNew){
+      if(isCustomerMode)customerCreatedDraft=true;
+      clearDraft(); updateUrlForDraft(); applyModeUI();
+    }
     setFlowError("");
     var now=new Date();
     setAutosaveStatusText("✓ 自動保存しました（"+now.getHours()+":"+
       String(now.getMinutes()).padStart(2,"0")+"）");
     renderCustomerQrPanel(); updateModeBanner();
-    if(JSON.stringify(data)!==snapshot)scheduleServerAutosave(600);
+    if(JSON.stringify(data)!==lastServerSnapshot)scheduleServerAutosave(600);
   }).catch(function(err){
     serverAutosaveInFlight=false;
-    if(data!==savedData)return;
-    setAutosaveStatusText("自動保存できませんでした。入力は残っています。自動で再試行します。");
-    setFlowError("下書きを自動保存できませんでした："+err.message+
-      " 入力は残っています。通信が戻ると自動で再試行します。");
+    if(data!==dataRef||err.confirmed)return;
+    /* 失敗しても入力は消さず、静かに自動再試行する。
+       お客様にはエラーで入力を止めさせない（入力完了時の失敗だけ知らせる） */
+    if(!isCustomerMode){
+      setAutosaveStatusText("自動保存できませんでした。入力は残っています。自動で再試行します。");
+      setFlowError("下書きを自動保存できませんでした："+err.message+
+        " 入力は残っています。通信が戻ると自動で再試行します。");
+    }
     clearTimeout(serverAutosaveRetryTimer);
-    serverAutosaveRetryTimer=setTimeout(function(){scheduleServerAutosave(0);},20000);
+    serverAutosaveRetryTimer=setTimeout(function(){scheduleServerAutosave(0);},10000);
   });
 }
 function initServerAutosave(){
@@ -4635,17 +4978,21 @@ function initServerAutosave(){
       /* 一覧・ホーム・各種ダイアログ内の操作は申込書の入力ではないので対象外
          （タイトルバーのメモ入力は対象に含める） */
       if(t&&t.closest&&t.closest("#draftListDialog,#staffHomeView,#helpDialog,"+
-        "#requestDialog,#layoutEditor,#livePreviewDialog,#doneView,#customerDoneView"))
+        "#requestDialog,#layoutEditor,#livePreviewDialog,#doneView,#customerDoneView,"+
+        "#codeGate,#loadingView"))
         return;
       scheduleServerAutosave();
     });
   });
   document.addEventListener("visibilitychange",function(){
     if(document.visibilityState==="hidden")scheduleServerAutosave(0);
+    else pollOpenDraft();
   });
   window.addEventListener("pagehide",function(){scheduleServerAutosave(0);});
   /* サイン描画や時間選択など、イベントを取りこぼしても拾えるよう定期的に確認する */
   setInterval(function(){scheduleServerAutosave(0);},15000);
+  /* 開いている申込書への相手の入力反映（約4秒ごと） */
+  setInterval(pollOpenDraft,4000);
 }
 
 function setFlowError(msg){
@@ -4672,6 +5019,9 @@ function updateModeBanner(){
     if(draftStatus==="お客様入力済み"){
       title="入力済みの申込書です";
       text="修正したら、もう一度「入力完了」を押してください。";
+    }else if(customerCreatedDraft){
+      title="入力中です";
+      text="入力内容は自動で保存されます。最後に「入力完了」を押してください。サインは最後にご案内します。";
     }else{
       title="スタッフが入力した内容を引き継いでいます";
       text="お名前・お子様情報・ご住所の入力をお願いします。サインは最後にご案内します。";
@@ -4766,6 +5116,7 @@ function showCustomerDoneView(signed){
   hideCodeGate();
   $("formView").classList.add("hidden");
   $("customerDoneView").classList.remove("hidden");
+  updateStaffTitleBar();
   window.scrollTo(0,0);
 }
 /* お客様の「入力完了」（サイン前）と、最後の「サイン完了」の両方をここで受ける。
@@ -4796,6 +5147,7 @@ function customerSubmit(){
     return;
   }
   setErrors({});
+  clearTimeout(serverAutosaveTimer);
   serverSaving=true;
   var next=$("nextBtn");
   next.disabled=true; next.textContent="送信中…";
@@ -4804,10 +5156,11 @@ function customerSubmit(){
      スタッフ用ページの下書き一覧から同じ内容が開ける（入力完了で
      スタッフ側に受付番号と名前のポップアップが出る）。
      料金確認・追加発注・確定はスタッフが後から行う。 */
-  saveServerDraft("お客様入力済み").then(function(id){
-    draftId=id;
+  enqueueServerSave(function(){
+    return saveDraftWithMerge("お客様入力済み",{});
+  }).then(function(result){
+    draftId=result.id;
     draftStatus="お客様入力済み";
-    markServerSavedSnapshot();
     serverSaving=false;
     updateUrlForDraft();
     renderCustomerPhase();
@@ -4816,8 +5169,11 @@ function customerSubmit(){
     serverSaving=false;
     next.disabled=false; next.textContent="入力完了";
     renderCustomerPhase();
-    notice("送信できませんでした："+err.message+
-      " 入力内容はそのまま残っています。もう一度お試しください。");
+    if(err.confirmed)
+      notice("この申込書は確定済みです。スタッフへお声がけください。");
+    else
+      notice("送信できませんでした："+err.message+
+        " 入力内容はそのまま残っています。もう一度お試しください。");
   });
 }
 function formatUpdated(v){
@@ -5564,6 +5920,7 @@ function showStaffHome(){
   $("draftListDialog").classList.add("hidden");
   document.documentElement.setAttribute("data-staff-home","1");
   $("staffHomeView").classList.remove("hidden");
+  updateStaffTitleBar();
   window.scrollTo(0,0);
   fetchDraftList({msg:"homeDraftListMsg",items:"homeDraftListItems",
                   live:"homeDraftListLive"},
@@ -5584,6 +5941,8 @@ function duplicateDraftFrom(source){
   if(memo&&memo.indexOf("（複製）")<0)data.staffMemo=(memo+"（複製）").slice(0,60);
   draftId=null; draftStatus="お客様入力待ち"; pendingLoad=null;
   draftLoadState="none"; draftSubmitted=false; submitting=false;
+  lastSyncedData=null; lastServerSnapshot=null; customerCreatedDraft=false;
+  customerSignPhase=false; customerSigned=false;
   isCustomerMode=false; isStaffMode=true;
   setFlowError("");
   showSubmitError("");
@@ -5611,14 +5970,17 @@ function duplicateDraftFrom(source){
     draftId=id;
     draftStatus="お客様入力待ち";
     draftLoadState="loaded";
+    lastSyncedData=JSON.parse(snapshot);
+    lastServerSnapshot=snapshot;
     if(JSON.stringify(data)!==snapshot)
-      return saveServerDraft("お客様入力待ち").then(function(){return id;});
+      return enqueueServerSave(function(){
+        return saveDraftWithMerge("お客様入力待ち",{autosave:true});
+      }).then(function(){return id;});
     return id;
   }).then(function(){
     serverSaving=false;
     if(data!==createdData)return;
     clearDraft();
-    lastServerSnapshot=snapshot;
     updateUrlForDraft();
     applyModeUI();
     scheduleServerAutosave(600);
@@ -5675,6 +6037,8 @@ function createNewStaffDraft(btn,skipConfirm){
   stampNewReceptionCode(data); /* 新規作成した時点で受付番号を発行（2日間有効） */
   draftId=null; draftStatus="お客様入力待ち"; pendingLoad=null;
   draftLoadState="none"; draftSubmitted=false; submitting=false;
+  lastSyncedData=null; lastServerSnapshot=null; customerCreatedDraft=false;
+  customerSignPhase=false; customerSigned=false;
   isCustomerMode=false; isStaffMode=true;
   setFlowError("");
   showSubmitError("");
@@ -5701,15 +6065,19 @@ function createNewStaffDraft(btn,skipConfirm){
     draftId=id;
     draftStatus="お客様入力待ち";
     draftLoadState="loaded";
-    /* 保存中にスタッフが入力を進めていたら、最新内容でもう一度保存して合わせる */
+    lastSyncedData=JSON.parse(snapshot);
+    lastServerSnapshot=snapshot;
+    /* 保存中にスタッフが入力を進めていたら、最新を取り込んでマージ保存する
+       （その間にお客様が受付番号で入力を始めていても上書きしない） */
     if(JSON.stringify(data)!==snapshot)
-      return saveServerDraft("お客様入力待ち").then(function(){return id;});
+      return enqueueServerSave(function(){
+        return saveDraftWithMerge("お客様入力待ち",{autosave:true});
+      }).then(function(){return id;});
     return id;
   }).then(function(){
     serverSaving=false;
     if(data!==createdData)return;
     clearDraft(); /* サーバー下書きが正になるので、この端末の下書きは消す */
-    lastServerSnapshot=snapshot;
     updateUrlForDraft();
     applyModeUI();
     scheduleServerAutosave(600); /* 作成中に編集していた分を自動保存する */
@@ -5826,6 +6194,8 @@ function startNewCustomerInput(){
   hideCodeGate();
   hideStaffHome();
   draftId=null; draftStatus=""; pendingLoad=null;
+  lastSyncedData=null; lastServerSnapshot=null; customerCreatedDraft=false;
+  customerSignPhase=false; customerSigned=false;
   isCustomerMode=true; isStaffMode=false;
   data=emptyForm();
   setErrors({});
@@ -5842,6 +6212,8 @@ function startNewCustomerInput(){
 function backToCodeGate(){
   draftId=null; draftStatus=""; pendingLoad=null;
   draftLoadState="none";
+  lastSyncedData=null; lastServerSnapshot=null; customerCreatedDraft=false;
+  customerSignPhase=false; customerSigned=false;
   isCustomerMode=true; isStaffMode=false;
   data=emptyForm();
   setErrors({});
@@ -5880,11 +6252,14 @@ function applyLoadedDraft(parsed,id,staff){
     throw new Error("下書きが見つかりませんでした。受付番号が正しいかご確認ください。");
   draftId=String(parsed.id||id);
   draftStatus=String(parsed.status||"");
+  customerCreatedDraft=false;
+  customerSignPhase=false; customerSigned=false;
   if(staff&&draftStatus==="お客様入力待ち")
     draftStatusSnapshot[draftId]=draftStatus;
   data=normalizeFormData(parsed.draft);
   if(!data.receptionCode)
     data.receptionCode=normalizeReceptionCode(parsed.receptionCode);
+  markServerSavedSnapshot(); /* 読み込んだ直後の内容がマージの基準 */
   if(isCustomerMode&&draftStatus!=="確定済み"&&
      isReceptionCodeLocked(data.receptionCodeIssuedAt,data.receptionCodeUnlockedAt)){
     /* 発行から2日以上経った下書きは、お客様側では開けない。
@@ -5903,7 +6278,6 @@ function applyLoadedDraft(parsed,id,staff){
     window.scrollTo(0,0);
     return;
   }
-  markServerSavedSnapshot(); /* 読み込んだ直後の内容は保存済みとして扱う */
   draftSubmitted=false;
   showSubmitError("");
   setErrors({});
@@ -6086,13 +6460,13 @@ function buildPayload(){
     time:data.shootTime,
     store:effectiveStore(),
     staff:data.staffName.trim(),
-    surname:customerFullName(),
+    surname:data.customerSurname.trim(),
     familyName:data.customerSurname.trim(),
     familySurname:data.customerSurname.trim(),
     givenName:data.guardian1GivenName.trim(),
     guardian1Name:data.guardian1GivenName.trim(),
     guardian2Name:data.guardian2GivenName.trim(),
-    parent1:customerFullName(),
+    parent1:data.guardian1GivenName.trim(),
     parent1FamilyName:data.customerSurname.trim(),
     parent1GivenName:data.guardian1GivenName.trim(),
     parent2:guardian2FullName(),
@@ -6163,21 +6537,27 @@ function submitForm(){
     return;
   }
   var wasConfirmed=draftStatus==="確定済み"; /* 確定済みは再送信で上書き更新 */
+  clearTimeout(serverAutosaveTimer);
+  submitting=true;
+  showSubmitError("");
+  renderBottomSubmit();
+  function abortSubmit(){submitting=false;renderBottomSubmit();}
+  function proceedSubmit(){
   if(!validateStep(0)){
+    abortSubmit();
     notice("入力が足りない項目があります。お客様情報の赤い表示をご確認ください。");
     goToStep(0); scrollToFirstError(); return;
   }
   if(!validateStep(1)){
+    abortSubmit();
     notice("入力が足りない項目があります。お子様情報・サインの赤い表示をご確認ください。");
     goToStep(1); scrollToFirstError(); return;
   }
   if(!validateStep(2)){
+    abortSubmit();
     notice("入力が足りない項目があります。スタッフ欄の赤い表示をご確認ください。");
     goToStep(2); scrollToFirstError(); return;
   }
-  submitting=true;
-  showSubmitError("");
-  renderBottomSubmit();
   var controller=(typeof AbortController!=="undefined")?new AbortController():null;
   /* 申込書プレビュー画像（PNG）も一緒に送るため、応答待ちは60秒まで許容する */
   var timer=controller?setTimeout(function(){controller.abort();},60000):null;
@@ -6209,7 +6589,9 @@ function submitForm(){
     /* 最終送信が通ったら、下書きの状態を「確定済み」に更新する */
     function finishSubmit(updateError){
       submitting=false;
-      markServerSavedSnapshot();
+      /* 確定保存が失敗した時は基準を進めない（再送信時のマージで
+         サーバー側の古い内容に巻き戻らないように） */
+      if(!updateError&&draftId)markServerSavedSnapshot();
       renderBottomSubmit();
       if(!draftId){draftSubmitted=true;clearDraft();}
       showSubmitError("");
@@ -6217,6 +6599,7 @@ function submitForm(){
       renderFormPreview($("donePreviewCanvas"));
       $("formView").classList.add("hidden");
       $("doneView").classList.remove("hidden");
+      updateStaffTitleBar();
       $("doneEditBtn").classList.toggle("hidden",!draftId);
       window.scrollTo(0,0);
       if(wasConfirmed&&!updateError)
@@ -6226,7 +6609,11 @@ function submitForm(){
           updateError.message+" 下書き一覧で状態をご確認ください。");
     }
     if(draftId){
-      saveServerDraft("確定済み").then(function(){
+      /* 状態更新も最新を取り込んでマージ保存する
+         （送信直前にお客様が直した分を消さない） */
+      enqueueServerSave(function(){
+        return saveDraftWithMerge("確定済み",{});
+      }).then(function(){
         draftStatus="確定済み";
         finishSubmit(null);
       }).catch(function(err){finishSubmit(err);});
@@ -6246,6 +6633,34 @@ function submitForm(){
     var errBox=$("submitError");
     if(errBox&&errBox.scrollIntoView)errBox.scrollIntoView({block:"start"});
   }).then(function(){if(timer)clearTimeout(timer);});
+  }
+  /* 確定送信の直前に最新の下書きを取り込み、お客様の入力途中・直前の修正を
+     送信内容へ反映してから送る。取得できない時は上書きを避けて送信を止める */
+  if(draftId){
+    fetchLatestDraft().then(function(latest){
+      if(latest){
+        if(latest.status==="確定済み"&&!wasConfirmed){
+          draftStatus="確定済み";
+          abortSubmit(); updateModeBanner(); renderCustomerQrPanel();
+          notice("この件は既に確定済みです。再送信する場合は、もう一度「再送信する」を押してください。");
+          return;
+        }
+        var merged=mergeDraftData(lastSyncedData,data,latest.data,"staff");
+        var changed=changedFieldKeys(data,merged);
+        Object.keys(emptyForm()).forEach(function(k){data[k]=cloneData(merged[k]);});
+        lastSyncedData=cloneData(latest.data);
+        lastServerSnapshot=JSON.stringify(latest.data);
+        if(latest.status&&draftStatus!=="確定済み")draftStatus=latest.status;
+        if(changed.length)refreshAfterRemoteChange(changed,true);
+      }
+      proceedSubmit();
+    }).catch(function(err){
+      abortSubmit();
+      showSubmitError("最新の下書きを取得できませんでした："+err.message+
+        " お客様の最新入力を上書きしないため、送信を止めました。通信を確認して再送してください。");
+      notice("最新内容を取得できなかったため、送信を止めました。");
+    });
+  }else proceedSubmit();
 }
 
 /* ---------- improvement request FAB ---------- */
@@ -6560,6 +6975,8 @@ function resetForm(){
   lastServerSnapshot=null;
   data=emptyForm(); submitting=false; draftSubmitted=false;
   draftId=null; draftStatus="";
+  lastSyncedData=null; customerCreatedDraft=false;
+  customerSignPhase=false; customerSigned=false;
   /* お客様用ページでリセットしても、お客様モードのままにする */
   isCustomerMode=isCustomerPage; isStaffMode=false;
   draftLoadState="none"; serverSaving=false; pendingLoad=null;
