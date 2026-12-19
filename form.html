@@ -9,8 +9,8 @@
 <script>
 /* お客様用ページ（ファイル名に customer を含む、または ?customer=1）では、
    本文の描画前からスタッフ欄・下書き一覧・申込書プレビューを隠し、
-   受付番号入力画面を出す（PIN画面は出さない）。
-   スタッフ用ページ form.html では、描画前からPIN入力画面を出す。 */
+   受付番号入力画面を出す。
+   スタッフ用ページ form.html はパスワードなしで直接開く。 */
 (function(){
   try{
     var fileName=decodeURIComponent(String(location.pathname||"").split("/").pop()||"");
@@ -22,9 +22,6 @@
          描画前から入力フォームは隠しておく */
       document.documentElement.setAttribute("data-code-gate","1");
     }else{
-      /* スタッフ用ページは最初にPIN入力画面を出す（描画前から）。
-         PINが合うまでは下書き一覧・申込書フォームを見せない */
-      document.documentElement.setAttribute("data-staff-pin-gate","1");
       if(!params.get("id")){
         /* スタッフ用ページは下書き一覧（ホーム）から始める。
            描画前から申込書フォームを隠し、ホームを出しておく */
@@ -60,8 +57,6 @@
   html[data-staff-home="1"] #staffHomeView{display:block!important}
   /* 改善リクエスト（名前・更新履歴）はホームからも開けるように出す */
   html[data-staff-home="1"] #staffTitleBar{display:none!important}
-  html[data-staff-pin-gate="1"] #staffPinGate{display:flex!important}
-  html[data-customer-page="1"] #staffPinGate{display:none!important}
   :root{
     color-scheme: light dark;
     --bg:#f4f2fa; --surface:#ffffff; --surface-alt:#ece8f7; --text:#2b2733;
@@ -340,7 +335,7 @@
   #printImg{display:none}
   @media print{
     body{background:#fff}
-    main,#fab,.help-btn,#helpDialog,.notice,.layout-editor,.live-preview,.live-preview-pill,#livePreviewDialog,#sigDialog,#customerDonePopup,#staffPinGate{display:none!important}
+    main,#fab,.help-btn,#helpDialog,.notice,.layout-editor,.live-preview,.live-preview-pill,#livePreviewDialog,#sigDialog,#customerDonePopup{display:none!important}
     #printImg{display:block;width:100%;height:auto}
     @page{size:A4 portrait;margin:8mm}
   }
@@ -653,15 +648,6 @@
   .code-gate-new{width:100%;min-height:56px;border-radius:16px;border:2px solid var(--border);
     background:var(--surface);padding:12px 20px;font-size:16px;font-weight:800;color:var(--text)}
   .code-gate-card .hint{margin-top:16px;line-height:1.75;text-align:left}
-  /* スタッフ用PIN入力画面：合うまでは他の画面を覆って見せない */
-  .staff-pin-gate{position:fixed;inset:0;z-index:200;background:var(--bg);
-    display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;
-    padding:20px 16px calc(20px + var(--bottom-pad))}
-  .staff-pin-inner{width:100%;max-width:520px}
-  .staff-pin-inner header{padding-top:12px}
-  .staff-pin-input{letter-spacing:.35em}
-  .staff-pin-status{margin:14px 0 0;text-align:center;font-size:14px;
-    font-weight:700;color:var(--dim)}
   .customer-qr-code{display:flex;align-items:center;gap:14px;margin-top:14px;
     border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);
     background:var(--surface-alt);border-radius:16px;padding:12px 18px}
@@ -1302,31 +1288,6 @@
       <button type="button" class="code-gate-new" id="codeGateNew">受付番号なしで新規入力する</button>
       <p class="hint">受付番号は発行から2日間有効です。期限が切れて開けない場合や、番号が分からない場合はスタッフへお声がけください。スタッフがロックを解除すると開けるようになります。</p>
     </section>
-  </div>
-
-  <!-- スタッフ用PIN入力画面：スタッフ用ページでは最初にこれを出し、
-       PINが合うまで下書き一覧・申込書フォームを見せない。
-       お客様用ページでは表示しない（受付番号のみ） -->
-  <div id="staffPinGate" class="staff-pin-gate hidden" role="dialog" aria-modal="true" aria-labelledby="staffPinTitle">
-    <div class="staff-pin-inner">
-      <header>
-        <p class="brand">PIC photo &amp; cinema</p>
-        <h1 class="maru">撮影申込書</h1>
-        <p class="lead">スタッフ用です。</p>
-      </header>
-      <section class="card code-gate-card" aria-label="スタッフPINの入力">
-        <h2 class="maru" id="staffPinTitle">スタッフPINを入力してください</h2>
-        <p class="gate-lead">PINを入力して入場してください。一度合った端末は、次回から自動で確認して入場します。</p>
-        <form id="staffPinForm">
-          <label class="code-gate-label" for="staffPinInput">PIN</label>
-          <input class="input code-gate-input staff-pin-input" id="staffPinInput" aria-label="スタッフPIN"
-            type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" />
-          <p class="code-gate-error hidden" id="staffPinError" role="alert"></p>
-          <p class="staff-pin-status hidden" id="staffPinStatus" role="status"></p>
-          <button type="submit" class="code-gate-submit" id="staffPinSubmit">入場する</button>
-        </form>
-      </section>
-    </div>
   </div>
 
   <!-- スタッフ用ホーム：下書き一覧から新規作成／既存の件を選んで始める
@@ -2359,15 +2320,13 @@ var submitting = false;
 var submitErrorMessage = "";
 
 /* ---------- スタッフ先行入力 → お客様入力 → スタッフ確定の流れ ----------
-   スタッフ用ページ form.html … 最初にPIN入力画面を出し、PINが受付側（GAS）で
-                     合った時だけ入場できる（PINの値はページに埋め込まない。
-                     合った端末はPINを保存し、次回から自動で検証して入場する）。
-                     入場後は全部見れる（スタッフ欄・下書き一覧あり。
+   スタッフ用ページ form.html … パスワードなしで直接開き、全部見れる
+                     （スタッフ欄・下書き一覧あり。
                      開いたらまず下書き一覧（ホーム）を表示し、
                      新規作成（その時点で受付番号を自動発行）か既存の件を選んで始める。
                      同じ端末で続けて入力する従来の流れもそのまま使える）
    お客様用ページ form-customer.html
-                   … PIN画面は出さず、受付番号の入力から始める。
+                   … 受付番号の入力から始める。
                      見た目はほぼ同じだが、お客様入力欄だけ表示する
                      （スタッフ欄・下書き一覧は一切出さない。
                      お客様モードでは ?id= での下書き取得は行わず、
@@ -2382,8 +2341,7 @@ var submitErrorMessage = "";
                      ロックされ、スタッフ用ページ（下書き一覧／タイトル
                      ポップアップ）の「ロック解除」で2日間また開ける。
    どちらのページも同じ下書きIDでサーバー下書きを読み書きするので、情報はリンクする。
-   旧お客様用リンク form.html?id=xxx（staff指定なし）は、スタッフ用ページのため
-   PIN入力後にお客様モードのまま開く。 */
+   旧お客様用リンク form.html?id=xxx（staff指定なし）は、お客様モードのまま開く。 */
 var draftId = null;
 var draftStatus = "";
 var isCustomerMode = false;
@@ -2425,188 +2383,13 @@ var pendingLoad = null;
   }
 })();
 
-/* ---------- スタッフPIN（スタッフ用ページのみ） ----------
-   PINの値はページに埋め込まず、受付側（GAS）へPOSTして検証する
-   （{action:"verifyStaffPin",staffPin:入力値}）。
-   応答 {ok:true,staff:true} で入場し、PINをこの端末に保存して
-   次回から自動で検証する。{ok:false} は「PINが違います」。
-   移行措置：受付側が未更新で staff:true の無い旧応答（{ok:true}のみ）の
-   場合も入場を許可する（受付側更新後は自動で強制になる）。
-   スタッフ用の受付側呼び出し（一覧・下書き取得・下書き保存・確定送信）には
-   PINを付け、{ok:false,error:"unauthorized"} が返ったら保存PINを消して
-   PIN入力画面に戻す。お客様用ページではPIN画面を出さず、
-   受付番号照合・お客様の下書き保存・送信はPINなしのまま。 */
-var STAFF_PIN_KEY="dezitaru-staff-pin-v1";
+/* スタッフ用ページはパスワードなしで直接開く。
+   受付側（GAS）へのスタッフ用呼び出し（一覧・下書き取得）にも
+   パスワードは付けない。お客様用ページは従来通り受付番号のみ。 */
 var isStaffPage=!isCustomerPage;
-var staffPinValue="";
-var staffPinVerified=!isStaffPage;
-var staffPinVerifying=false;
-var staffPinStartPending=false; /* 入場後に最初の画面（下書き／ホーム）を開く */
-var staffPinFirstEntry=true;
-function normalizeStaffPin(v){
-  return String(v==null?"":v)
-    .replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
-    .replace(/\D/g,"");
-}
-function savedStaffPin(){
-  try{return normalizeStaffPin(localStorage.getItem(STAFF_PIN_KEY)||"");}
-  catch(_){return "";}
-}
-function storeStaffPin(pin){
-  try{localStorage.setItem(STAFF_PIN_KEY,pin);}catch(_){}
-}
-function clearSavedStaffPin(){
-  staffPinValue="";
-  try{localStorage.removeItem(STAFF_PIN_KEY);}catch(_){}
-}
-function staffPinQuery(){
-  return staffPinValue?"&staffPin="+encodeURIComponent(staffPinValue):"";
-}
-function staffListUrl(){return SUBMIT_URL+"?list=1"+staffPinQuery();}
+function staffListUrl(){return SUBMIT_URL+"?list=1";}
 function staffDraftUrl(id){
-  return SUBMIT_URL+"?id="+encodeURIComponent(id)+
-    (isCustomerPage?"":staffPinQuery());
-}
-function setStaffPinError(msg){
-  var el=$("staffPinError"); if(!el)return;
-  el.textContent=msg||"";
-  el.classList.toggle("hidden",!msg);
-}
-function setStaffPinBusy(busy,msg){
-  var input=$("staffPinInput"),btn=$("staffPinSubmit"),status=$("staffPinStatus");
-  if(input)input.disabled=busy;
-  if(btn){btn.disabled=busy;btn.textContent=busy?"確認しています…":"入場する";}
-  if(status){
-    status.textContent=msg||"";
-    status.classList.toggle("hidden",!msg);
-  }
-}
-function showStaffPinGate(message){
-  if(!isStaffPage)return;
-  staffPinVerified=false;
-  document.documentElement.setAttribute("data-staff-pin-gate","1");
-  var gate=$("staffPinGate");
-  if(gate)gate.classList.remove("hidden");
-  if(message)setStaffPinError(message);
-  var input=$("staffPinInput");
-  if(input&&!staffPinVerifying){
-    input.value="";
-    setTimeout(function(){try{input.focus();}catch(_){}},50);
-  }
-}
-function hideStaffPinGate(){
-  document.documentElement.removeAttribute("data-staff-pin-gate");
-  var gate=$("staffPinGate");
-  if(gate)gate.classList.add("hidden");
-}
-/* スタッフ用呼び出しが unauthorized を返したら、保存PINを消してPIN画面へ戻す */
-function handleStaffUnauthorized(){
-  if(!isStaffPage)return;
-  clearSavedStaffPin();
-  showStaffPinGate("PINの確認が必要です。もう一度PINを入力してください。");
-}
-function proceedAfterStaffPin(){
-  hideStaffPinGate();
-  var first=staffPinFirstEntry;
-  staffPinFirstEntry=false;
-  if(staffPinStartPending){
-    staffPinStartPending=false;
-    if(draftId)loadDraftById(draftId,isStaffMode);
-    else{
-      var homeTarget=visibleDraftListTarget();
-      if(homeTarget)
-        fetchDraftList(homeTarget,
-          {silent:$(draftListTargetIds(homeTarget).items).children.length>0});
-    }
-  }else if(pendingLoad&&draftLoadState==="error"&&
-           !$("loadingView").classList.contains("hidden")){
-    /* 入場前に読み込みが unauthorized で止まっていた件を取り直す */
-    loadDraftById(pendingLoad.id,pendingLoad.staff);
-  }else{
-    var target=visibleDraftListTarget();
-    if(target)fetchDraftList(target,{silent:true});
-  }
-  if(!isCustomerMode)pollCustomerDone();
-  /* 初回アクセス時の使い方表示は、PIN入場後に従来通り出す */
-  if(first&&!isCustomerMode&&!helpDontShowSaved())openHelp();
-}
-function verifyStaffPin(pin,auto){
-  pin=normalizeStaffPin(pin);
-  if(staffPinVerifying||!isStaffPage)return;
-  if(!pin){
-    setStaffPinError("PINを入力してください。");
-    var emptyInput=$("staffPinInput");
-    if(emptyInput)emptyInput.focus();
-    return;
-  }
-  staffPinVerifying=true;
-  setStaffPinError("");
-  setStaffPinBusy(true,auto?"保存されたPINを確認しています…":"PINを確認しています…");
-  var controller=(typeof AbortController!=="undefined")?new AbortController():null;
-  var timer=controller?setTimeout(function(){controller.abort();},30000):null;
-  var options={
-    method:"POST",
-    headers:{"Content-Type":"text/plain"},
-    body:JSON.stringify({action:"verifyStaffPin",staffPin:pin}),
-    redirect:"follow"
-  };
-  if(controller)options.signal=controller.signal;
-  fetch(SUBMIT_URL,options).then(function(res){
-    return res.text();
-  }).then(function(text){
-    var parsed=null;
-    try{parsed=JSON.parse(String(text||"").trim());}catch(_){}
-    if(parsed&&parsed.ok===true&&parsed.staff!==false){
-      /* {ok:true,staff:true} で入場。staff:true が無い旧応答（受付側未更新）も
-         移行措置として入場を許可し、PINを保存しておく */
-      staffPinValue=pin;
-      storeStaffPin(pin);
-      staffPinVerified=true;
-      staffPinVerifying=false;
-      setStaffPinBusy(false,"");
-      var input=$("staffPinInput");
-      if(input)input.value="";
-      proceedAfterStaffPin();
-      return;
-    }
-    if(parsed&&(parsed.ok===false||parsed.staff===false)){
-      staffPinVerifying=false;
-      setStaffPinBusy(false,"");
-      clearSavedStaffPin();
-      staffPinVerified=false;
-      setStaffPinError("PINが違います。もう一度入力してください。");
-      var wrongInput=$("staffPinInput");
-      if(wrongInput){wrongInput.value="";wrongInput.focus();}
-      return;
-    }
-    throw new Error("unexpected response");
-  }).catch(function(){
-    staffPinVerifying=false;
-    setStaffPinBusy(false,"");
-    staffPinVerified=false;
-    setStaffPinError("PINを確認できませんでした。通信を確認してもう一度お試しください。");
-    var retryInput=$("staffPinInput");
-    if(retryInput){retryInput.value=pin;retryInput.focus();}
-  }).then(function(){if(timer)clearTimeout(timer);});
-}
-function initStaffPinGate(){
-  if(!isStaffPage)return;
-  showStaffPinGate("");
-  var form=$("staffPinForm");
-  if(form&&!form.dataset.bound){
-    form.dataset.bound="1";
-    form.addEventListener("submit",function(e){
-      e.preventDefault();
-      verifyStaffPin($("staffPinInput").value,false);
-    });
-    $("staffPinInput").addEventListener("input",function(){
-      var v=normalizeStaffPin(this.value);
-      if(this.value!==v)this.value=v;
-      setStaffPinError("");
-    });
-  }
-  var saved=savedStaffPin();
-  if(saved)verifyStaffPin(saved,true); /* 合った端末は自動で検証して入場する */
+  return SUBMIT_URL+"?id="+encodeURIComponent(id);
 }
 
 /* 受付番号（店頭固定QR用）：スタッフが新規作成・下書き保存する時に4桁を自動生成し、
@@ -4689,7 +4472,7 @@ function unlockCurrentDraft(){
     notice("ロックを解除できませんでした。通信をご確認ください。");
   });
 }
-function gasFetchJson(url,options,isStaffCall){
+function gasFetchJson(url,options){
   var controller=(typeof AbortController!=="undefined")?new AbortController():null;
   var timer=controller?setTimeout(function(){controller.abort();},30000):null;
   var opts=options||{};
@@ -4705,9 +4488,6 @@ function gasFetchJson(url,options,isStaffCall){
       if(!parsed||typeof parsed!=="object")
         throw new Error("受付側から想定外の応答が返りました。下書き機能が有効か、受付用スクリプトの公開設定をご確認ください。");
       if(parsed.ok===false){
-        /* スタッフ用呼び出しの unauthorized は、保存PINを消してPIN画面へ戻す */
-        if(isStaffCall&&parsed.error==="unauthorized")
-          handleStaffUnauthorized();
         throw new Error("受付側でエラーになりました"+
           (parsed.error||parsed.message?"："+(parsed.error||parsed.message):""));
       }
@@ -4734,9 +4514,6 @@ function gasFetchJson(url,options,isStaffCall){
    customerName / staffMemo / receptionCode は一覧表示用の控えとして併せて送る
    （受付側が使わなくても害はない）。 */
 function postServerDraft(id,status,draftData){
-  /* スタッフの下書き保存はPIN入場後だけ（お客様の保存はPINなしで従来通り） */
-  if(!isCustomerMode&&isStaffPage&&!staffPinVerified)
-    return Promise.reject(new Error("スタッフPINの確認が必要です。"));
   var copy=JSON.parse(JSON.stringify(draftData));
   copy.staffMemo=String(copy.staffMemo||"").trim().slice(0,60);
   copy.customerFurigana=toHiragana(copy.customerFurigana||"");
@@ -4768,13 +4545,11 @@ function postServerDraft(id,status,draftData){
             receptionCodeUnlockedAt:copy.receptionCodeUnlockedAt,
             draft:copy};
   if(id)body.id=id;
-  /* スタッフモードの保存にはPINを付ける。お客様モードの保存はPINなし */
-  if(!isCustomerMode&&staffPinValue)body.staffPin=staffPinValue;
   return gasFetchJson(SUBMIT_URL,{
     method:"POST",
     headers:{"Content-Type":"text/plain"},
     body:JSON.stringify(body)
-  },!isCustomerMode).then(function(parsed){
+  }).then(function(parsed){
     if(!parsed.id)
       throw new Error("下書きを保存できませんでした（受付側からIDが返りませんでした）。受付用スクリプトの下書き機能が有効かご確認ください。");
     /* スタッフが「お客様入力待ち」で保存した件は状態を控えておく。
@@ -4806,7 +4581,6 @@ function setAutosaveStatusText(text){
 function markServerSavedSnapshot(){lastServerSnapshot=JSON.stringify(data);}
 function serverAutosaveEligible(){
   if(isCustomerMode||draftSubmitted||submitting)return false;
-  if(isStaffPage&&!staffPinVerified)return false; /* PIN入場前は保存しない */
   if(draftStatus==="確定済み")return false;
   if(!draftId&&!data.receptionCode)return false;
   var form=$("formView");
@@ -5127,7 +4901,7 @@ function enqueueCustomerDone(item){
   showNextCustomerDonePopup();
   /* 受付番号・名前が一覧から分からない場合は詳細を取り直して表示に反映する */
   if(!entry.code||!entry.name){
-    gasFetchJson(staffDraftUrl(id),{method:"GET"},true)
+    gasFetchJson(staffDraftUrl(id),{method:"GET"})
     .then(function(parsed){
       if(!parsed.draft||typeof parsed.draft!=="object")return;
       var detail=normalizeFormData(parsed.draft);
@@ -5166,12 +4940,12 @@ function detectDraftStatusChanges(items){
 /* 一覧が見えていない間（申込書画面など）も、裏で状態だけ確認して
    入力完了をポップアップで知らせる */
 function pollCustomerDone(){
-  if(isCustomerPage||isCustomerMode||!staffPinVerified||document.hidden||
+  if(isCustomerPage||isCustomerMode||document.hidden||
      customerDonePollFetching)
     return;
   if(visibleDraftListTarget())return; /* 一覧表示中は一覧の自動更新が検知する */
   customerDonePollFetching=true;
-  gasFetchJson(staffListUrl(),{method:"GET"},true).then(function(parsed){
+  gasFetchJson(staffListUrl(),{method:"GET"}).then(function(parsed){
     if(!Array.isArray(parsed.items))return;
     detectDraftStatusChanges(parsed.items).doneItems
       .forEach(enqueueCustomerDone);
@@ -5215,7 +4989,7 @@ function captureDraftListState(box){
   return preserved;
 }
 function fetchDraftList(target,opts){
-  if(isCustomerMode||!staffPinVerified)return; /* 一覧はスタッフ用ページでPIN入場後だけ */
+  if(isCustomerMode)return; /* 一覧はスタッフ用ページだけ */
   opts=opts||{};
   var silent=!!opts.silent; /* 自動更新時は表示を消さず、裏で取り直して差し替える */
   if(silent&&draftListFetching)return;
@@ -5230,7 +5004,7 @@ function fetchDraftList(target,opts){
     msg.classList.remove("error");
     box.innerHTML="";
   }
-  gasFetchJson(staffListUrl(),{method:"GET"},true).then(function(parsed){
+  gasFetchJson(staffListUrl(),{method:"GET"}).then(function(parsed){
     if(generation!==draftListGeneration)return;
     if(!Array.isArray(parsed.items))
       throw new Error("下書き一覧を取得できませんでした。受付用スクリプトの下書き機能が有効かご確認ください。");
@@ -5383,7 +5157,7 @@ function fetchDraftList(target,opts){
         if(!preservedEntry.msgText)setMemoMsg("");
         updateMemoControls();
         draftDetailPending++;
-        return gasFetchJson(staffDraftUrl(id),{method:"GET"},true)
+        return gasFetchJson(staffDraftUrl(id),{method:"GET"})
         .then(function(parsed){
           if(generation!==draftListGeneration)return;
           if(!parsed.draft||typeof parsed.draft!=="object")
@@ -5425,7 +5199,7 @@ function fetchDraftList(target,opts){
         memoSaving=true; setMemoMsg(""); updateMemoControls();
         /* お客様の最新入力を上書きしないよう、保存直前に最新の下書きを取り直してメモだけ差し替える。
            状態（お客様入力待ち／入力済み／確定済み）も最新のものをそのまま保つ。 */
-        gasFetchJson(staffDraftUrl(id),{method:"GET"},true)
+        gasFetchJson(staffDraftUrl(id),{method:"GET"})
         .then(function(parsed){
           if(!parsed.draft||typeof parsed.draft!=="object")
             throw new Error("下書きが見つかりませんでした。");
@@ -5576,7 +5350,7 @@ function fetchDraftList(target,opts){
       unlockBtn.addEventListener("click",function(){
         if(!id||lockSaving||detailState!=="loaded")return;
         lockSaving=true; setMemoMsg(""); updateLockUI(); updateMemoControls();
-        gasFetchJson(staffDraftUrl(id),{method:"GET"},true)
+        gasFetchJson(staffDraftUrl(id),{method:"GET"})
         .then(function(parsed){
           if(!parsed.draft||typeof parsed.draft!=="object")
             throw new Error("下書きが見つかりませんでした。");
@@ -5646,7 +5420,7 @@ function fetchDraftList(target,opts){
         duplicateArmedId=null;
         dupBtn.disabled=true; setDupBtn("busy");
         /* 最新の内容を取り直してから複製する（元の件はそのまま残る） */
-        gasFetchJson(staffDraftUrl(id),{method:"GET"},true)
+        gasFetchJson(staffDraftUrl(id),{method:"GET"})
         .then(function(parsed){
           if(!parsed.draft||typeof parsed.draft!=="object")
             throw new Error("下書きが見つかりませんでした。");
@@ -6170,15 +5944,8 @@ function loadDraftById(id,staff){
     showCodeGate();
     return;
   }
-  /* スタッフ用ページではPIN入場後にだけ取得する（PIN付きで呼ぶ） */
-  if(!staffPinVerified){
-    pendingLoad={id:id,staff:staff};
-    draftId=id;
-    showStaffPinGate("");
-    return;
-  }
   beginDraftLoad(id,staff);
-  gasFetchJson(staffDraftUrl(id),{method:"GET"},true)
+  gasFetchJson(staffDraftUrl(id),{method:"GET"})
   .then(function(parsed){applyLoadedDraft(parsed,id,staff);})
   .catch(function(err){failDraftLoad(err);});
 }
@@ -6372,7 +6139,6 @@ function buildPayload(){
     customerRemarks:String(data.customerRemarks||"").trim(),
     staffNotes:data.remarks.trim(),
     receptionCode:data.receptionCode||"",
-    staffPin:staffPinValue||"",
     draftId:draftId||"",
     /* 確定済みの再送信は、同じ draftId／受付番号の件を上書き更新する */
     resubmit:draftStatus==="確定済み",
@@ -6391,10 +6157,6 @@ function responseSnippet(text){
 }
 function submitForm(){
   if(submitting||isCustomerMode)return;
-  if(isStaffPage&&!staffPinVerified){
-    showStaffPinGate("PINを入力して入場してください。");
-    return;
-  }
   if(serverAutosaveInFlight){
     notice("自動保存中です。少し待ってから、もう一度送信してください。");
     scheduleServerAutosave(600);
@@ -6440,7 +6202,6 @@ function submitForm(){
     var parsed=null;
     try{parsed=JSON.parse(trimmed);}catch(_){}
     if(parsed&&parsed.ok===false){
-      if(parsed.error==="unauthorized")handleStaffUnauthorized();
       throw new Error("受付側でエラーになりました"+(parsed.error||parsed.message?"："+(parsed.error||parsed.message):""));
     }
     if(!parsed&&(/access denied|you need access|sign in|ログイン|権限/i.test(trimmed)||/^</.test(trimmed)))
@@ -6912,7 +6673,7 @@ function initHelp(){
   });
   renderHelp();
   /* 初回アクセス時の自動表示（スタッフ用のみ。「次回から表示しない」済みなら出さない） */
-  if(!isCustomerMode&&staffPinVerified&&!helpDontShowSaved())openHelp();
+  if(!isCustomerMode&&!helpDontShowSaved())openHelp();
 }
 function init(){
   /* ?id=付きで開いた場合はサーバー下書きが正。この端末の下書きは復元しない。
@@ -7097,9 +6858,8 @@ function init(){
     goToStep(0);
     showCodeGate();
   }else if(draftId){
-    /* スタッフ用ページはPIN入場後に下書きを読み込む */
-    staffPinStartPending=true;
-    initStaffPinGate();
+    /* スタッフ用ページはそのまま下書きを読み込む */
+    loadDraftById(draftId,isStaffMode);
   }else if(isCustomerPage){
     /* 店頭固定QRなどIDなしでお客様用ページを開いた場合は、
        まず受付番号入力画面を出す（新規入力も選べる） */
@@ -7128,9 +6888,7 @@ function init(){
         window.scrollTo(0,0);
       });
     }
-    showStaffHome(); /* 一覧の取得はPIN入場後（fetchDraftList側でも止める） */
-    staffPinStartPending=true;
-    initStaffPinGate();
+    showStaffHome(); /* ホーム表示と同時に下書き一覧を取得する */
   }
   initHelp();
 }
