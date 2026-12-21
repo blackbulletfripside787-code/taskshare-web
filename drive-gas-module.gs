@@ -101,8 +101,20 @@ function driveTest20(){
       results.push((i+1) + ' ERROR ' + c[0] + ' ' + String(err));
     }
   });
+  driveTrashPngs_(driveRootFolder_());
   var summary = results.join('\n') + '\nROOT ' + driveRootFolder_().getUrl();
   PropertiesService.getScriptProperties().setProperty('DRIVE_TEST20_RESULT', summary);
   Logger.log(summary);
   return summary;
+}
+
+// テスト用ルート配下のPNGをゴミ箱へ（JPG化の後片付け）
+function driveTrashPngs_(folder){
+  var files = folder.getFiles();
+  while (files.hasNext()) {
+    var f = files.next();
+    if (/\.png$/i.test(f.getName())) f.setTrashed(true);
+  }
+  var subs = folder.getFolders();
+  while (subs.hasNext()) driveTrashPngs_(subs.next());
 }
