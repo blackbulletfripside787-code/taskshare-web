@@ -39,11 +39,12 @@ function driveSaveApplication_(data, previewBlob){
   fmt.sub.forEach(function(s){ driveEnsureFolder_(cust, s); });
   var fileId = '';
   if (previewBlob) {
-    var fileName = '申込書_' + (data.surname || '') + '.png';
+    var fileName = '申込書_' + (data.surname || '') + '.jpg';
     var existing = cust.getFilesByName(fileName);
     while (existing.hasNext()) existing.next().setTrashed(true);
-    previewBlob.setName(fileName);
-    fileId = cust.createFile(previewBlob).getId();
+    var jpg = previewBlob.getAs('image/jpeg');
+    jpg.setName(fileName);
+    fileId = cust.createFile(jpg).getId();
   }
   return {folderId:cust.getId(), fileId:fileId, folderName:folderName, folderUrl:cust.getUrl()};
 }
