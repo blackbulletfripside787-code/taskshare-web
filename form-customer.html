@@ -130,6 +130,21 @@
   .input.right{text-align:right}
   textarea.input{resize:vertical}
   .hint{margin:6px 0 0;font-size:12px;color:var(--dim)}
+  /* 郵便番号からの住所自動入力：検索中の表示と、上書き確認・候補選択 */
+  .postal-status{font-size:13px;font-weight:700;line-height:1.6}
+  .postal-status.ok{color:var(--accent)}
+  .postal-status.ng{color:var(--danger)}
+  .postal-confirm{margin-top:12px;border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);
+    background:var(--surface-alt);border-radius:16px;padding:14px 16px}
+  .postal-confirm p{margin:0;font-size:14px;font-weight:700;line-height:1.7}
+  .postal-confirm .pc-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .postal-confirm button{min-height:48px;border-radius:12px;padding:10px 18px;
+    font-size:15px;font-weight:800}
+  .postal-confirm .pc-yes{flex:1 1 140px;border:0;background:var(--accent);color:var(--on-accent)}
+  .postal-confirm .pc-no{flex:1 1 140px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text)}
+  .postal-confirm .pc-choice{flex:1 1 100%;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);text-align:left}
   .error{margin:6px 0 0;font-size:14px;font-weight:600;color:var(--danger)}
   .grid2{display:grid;gap:24px}
   @media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}
@@ -1567,7 +1582,8 @@
           <div class="field">
             <div class="field-label">郵便番号<span class="badge req">必須</span></div>
             <input class="input" id="postalCode" aria-label="郵便番号" inputmode="numeric" placeholder="000-0000" autocomplete="postal-code" />
-            <p class="hint">数字だけ入力してください。半角ハイフンは自動で入ります。</p>
+            <p class="hint">数字だけ入力してください。半角ハイフンは自動で入ります。7桁入れると住所が自動で入ります。</p>
+            <p class="hint postal-status hidden" id="postalStatus" role="status" aria-live="polite"></p>
             <p class="error hidden" data-error="postalCode"></p>
           </div>
           <div class="field">
@@ -1579,8 +1595,9 @@
         <div class="field">
           <div class="field-label">住所（市区町村・番地・建物名・部屋番号）<span class="badge req">必須</span></div>
           <input class="input" id="address" aria-label="住所" placeholder="例：架空市架空町1-2-3 ○○マンション101号室" autocomplete="street-address" />
+          <div class="postal-confirm hidden" id="postalConfirm"></div>
           <p class="error hidden" data-error="address"></p>
-          <details class="explain"><summary>説明</summary><p class="hint">番地のハイフンは半角「-」に自動で直ります。建物名・部屋番号も住所と一緒に1つの欄にご記入ください。</p></details>
+          <details class="explain"><summary>説明</summary><p class="hint">郵便番号を7桁入れると、都道府県と市区町村・町名まで自動で入ります。番地・建物名・部屋番号は続けてご記入ください。番地のハイフンは半角「-」に自動で直ります。</p></details>
         </div>
         <div class="grid2">
           <div class="field">
@@ -2571,6 +2588,204 @@ function bindAddressInput(){
   });
   el.addEventListener("compositionend",apply);
   el.addEventListener("blur",apply);
+}
+/* ---------- 郵便番号から住所を自動入力 ----------
+   郵便番号が7桁になったら、無料の郵便番号API（zipcloud、キー不要・
+   CORS対応）で都道府県・市区町村・町名を引いて自動で入れる。
+   番地以降はお客様が続けて入力する。
+   ・住所が空ならそのまま入れて、住所欄の末尾へカーソルを移す
+   ・自動入力した住所の続き（番地など）が入っている状態で郵便番号を
+     変えたら、町名までだけ差し替えて番地以降は残す
+   ・手入力済みの住所と違う場合は勝手に上書きせず、置き換えるか確認する
+   ・候補が複数ある郵便番号は選んでもらう
+   ・APIが失敗・該当なしでも、そのまま手入力で進める */
+var postalLookupSeq=0;      /* 古い検索結果で上書きしないための通し番号 */
+var postalLastLookup="";    /* 直近に検索した7桁（同じ番号の再検索を避ける） */
+var postalAutoFilled="";    /* 自動入力した「市区町村・町名」部分 */
+var postalLookupTimer=null;
+function setPostalStatus(msg,kind){
+  var el=$("postalStatus"); if(!el)return;
+  el.textContent=msg||"";
+  el.className="hint postal-status"+(msg?(kind?" "+kind:""):" hidden");
+}
+function hidePostalConfirm(){
+  var box=$("postalConfirm"); if(!box)return;
+  box.classList.add("hidden"); box.innerHTML="";
+}
+function fireFieldEvent(el,type){
+  try{el.dispatchEvent(new Event(type,{bubbles:true}));}catch(_){}
+}
+/* 都道府県と住所を画面・データへ反映する（自動保存・プレビューにも流す） */
+function applyPostalAddress(prefecture,address,focusAddress){
+  if(prefecture&&PREFECTURES.indexOf(prefecture)>=0&&data.prefecture!==prefecture){
+    data.prefecture=prefecture;
+    $("prefecture").value=prefecture;
+    fireFieldEvent($("prefecture"),"change");
+  }
+  data.address=address;
+  var addrEl=$("address");
+  addrEl.value=address;
+  fireFieldEvent(addrEl,"input");
+  if(focusAddress){
+    addrEl.focus();
+    var end=addrEl.value.length;
+    try{addrEl.setSelectionRange(end,end);}catch(_){}
+  }
+}
+function postalTownOf(result){
+  var town3=String(result.address3||"");
+  if(/以下に掲載がない場合|該当なし/.test(town3))town3="";
+  return String(result.address2||"")+town3;
+}
+function showPostalConfirm(text,buttons){
+  var box=$("postalConfirm"); if(!box)return;
+  box.innerHTML="";
+  var p=document.createElement("p"); p.textContent=text; box.appendChild(p);
+  var row=document.createElement("div"); row.className="pc-btns";
+  buttons.forEach(function(b){
+    var btn=document.createElement("button");
+    btn.type="button"; btn.className=b.className; btn.textContent=b.label;
+    btn.addEventListener("click",b.onClick);
+    row.appendChild(btn);
+  });
+  box.appendChild(row);
+  box.classList.remove("hidden");
+}
+function applyPostalResult(result){
+  var prefecture=String(result.address1||"");
+  var town=postalTownOf(result);
+  if(!town){setPostalStatus("住所を自動で入れられませんでした。住所をご入力ください。","ng");return;}
+  var current=String(data.address||"").trim();
+  hidePostalConfirm();
+  if(!current){
+    postalAutoFilled=town;
+    applyPostalAddress(prefecture,town,true);
+    setPostalStatus("住所を自動で入れました。番地・建物名・部屋番号を続けてご入力ください。","ok");
+  }else if(current.indexOf(town)===0){
+    /* すでに入力済みの住所と一致するので、都道府県だけ合わせる */
+    postalAutoFilled=town;
+    applyPostalAddress(prefecture,current,false);
+    setPostalStatus("住所は入力済みのため、そのままにしました。","ok");
+  }else if(postalAutoFilled&&current.indexOf(postalAutoFilled)===0){
+    /* 自動入力した町名の続きに番地などが入っている：町名だけ差し替える */
+    var rest=current.slice(postalAutoFilled.length);
+    postalAutoFilled=town;
+    applyPostalAddress(prefecture,town+rest,false);
+    setPostalStatus("郵便番号に合わせて住所を更新しました。番地以降はそのまま残しています。","ok");
+  }else{
+    /* 手入力済みの住所がある：勝手に上書きせず確認する */
+    setPostalStatus("入力済みの住所があります。置き換えるかどうか選んでください。","");
+    showPostalConfirm(
+      "郵便番号の住所は「"+prefecture+town+"」です。入力済みの住所を置き換えますか？（番地・建物名は消えます）",
+      [{label:"置き換える",className:"pc-yes",onClick:function(){
+         postalAutoFilled=town;
+         hidePostalConfirm();
+         applyPostalAddress(prefecture,town,true);
+         setPostalStatus("住所を置き換えました。番地・建物名・部屋番号を続けてご入力ください。","ok");
+       }},
+       {label:"そのままにする",className:"pc-no",onClick:function(){
+         hidePostalConfirm();
+         setPostalStatus("住所はそのままにしました。","");
+       }}]);
+  }
+}
+function handlePostalResults(results){
+  var seen={},list=[];
+  (results||[]).forEach(function(r){
+    if(!r)return;
+    var key=[r.address1,r.address2,r.address3].join("|");
+    if(seen[key])return;
+    seen[key]=1; list.push(r);
+  });
+  if(!list.length){
+    setPostalStatus("この郵便番号の住所が見つかりませんでした。住所をご入力ください。","ng");
+    return;
+  }
+  if(list.length===1){applyPostalResult(list[0]);return;}
+  setPostalStatus("住所の候補が複数あります。お住まいの住所を選んでください。","");
+  var buttons=list.map(function(r){
+    return{label:String(r.address1||"")+postalTownOf(r),className:"pc-choice",
+      onClick:function(){applyPostalResult(r);}};
+  });
+  buttons.push({label:"選ばずに手入力する",className:"pc-no",onClick:function(){
+    hidePostalConfirm();
+    setPostalStatus("住所をご入力ください。","");
+    $("address").focus();
+  }});
+  showPostalConfirm("この郵便番号には複数の住所があります。",buttons);
+}
+/* zipcloud検索。fetchが使えない・失敗した環境ではJSONPで再試行する */
+function fetchPostalJson(digits){
+  var url="https://zipcloud.ibsnet.co.jp/api/search?zipcode="+digits;
+  if(typeof fetch!=="function")return Promise.reject(new Error("no fetch"));
+  var ctrl=(typeof AbortController==="function")?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},6000):null;
+  return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(res){
+    if(timer)clearTimeout(timer);
+    if(!res.ok)throw new Error("http "+res.status);
+    return res.json();
+  },function(err){if(timer)clearTimeout(timer);throw err;});
+}
+function fetchPostalJsonp(digits){
+  return new Promise(function(resolve,reject){
+    var cb="__postalCb"+Date.now()+"_"+Math.floor(Math.random()*1000000);
+    var script=document.createElement("script");
+    var timer=setTimeout(function(){cleanup();reject(new Error("timeout"));},8000);
+    function cleanup(){
+      clearTimeout(timer);
+      try{delete window[cb];}catch(_){window[cb]=undefined;}
+      if(script.parentNode)script.parentNode.removeChild(script);
+    }
+    window[cb]=function(json){cleanup();resolve(json);};
+    script.onerror=function(){cleanup();reject(new Error("jsonp error"));};
+    script.src="https://zipcloud.ibsnet.co.jp/api/search?zipcode="+digits+
+      "&callback="+cb;
+    document.head.appendChild(script);
+  });
+}
+function lookupPostalAddress(digits){
+  var seq=++postalLookupSeq;
+  postalLastLookup=digits;
+  hidePostalConfirm();
+  setPostalStatus("住所を検索しています…","");
+  fetchPostalJson(digits).catch(function(){return fetchPostalJsonp(digits);})
+  .then(function(json){
+    if(seq!==postalLookupSeq)return;               /* 古い検索は捨てる */
+    if(digitsOnly($("postalCode").value)!==digits)return;
+    if(!json||json.status!==200)throw new Error("bad response");
+    handlePostalResults(json.results);
+  }).catch(function(){
+    if(seq!==postalLookupSeq)return;
+    if(digitsOnly($("postalCode").value)!==digits)return;
+    postalLastLookup=""; /* 通信が戻ったら再入力・再フォーカスで再検索できるように */
+    setPostalStatus("住所を自動で入れられませんでした。お手数ですが住所をご入力ください。","ng");
+  });
+}
+function bindPostalAddressLookup(){
+  var el=$("postalCode");
+  function check(immediate){
+    var digits=digitsOnly(el.value);
+    clearTimeout(postalLookupTimer);
+    if(digits.length!==7){
+      postalLookupSeq++;          /* 検索中の結果が後から入らないように */
+      postalLastLookup="";
+      hidePostalConfirm();
+      setPostalStatus("","");
+      return;
+    }
+    if(digits===postalLastLookup)return;
+    if(immediate)lookupPostalAddress(digits);
+    else postalLookupTimer=setTimeout(function(){lookupPostalAddress(digits);},350);
+  }
+  var focusDigits="";
+  el.addEventListener("focus",function(){focusDigits=digitsOnly(el.value);});
+  el.addEventListener("input",function(){check(false);});
+  /* ブラウザの自動入力などでinputが来ない場合も拾う。
+     既存の下書きを開いて郵便番号欄を触っただけでは検索しない */
+  el.addEventListener("change",function(){check(true);});
+  el.addEventListener("blur",function(){
+    if(digitsOnly(el.value)!==focusDigits)check(true);
+  });
 }
 /* 保護者のふりがなは苗字・保護者1・保護者2ごとに分けて持つ。
    customerFurigana は従来形式（受付側・旧下書き互換）として3つをつないだ値を保つ */
@@ -7319,8 +7534,9 @@ function buildPayload(){
     draftId:draftId||"",
     /* 確定済みの再送信は、同じ draftId／受付番号の件を上書き更新する */
     resubmit:draftStatus==="確定済み",
-    signature:signatureDataUrl(),
-    previewImage:previewImageDataUrl()
+    /* GAS側はPNG/JPEGどちらのdata URL接頭辞でも剥がせるよう、生base64で送る（行536デコードエラー対策） */
+    signature:signatureDataUrl().split(",")[1]||"",
+    previewImage:previewImageDataUrl().split(",")[1]||""
   };
 }
 function showSubmitError(message){
@@ -7923,6 +8139,8 @@ function init(){
   bindHyphenatedInput("mobile","mobile",formatPhoneNumber);
   bindHyphenatedInput("landline","landline",formatPhoneNumber);
   bindAddressInput();
+  /* 郵便番号7桁で住所（都道府県・市区町村・町名）を自動入力する */
+  bindPostalAddressLookup();
   /* ふりがなはひらがな表示（カタカナで入れてもその場で直す。変換中は確定後に直す） */
   ["surnameFurigana","guardian1Furigana","guardian2Furigana"].forEach(function(id){
     var el=$(id);
