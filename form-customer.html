@@ -1567,6 +1567,7 @@
           <div class="field">
             <div class="field-label">郵便番号<span class="badge req">必須</span></div>
             <input class="input" id="postalCode" aria-label="郵便番号" inputmode="numeric" placeholder="000-0000" autocomplete="postal-code" />
+            <p class="hint">数字だけ入力してください。半角ハイフンは自動で入ります。</p>
             <p class="error hidden" data-error="postalCode"></p>
           </div>
           <div class="field">
@@ -1579,17 +1580,19 @@
           <div class="field-label">住所（市区町村・番地・建物名・部屋番号）<span class="badge req">必須</span></div>
           <input class="input" id="address" aria-label="住所" placeholder="例：架空市架空町1-2-3 ○○マンション101号室" autocomplete="street-address" />
           <p class="error hidden" data-error="address"></p>
-          <details class="explain"><summary>説明</summary><p class="hint">建物名・部屋番号も住所と一緒に1つの欄にご記入ください。</p></details>
+          <details class="explain"><summary>説明</summary><p class="hint">番地のハイフンは半角「-」に自動で直ります。建物名・部屋番号も住所と一緒に1つの欄にご記入ください。</p></details>
         </div>
         <div class="grid2">
           <div class="field">
             <div class="field-label">携帯電話<span class="badge req">必須</span></div>
             <input class="input" id="mobile" aria-label="携帯電話" type="tel" inputmode="tel" placeholder="090-0000-0000" autocomplete="tel" />
+            <p class="hint">数字だけ入力してください。半角ハイフンは自動で入ります。</p>
             <p class="error hidden" data-error="mobile"></p>
           </div>
           <div class="field">
             <div class="field-label">固定電話<span class="badge opt">任意</span></div>
             <input class="input" id="landline" aria-label="固定電話" type="tel" inputmode="tel" placeholder="000-000-0000" />
+            <p class="hint">数字だけ入力してください。半角ハイフンは自動で入ります。</p>
           </div>
         </div>
       </section>
@@ -2427,6 +2430,148 @@ function convertFuriganaInput(input){
   }
   return input.value;
 }
+/* ---------- 郵便番号・電話番号・住所の半角ハイフン自動入力 ----------
+   お客様は数字だけ入力すればよい。入力中から半角ハイフン「-」を
+   自動で入れる。全角数字や全角ハイフン・長音符「ー」などで
+   入力・貼り付けされても、半角数字と半角ハイフンに直す。 */
+function toHalfWidthAscii(str){
+  return String(str==null?"":str)
+    .replace(/[０-９Ａ-Ｚａ-ｚ]/g,function(c){
+      return String.fromCharCode(c.charCodeAt(0)-0xFEE0);
+    })
+    .replace(/　/g," ");
+}
+function digitsOnly(str){
+  return toHalfWidthAscii(str).replace(/\D/g,"");
+}
+/* 郵便番号：7桁を 000-0000 にする（入力途中も 000-0 の形で出す） */
+function formatPostalCode(value){
+  var d=digitsOnly(value).slice(0,7);
+  if(d.length<=3)return d;
+  return d.slice(0,3)+"-"+d.slice(3);
+}
+/* 電話番号の区切り。携帯・IP電話は 090-0000-0000、フリーダイヤル等は
+   0120-000-000、固定電話は市外局番の桁数に合わせて区切る。
+   店舗のある地域（千葉・栃木・滋賀・京都）の市外局番は個別に持つ */
+var PHONE_AREA_4=[
+  "0280","0282","0283","0284","0285","0287","0288","0289", /* 栃木・近隣 */
+  "0436","0438","0439","0470","0475","0476","0478","0479", /* 千葉 */
+  "0748","0749","0771","0772","0773","0774"                /* 滋賀・京都 */
+];
+var PHONE_AREA_3=[
+  "011","017","018","019","022","023","024","025","026","027","028","029",
+  "042","043","044","045","046","047","048","049",
+  "052","053","054","055","056","057","058","059",
+  "072","073","074","075","076","077","078","079",
+  "082","083","084","085","086","087","088","089",
+  "092","093","094","095","096","097","098","099"
+];
+function phoneGroups(d){
+  if(/^0800/.test(d))return[4,3,4];                    /* フリーダイヤル（11桁） */
+  if(/^(070|080|090|050)/.test(d))return[3,4,4];      /* 携帯・IP電話 */
+  if(/^(0120|0570|0990)/.test(d))return[4,3,3];        /* フリーダイヤル・ナビダイヤル等 */
+  if(PHONE_AREA_4.indexOf(d.slice(0,4))>=0)return[4,2,4];
+  if(/^04(29|71)/.test(d))return[2,4,4];               /* 柏・所沢等（04） */
+  if(PHONE_AREA_3.indexOf(d.slice(0,3))>=0)return[3,3,4];
+  if(/^(03|06)/.test(d))return[2,4,4];                 /* 東京・大阪 */
+  if(d.length>10)return[4,3,4];
+  return[3,3,4];
+}
+function formatPhoneNumber(value){
+  var d=digitsOnly(value);
+  /* +81（国番号）付きで貼り付けられたら国内表記に直す */
+  if(d.indexOf("81")===0&&d.length>=11)d="0"+d.slice(2);
+  d=d.slice(0,11);
+  if(!d)return"";
+  var groups=phoneGroups(d),parts=[],pos=0;
+  for(var i=0;i<groups.length&&pos<d.length;i++){
+    parts.push(d.slice(pos,pos+groups[i]));
+    pos+=groups[i];
+  }
+  if(pos<d.length)parts.push(d.slice(pos));
+  return parts.join("-");
+}
+/* 住所：番地のハイフンを半角「-」に統一する。
+   全角数字・全角英字も半角にし、数字の間の「ー」（長音符）や
+   全角ハイフン・ダッシュ類は半角ハイフンに直す。
+   建物名の「マンション」「タワー」などの長音符はそのまま残す */
+function normalizeAddressHyphens(value){
+  var s=toHalfWidthAscii(value);
+  s=s.replace(/[－−–—―‐‑‒﹘﹣]/g,"-");
+  s=s.replace(/(\d)[ーｰ]/g,"$1-");
+  s=s.replace(/(\d)\s*-+\s*(?=\d)/g,"$1-");
+  return s;
+}
+/* 数字だけの入力欄（郵便番号・電話番号）に、入力中から
+   半角ハイフンを自動で入れる。カーソル位置は数字の個数で保つので、
+   途中を直したり貼り付けたりしてもカーソルが飛ばない。
+   ハイフンの位置でバックスペースした時は、前の数字も一緒に消す */
+function bindHyphenatedInput(id,key,formatter){
+  var el=$(id),prev=el.value;
+  function apply(raw,digitsBefore){
+    var formatted=formatter(raw);
+    el.value=formatted;
+    data[key]=formatted;
+    prev=formatted;
+    var pos=formatted.length;
+    if(digitsBefore<=0)pos=0;
+    else{
+      var seen=0;
+      for(var i=0;i<formatted.length;i++){
+        if(/\d/.test(formatted.charAt(i))){
+          seen++;
+          if(seen===digitsBefore){pos=i+1;break;}
+        }
+      }
+    }
+    try{el.setSelectionRange(pos,pos);}catch(_){}
+  }
+  el.addEventListener("focus",function(){prev=el.value;});
+  el.addEventListener("input",function(e){
+    var raw=el.value;
+    var caret=el.selectionStart==null?raw.length:el.selectionStart;
+    var digitsBefore=digitsOnly(raw.slice(0,caret)).length;
+    var digits=digitsOnly(raw);
+    if(e&&(e.inputType==="deleteContentBackward"||
+           e.inputType==="deleteContentForward")&&
+       digits.length===digitsOnly(prev).length&&raw.length<prev.length){
+      /* 消えたのがハイフンだけなら、隣の数字も一緒に消す */
+      if(e.inputType==="deleteContentBackward"&&digitsBefore>0){
+        digits=digits.slice(0,digitsBefore-1)+digits.slice(digitsBefore);
+        digitsBefore--;
+        raw=digits;
+      }else if(e.inputType==="deleteContentForward"&&digitsBefore<digits.length){
+        digits=digits.slice(0,digitsBefore)+digits.slice(digitsBefore+1);
+        raw=digits;
+      }
+    }
+    apply(raw,digitsBefore);
+  });
+  el.addEventListener("blur",function(){
+    apply(el.value,digitsOnly(el.value).length);
+  });
+}
+/* 住所欄：入力中から番地のハイフンを半角に直す。
+   日本語変換中（IME）は変換を邪魔しないよう、確定してから直す */
+function bindAddressInput(){
+  var el=$("address");
+  function apply(){
+    var raw=el.value;
+    var caret=el.selectionStart==null?raw.length:el.selectionStart;
+    var formatted=normalizeAddressHyphens(raw);
+    el.value=formatted;
+    data.address=formatted;
+    var pos=caret>=raw.length?formatted.length
+      :Math.min(normalizeAddressHyphens(raw.slice(0,caret)).length,formatted.length);
+    try{el.setSelectionRange(pos,pos);}catch(_){}
+  }
+  el.addEventListener("input",function(e){
+    if(e&&e.isComposing){data.address=el.value;return;}
+    apply();
+  });
+  el.addEventListener("compositionend",apply);
+  el.addEventListener("blur",apply);
+}
 /* 保護者のふりがなは苗字・保護者1・保護者2ごとに分けて持つ。
    customerFurigana は従来形式（受付側・旧下書き互換）として3つをつないだ値を保つ */
 function combinedGuardianFurigana(d){
@@ -2710,6 +2855,11 @@ function normalizeFormData(src){
   out.customerFurigana=toHiragana(out.customerFurigana);
   splitLegacyGuardianFurigana(out);
   mergeBuildingIntoAddress(out);
+  /* 旧下書きの郵便番号・電話番号・住所も半角ハイフンの形にそろえる */
+  out.postalCode=formatPostalCode(out.postalCode);
+  out.mobile=formatPhoneNumber(out.mobile);
+  out.landline=formatPhoneNumber(out.landline);
+  out.address=normalizeAddressHyphens(out.address);
   /* 受付番号（店頭固定QR用・4桁）。お客様入力で消えないよう引き継ぐ */
   out.receptionCode=normalizeReceptionCode(out.receptionCode);
   /* 発行・解除日時（ロック判定用）。読めない値は空にしてロック扱いにする */
@@ -3861,12 +4011,13 @@ function renderFormPreview(canvas,skipPrint){
     else if(data.postalCode.trim())text(data.postalCode.trim(),285,336,26,"center",190);
     ctx.save(); ctx.fillStyle="#ffffff"; ctx.fillRect(163,365,488,55*curK); ctx.restore();
     /* 住所は建物名・部屋番号まで1欄。紙面では2行に折り返して置く */
-    var addr=[data.prefecture,data.address.trim(),data.building.trim()].filter(Boolean).join(" ");
+    var addr=[data.prefecture,normalizeAddressHyphens(data.address.trim()),
+      normalizeAddressHyphens(data.building.trim())].filter(Boolean).join(" ");
     wrap(addr,172,405,27,475,47,2);
   });
   section("phone",function(){
-    text(data.landline,222,488,23,"left",188);
-    text(data.mobile,478,488,23,"left",172);
+    text(formatPhoneNumber(data.landline),222,488,23,"left",188);
+    text(formatPhoneNumber(data.mobile),478,488,23,"left",172);
   });
 
   /* ご来店区分・きっかけ */
@@ -7097,9 +7248,10 @@ function initDraftFlow(){
 /* ---------- submit ---------- */
 function buildPayload(){
   var phones=[];
-  if(data.mobile.trim())phones.push("携帯："+data.mobile.trim());
-  if(data.landline.trim())phones.push("固定："+data.landline.trim());
-  var address=[data.prefecture,data.address.trim(),data.building.trim()].filter(Boolean).join(" ");
+  if(data.mobile.trim())phones.push("携帯："+formatPhoneNumber(data.mobile));
+  if(data.landline.trim())phones.push("固定："+formatPhoneNumber(data.landline));
+  var address=[data.prefecture,normalizeAddressHyphens(data.address.trim()),
+    normalizeAddressHyphens(data.building.trim())].filter(Boolean).join(" ");
   function pay(amount,method){
     if(!amount.trim()&&!method)return "";
     var s=amount.trim()?"¥"+formatYen(parseAmount(amount)):"";
@@ -7127,7 +7279,7 @@ function buildPayload(){
     surnameFurigana:toHiragana(data.surnameFurigana.trim()),
     guardian1Furigana:toHiragana(data.guardian1Furigana.trim()),
     guardian2Furigana:toHiragana(data.guardian2Furigana.trim()),
-    postal:data.postalCode.trim(),
+    postal:formatPostalCode(data.postalCode),
     address:address,
     phone:phones.join(" / "),
     shootType:shootTypesLabel(),
@@ -7602,11 +7754,15 @@ function syncInputsFromData(){
   $("guardian2GivenName").value=data.guardian2GivenName;
   $("maternityDue").value=data.maternityDue;
   $("shootOther").value=data.shootOther;
+  data.postalCode=formatPostalCode(data.postalCode);
   $("postalCode").value=data.postalCode;
   $("prefecture").value=data.prefecture;
   mergeBuildingIntoAddress(data);
+  data.address=normalizeAddressHyphens(data.address);
   $("address").value=data.address;
+  data.mobile=formatPhoneNumber(data.mobile);
   $("mobile").value=data.mobile;
+  data.landline=formatPhoneNumber(data.landline);
   $("landline").value=data.landline;
   $("referralOther").value=data.referralOther;
   $("discountAmount").value=data.discountAmount;
@@ -7759,8 +7915,14 @@ function init(){
 
   ["storeOther","staffName","staffMemo","surnameFurigana","guardian1Furigana","guardian2Furigana","customerSurname",
    "guardian1GivenName","guardian2GivenName",
-   "maternityDue","shootOther","postalCode","address","mobile",
-   "landline","referralOther","customerRemarks","remarks"].forEach(function(id){bindText(id,id);});
+   "maternityDue","shootOther",
+   "referralOther","customerRemarks","remarks"].forEach(function(id){bindText(id,id);});
+  /* 郵便番号・電話番号は数字だけ入力すれば半角ハイフンが自動で入る。
+     住所は番地のハイフンを半角に自動で直す */
+  bindHyphenatedInput("postalCode","postalCode",formatPostalCode);
+  bindHyphenatedInput("mobile","mobile",formatPhoneNumber);
+  bindHyphenatedInput("landline","landline",formatPhoneNumber);
+  bindAddressInput();
   /* ふりがなはひらがな表示（カタカナで入れてもその場で直す。変換中は確定後に直す） */
   ["surnameFurigana","guardian1Furigana","guardian2Furigana"].forEach(function(id){
     var el=$(id);
@@ -7783,13 +7945,6 @@ function init(){
     });
   });
   $("prefecture").addEventListener("change",function(){data.prefecture=this.value;});
-  $("postalCode").addEventListener("blur",function(){
-    var digits=this.value.replace(/\D/g,"");
-    if(digits.length===7){
-      this.value=digits.slice(0,3)+"-"+digits.slice(3);
-      data.postalCode=this.value;
-    }
-  });
   ["todayAmount"].forEach(function(id){
     $(id).addEventListener("input",function(){data[id]=this.value;updateTotals();});
   });
