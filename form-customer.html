@@ -711,6 +711,86 @@
     to{background:var(--surface)}}
   @media(prefers-reduced-motion:reduce){
     .draft-live .dot,.draft-item.just-updated{animation:none}}
+  /* 下書き一覧の絞り込み：店舗タブ（未分類も常時表示）＋撮影日。
+     両方を組み合わせて（AND）絞り込める */
+  .draft-filter{margin:16px 0 4px;padding:14px 16px;border:1px solid var(--border);
+    background:var(--surface);border-radius:20px}
+  .draft-filter-row{display:flex;gap:10px;align-items:flex-start}
+  .draft-filter-row+.draft-filter-row{margin-top:12px}
+  .draft-filter-label{flex-shrink:0;width:52px;padding-top:11px;
+    font-size:13px;font-weight:800;color:var(--dim)}
+  .store-filter-tabs,.date-filter-chips{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:0}
+  .store-filter-tab,.date-filter-chip{min-height:44px;border-radius:999px;
+    border:2px solid var(--border);background:var(--surface);padding:8px 14px;
+    font-size:14px;font-weight:700;color:var(--text);
+    display:inline-flex;align-items:center;gap:7px}
+  .store-filter-tab.is-active,.date-filter-chip.is-active{
+    border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+  .store-filter-tab:focus-visible,.date-filter-chip:focus-visible{
+    outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+  .filter-count{font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;
+    background:var(--surface-alt);color:var(--dim);font-variant-numeric:tabular-nums}
+  .is-active .filter-count{background:color-mix(in srgb,#fff 28%,transparent);color:inherit}
+  .date-filter-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+  .date-filter-specific{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .date-filter-specific label{font-size:13px;font-weight:800;color:var(--dim)}
+  .date-filter-specific input{flex:1 1 160px;min-width:0;min-height:44px;
+    border:1px solid var(--border);background:var(--surface);border-radius:12px;
+    padding:8px 12px;font-size:16px;color:var(--text)}
+  .date-filter-specific input:focus{border-color:var(--accent);outline:none;
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+  .date-filter-specific input.is-active{border-color:var(--accent);
+    background:color-mix(in srgb,var(--accent) 10%,var(--surface));
+    font-weight:800;color:var(--accent)}
+  .date-filter-clear{min-height:44px;border:1px solid var(--border);border-radius:999px;
+    background:var(--surface);padding:8px 14px;font-size:13px;font-weight:800;color:var(--dim)}
+  .draft-filter-status{margin:12px 0 0;font-size:13px;font-weight:700;
+    color:var(--dim);line-height:1.65}
+  .draft-filter-empty{margin:14px 0 0;padding:18px 16px;border-radius:16px;
+    background:var(--surface);border:1px solid var(--border);text-align:center}
+  .draft-filter-empty p{margin:0;font-size:14px;line-height:1.75;color:var(--dim)}
+  .draft-filter-clear-all{min-height:48px;margin-top:12px;border:0;border-radius:999px;
+    background:var(--accent);color:var(--on-accent);padding:10px 20px;
+    font-size:14px;font-weight:800}
+  /* 各件の店舗バッジ（未分類も明示する） */
+  .store-badge{border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;
+    background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);
+    border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+  .store-badge.unset{background:var(--surface-alt);color:var(--dim);
+    border:1px dashed color-mix(in srgb,var(--dim) 60%,transparent)}
+  /* 下書き一覧：3行目の料金アコーディオン。
+     閉じている時は合計だけを小さく1行で出し、開くと料金明細が見える */
+  .draft-price-acc{margin-top:8px;border:1px solid var(--border);border-radius:12px;
+    background:color-mix(in srgb,var(--surface-alt) 45%,var(--surface));padding:0 12px}
+  .draft-price-acc>summary{display:flex;align-items:center;gap:8px;min-height:40px;
+    cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--dim);
+    -webkit-tap-highlight-color:transparent}
+  .draft-price-acc>summary::-webkit-details-marker{display:none}
+  .draft-price-acc>summary::after{content:"▾";margin-left:auto;flex-shrink:0;
+    color:var(--accent);font-size:13px;transition:transform .25s ease}
+  .draft-price-acc[open]>summary::after{transform:rotate(180deg)}
+  .draft-price-acc>summary:focus-visible{
+    outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);
+    outline-offset:2px;border-radius:8px}
+  @media(prefers-reduced-motion:reduce){
+    .draft-price-acc>summary::after{transition:none}}
+  .draft-price-total{color:var(--text);font-size:14px;font-weight:800;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .draft-price-count{font-size:12px;white-space:nowrap}
+  .draft-price-body{padding:4px 0 12px;border-top:1px solid var(--border)}
+  .draft-price-row{display:flex;gap:10px;align-items:baseline;padding-top:8px;
+    font-size:13px;line-height:1.55}
+  .draft-price-row .p-label{flex:1;min-width:0;overflow-wrap:anywhere}
+  .draft-price-row .p-calc{flex-shrink:0;color:var(--dim);white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  .draft-price-row .p-amt{flex-shrink:0;min-width:82px;text-align:right;
+    font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .draft-price-row.line{color:var(--dim);font-weight:700}
+  .draft-price-row.line .p-amt{color:var(--text)}
+  .draft-price-row.grand{margin-top:8px;padding-top:10px;
+    border-top:1px dashed var(--border);font-size:14px;font-weight:800}
+  .draft-price-row.grand .p-amt{font-size:16px}
+  .draft-price-empty{margin:8px 0 0;font-size:13px;line-height:1.65;color:var(--dim)}
   .new-btn.alt{background:var(--surface);border:1px solid var(--border);color:var(--text)}
   .hidden{display:none!important}
   .done{text-align:center;padding:40px 0 8px}
@@ -1115,6 +1195,9 @@
   .staff-home-list-head h2{font-size:18px}
   .staff-home-lead{margin-top:6px;font-size:13.5px;line-height:1.6}
   .draft-list{gap:9px;margin-top:10px}
+  .draft-filter{margin-top:12px;padding:11px 12px;border-radius:16px}
+  .draft-filter-label{width:44px}
+  .store-filter-tab,.date-filter-chip{padding:7px 12px;font-size:13.5px}
   .draft-item{border-radius:13px;padding:10px 12px}
   .draft-title{font-size:15.5px;line-height:1.45;margin-top:6px}
   .draft-item .updated{font-size:13px}
@@ -1349,6 +1432,24 @@
     <details class="explain"><summary>受付番号のロックについて</summary>
       <p class="hint">受付番号は発行から2日間だけ、お客様が入力して開けます。2日以上経った件はロックされ、一覧に「ロック中」と出ます。「ロック解除」を押すと、その時点から2日間また開けるようになります。スタッフ用ページではロック中でもそのまま開けます。</p>
     </details>
+    <!-- 店舗タブ（未分類も表示）と撮影日で組み合わせて絞り込める -->
+    <div class="draft-filter" aria-label="下書きの絞り込み">
+      <div class="draft-filter-row">
+        <span class="draft-filter-label" id="homeStoreFilterLabel">店舗</span>
+        <div class="store-filter-tabs" id="homeStoreFilterTabs" role="tablist"
+          aria-labelledby="homeStoreFilterLabel"></div>
+      </div>
+      <div class="draft-filter-row">
+        <span class="draft-filter-label" id="homeDateFilterLabel">撮影日</span>
+        <div class="date-filter-main" id="homeDateFilter"
+          aria-labelledby="homeDateFilterLabel"></div>
+      </div>
+      <p class="draft-filter-status hidden" id="homeDraftFilterStatus" role="status"></p>
+    </div>
+    <div class="draft-filter-empty hidden" id="homeDraftFilterEmpty">
+      <p class="draft-filter-empty-text"></p>
+      <button type="button" class="draft-filter-clear-all">絞り込みを解除</button>
+    </div>
     <p class="list-msg" id="homeDraftListMsg" role="status">読み込んでいます…</p>
     <p class="draft-live" id="homeDraftListLive"><span class="dot" aria-hidden="true"></span><span>自動更新中（5秒ごと）</span></p>
     <div class="draft-list" id="homeDraftListItems"></div>
@@ -1718,7 +1819,7 @@
           <canvas id="donePreviewCanvas" width="1240" height="1754" aria-label="送信した申込書"></canvas>
         </div>
         <div class="preview-btns">
-          <button type="button" class="preview-save" id="saveDonePreviewBtn">PNG画像を保存する</button>
+          <button type="button" class="preview-save" id="saveDonePreviewBtn">JPG画像を保存する</button>
           <button type="button" class="preview-print" id="printDonePreviewBtn">印刷する</button>
           <button type="button" class="preview-edit" id="editLayoutDoneBtn">配置を編集する</button>
         </div>
@@ -1801,7 +1902,7 @@
     <button type="button" class="le-done" id="layoutCloseBtn">完了</button>
   </div>
   <div class="le-scroll" id="layoutScroll">
-    <details class="explain le-hint"><summary>説明</summary><p class="hint" style="font-size:13px;line-height:1.65">紫のラベルを指やマウスでドラッグすると、その項目の文字が一緒に動きます（赤い点が項目の基準位置で、プレビューでも同じ位置に描画されます）。ラベルをタップして選ぶと、下のバーで文字サイズと微調整ができます。決めた配置はこのブラウザに保存され、プレビュー・PNG保存・印刷に反映されます。</p></details>
+    <details class="explain le-hint"><summary>説明</summary><p class="hint" style="font-size:13px;line-height:1.65">紫のラベルを指やマウスでドラッグすると、その項目の文字が一緒に動きます（赤い点が項目の基準位置で、プレビューでも同じ位置に描画されます）。ラベルをタップして選ぶと、下のバーで文字サイズと微調整ができます。決めた配置はこのブラウザに保存され、プレビュー・JPG保存・印刷に反映されます。</p></details>
     <div class="le-stage" id="layoutStage">
       <canvas id="layoutCanvas" width="1240" height="1754" aria-label="配置編集用の申込書"></canvas>
       <div class="le-labels" id="layoutLabels"></div>
@@ -1926,6 +2027,24 @@
     </div>
     <div class="draft-list-body">
       <button type="button" class="flow-btn primary draft-list-new" id="draftListNewBtn">＋ 新規作成（受付番号が自動で発行されます）</button>
+      <!-- ホームと同じ店舗タブ・撮影日の絞り込み（選択は共通） -->
+      <div class="draft-filter" aria-label="下書きの絞り込み" style="margin-top:4px">
+        <div class="draft-filter-row">
+          <span class="draft-filter-label" id="draftStoreFilterLabel">店舗</span>
+          <div class="store-filter-tabs" id="draftStoreFilterTabs" role="tablist"
+            aria-labelledby="draftStoreFilterLabel"></div>
+        </div>
+        <div class="draft-filter-row">
+          <span class="draft-filter-label" id="draftDateFilterLabel">撮影日</span>
+          <div class="date-filter-main" id="draftDateFilter"
+            aria-labelledby="draftDateFilterLabel"></div>
+        </div>
+        <p class="draft-filter-status hidden" id="draftFilterStatus" role="status"></p>
+      </div>
+      <div class="draft-filter-empty hidden" id="draftFilterEmpty">
+        <p class="draft-filter-empty-text"></p>
+        <button type="button" class="draft-filter-clear-all">絞り込みを解除</button>
+      </div>
       <!-- 一覧は5秒ごとに自動更新するので、手動の「一覧を更新する」は置かない -->
       <p class="list-msg" id="draftListMsg" role="status">読み込んでいます…</p>
       <p class="draft-live" id="draftListLive"><span class="dot" aria-hidden="true"></span><span>自動更新中（5秒ごと）</span></p>
@@ -2178,7 +2297,19 @@ var SUBMIT_URL = "https://script.google.com/macros/s/AKfycbzqU2pNuk5Ct566emreiJ7
 var REQUEST_URL = "https://script.google.com/macros/s/AKfycbw1FpNZy2kHi8-BL5a-QGtDI5SPQd69jk5-QZ7gkAK46aJDNBBCPzh9gYqXZdqBIWlvgw/exec";
 var REQUEST_APP = "デジタル申込書（共有版）";
 
-var STORES = ["千葉中央店","新松戸店","袖ヶ浦店","その他"];
+/* 撮影店舗は8店舗（フォルダの01〜08の順）。
+   「その他」は既存下書き・8店舗以外の店舗名を壊さないために残す */
+var STORES = ["宇都宮店","千葉中央店","滋賀草津店","佐野店",
+              "袖ヶ浦店","新松戸店","京都精華店","鹿沼店","その他"];
+/* 「02_千葉中央店」「千葉中央」のような既存の表記を8店舗の正式名に寄せる。
+   8店舗に当てはまらない場合は空文字（元の表記をそのまま使う） */
+function canonicalStoreName(v){
+  var s=String(v||"").trim().replace(/^\d+\s*[_＿\-]\s*/,"");
+  var main=STORES.filter(function(x){return x!=="その他";});
+  if(main.indexOf(s)>=0)return s;
+  if(main.indexOf(s+"店")>=0)return s+"店";
+  return "";
+}
 var SHOOT_TYPES = ["七五三","マタニティ","家族写真","お宮参り","初節句","100日記念","ベビーフォト","バースデー","入園・卒業","ハーフ成人式","成人式","イベント","その他"];
 var SHICHIGOSAN_AGES = ["3歳","5歳","7歳","その他"];
 var PREFECTURES = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
@@ -2584,7 +2715,27 @@ function normalizeFormData(src){
   /* 発行・解除日時（ロック判定用）。読めない値は空にしてロック扱いにする */
   if(!parseTimestamp(out.receptionCodeIssuedAt))out.receptionCodeIssuedAt="";
   if(!parseTimestamp(out.receptionCodeUnlockedAt))out.receptionCodeUnlockedAt="";
-  if(STORES.indexOf(out.store)<0)out.store="";
+  /* 撮影店舗：8店舗に合わせる。既存下書きの店舗名は壊さない。
+     「その他」で8店舗の名前が入力されていた件は正式な店舗へ寄せ、
+     8店舗以外の名前は「その他＋店舗名」のまま残す */
+  var canonicalStore=canonicalStoreName(out.store);
+  if(canonicalStore){
+    out.store=canonicalStore;
+  }else if(out.store==="その他"||!out.store){
+    var canonicalOther=canonicalStoreName(out.storeOther);
+    if(canonicalOther){
+      out.store=canonicalOther;
+      out.storeOther="";
+    }else if(out.storeOther.trim()){
+      out.store="その他";
+    }else{
+      out.store="";
+    }
+  }else{
+    /* 店舗名が直接入っていた旧データは、その他＋店舗名として残す */
+    if(!out.storeOther.trim())out.storeOther=out.store.trim();
+    out.store="その他";
+  }
   if(PREFECTURES.indexOf(out.prefecture)<0&&out.prefecture!=="")out.prefecture="千葉県";
   function strList(v,options){
     return Array.isArray(v)?v.filter(function(x){
@@ -2699,7 +2850,33 @@ function subtotalAmount(){return data.priceItems.reduce(function(s,i){return s+i
 function discountValue(){return Math.abs(parseAmount(data.discountAmount));}
 function totalAmount(){return subtotalAmount()-discountValue();}
 function formatYen(n){return n.toLocaleString("ja-JP");}
-function effectiveStore(){return data.store==="その他"?data.storeOther:data.store;}
+function formatYenLabel(n){
+  return (n<0?"−¥":"¥")+formatYen(Math.abs(n));
+}
+/* 下書き一覧の料金アコーディオン用に、料金明細・合計などをまとめる */
+function draftPriceSummary(d){
+  if(!d||typeof d!=="object")return null;
+  var items=(Array.isArray(d.priceItems)?d.priceItems:[])
+    .filter(function(i){
+      return i&&(String(i.label||"").trim()||String(i.unitPrice||"").trim());
+    })
+    .map(function(i){
+      var qty=parseAmount(i.qty),unitPrice=parseAmount(i.unitPrice);
+      return {label:String(i.label||"").trim(),qty:qty,
+        unitPrice:unitPrice,subtotal:qty*unitPrice};
+    });
+  var subtotal=items.reduce(function(s,i){return s+i.subtotal;},0);
+  var discount=Math.abs(parseAmount(d.discountAmount));
+  return {items:items,subtotal:subtotal,discount:discount,
+    total:subtotal-discount,
+    todayAmount:parseAmount(d.todayAmount),
+    hasToday:!!String(d.todayAmount||"").trim(),
+    todayMethod:String(d.todayMethod||"").trim()};
+}
+function effectiveStore(){
+  var raw=data.store==="その他"?data.storeOther:data.store;
+  return canonicalStoreName(raw)||raw;
+}
 function fullName(surname,given){return [surname.trim(),given.trim()].filter(Boolean).join(" ");}
 function customerFullName(){return fullName(data.customerSurname,data.guardian1GivenName);}
 function guardian2FullName(){
@@ -3396,6 +3573,13 @@ function closeSigDialog(commit){
   if(commit){scheduleLivePreview();scheduleServerAutosave(600);}
   try{$("sigTap").focus({preventScroll:true});}catch(_){}
 }
+/* 書き出し画像はすべてJPEG（.jpg）にする。申込書・サインとも
+   白背景で描画しているため、透過が黒くならない。
+   文字がつぶれないよう画質は高め（0.92）に保つ */
+var JPEG_QUALITY=0.92;
+function canvasJpegDataUrl(canvas){
+  return canvas.toDataURL("image/jpeg",JPEG_QUALITY);
+}
 function signatureDataUrl(){
   var canvas=document.createElement("canvas");
   canvas.width=SIG_W; canvas.height=SIG_H;
@@ -3410,7 +3594,7 @@ function signatureDataUrl(){
     stroke.slice(1).forEach(function(p){ctx.lineTo(p.x,p.y);});
     ctx.stroke();
   });
-  return canvas.toDataURL("image/png");
+  return canvasJpegDataUrl(canvas);
 }
 function initSignature(){
   $("sigTap").addEventListener("click",openSigDialog);
@@ -3480,7 +3664,7 @@ templateImg.src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBA
    位置が初期配置に反映されず元の描画位置に戻ってしまう。
    配置値(x,y)は配置編集画面の赤い点の位置そのもので、文字は
    textBaseline="alphabetic"（ベースライン基準）で描くため、
-   編集画面で見える位置とプレビュー・PNG・印刷の描画位置は一致する。 */
+   編集画面で見える位置とプレビュー・JPG・印刷の描画位置は一致する。 */
 var LAYOUT_FIELDS=[
   ["shootDate","撮影日",224,85,30,222,98,30],["shootTime","撮影時間",640,89,30,650,103,30],
   ["staff","担当",916,85,30,921,98,30],["store","店舗",355,170,30,355,170,30],
@@ -3792,18 +3976,18 @@ function renderFormPreview(canvas,skipPrint){
   });
   if(!skipPrint){
     var printImg=$("printImg");
-    if(printImg){try{printImg.src=canvas.toDataURL("image/png");}catch(_){}}
+    if(printImg){try{printImg.src=canvasJpegDataUrl(canvas);}catch(_){}}
   }
 }
 function previewFileName(){
   var name=customerFullName().replace(/\s+/g,"");
-  return "申込書"+(name?"_"+name:"")+".png";
+  return "申込書"+(name?"_"+name:"")+".jpg";
 }
 function saveFormPreview(canvas){
   renderFormPreview(canvas);
   function fallback(){
     var a=document.createElement("a");
-    a.href=canvas.toDataURL("image/png");
+    a.href=canvasJpegDataUrl(canvas);
     a.download=previewFileName();
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
   }
@@ -3815,8 +3999,8 @@ function saveFormPreview(canvas){
       a.href=url; a.download=previewFileName();
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function(){URL.revokeObjectURL(url);},4000);
-      notice("申込書のPNG画像を保存しました。");
-    },"image/png");
+      notice("申込書のJPG画像を保存しました。");
+    },"image/jpeg",JPEG_QUALITY);
   }else fallback();
 }
 function printFormPreview(canvas){
@@ -3831,12 +4015,12 @@ function printFormPreview(canvas){
     requestAnimationFrame(function(){requestAnimationFrame(go);});
   }
 }
-/* 送信時に一緒に送る申込書プレビュー画像（PNGのdata URL）。
-   受付側でGoogleドライブの申込書フォルダへ保存される。 */
+/* 送信時に一緒に送る申込書プレビュー画像（JPEGのdata URL）。
+   受付側でGoogleドライブの申込書フォルダへ .jpg で保存される。 */
 function previewImageDataUrl(){
   var canvas=$("donePreviewCanvas");
   renderFormPreview(canvas,true);
-  try{return canvas.toDataURL("image/png");}catch(_){return "";}
+  try{return canvasJpegDataUrl(canvas);}catch(_){return "";}
 }
 
 /* ---------- 配置編集モード ---------- */
@@ -3958,7 +4142,7 @@ function closeLayoutEditor(){
   document.body.style.overflow="";
   scheduleLivePreview();
   if(!$("doneView").classList.contains("hidden"))renderFormPreview($("donePreviewCanvas"));
-  notice("配置を保存しました。プレビュー・PNG保存・印刷に反映されます。");
+  notice("配置を保存しました。プレビュー・JPG保存・印刷に反映されます。");
 }
 function initLayoutEditor(){
   var labels=$("layoutLabels"),chips=$("layoutFieldChips");
@@ -5267,6 +5451,7 @@ function enqueueCustomerDone(item){
       draftDetailCache[id]={updatedKey:String(item.updated||""),
         displayName:entry.name,memo:detail.staffMemo,code:entry.code,
         shootDate:detail.shootDate,shootTime:detail.shootTime,
+        storeLabel:draftStoreLabelFromData(detail),price:draftPriceSummary(detail),
         issuedAt:detail.receptionCodeIssuedAt,unlockedAt:detail.receptionCodeUnlockedAt};
       if(customerDonePopupOpen&&customerDoneQueue[0]===entry)
         renderCustomerDonePopup(entry);
@@ -5311,7 +5496,293 @@ function pollCustomerDone(){
 function draftListTargetIds(target){
   target=target||{};
   return {msg:target.msg||"draftListMsg",items:target.items||"draftListItems",
-          live:target.live||"draftListLive"};
+          live:target.live||"draftListLive",
+          storeTabs:target.storeTabs||"draftStoreFilterTabs",
+          dateFilter:target.dateFilter||"draftDateFilter",
+          filterStatus:target.filterStatus||"draftFilterStatus",
+          filterEmpty:target.filterEmpty||"draftFilterEmpty"};
+}
+/* ---------- 下書き一覧の絞り込み（店舗タブ＋撮影日） ----------
+   店舗タブは「すべて／宇都宮店／千葉中央店／滋賀草津店／佐野店／袖ヶ浦店／
+   新松戸店／京都精華店／鹿沼店／（その他で入力された店舗）／未分類」。
+   未分類（店舗が未選択の件）は常にタブを出す。撮影日は
+   「すべて／今日／明日／今後7日間／未設定／日付指定」。
+   両方を選ぶと組み合わせ（AND）で絞り込む。選択はホームと
+   下書き一覧ダイアログで共通。店舗・撮影日は各下書きの詳細から取るため、
+   読み込みが終わっていない件は未分類・未設定として表示し、
+   読み込みが進むにつれて正しいタブへ移る */
+var draftStoreFilter="__all__"; /* "__all__" | "__unset__" | 店舗名 */
+var draftDateFilter="all";      /* all | today | tomorrow | week | unset | date */
+var draftDateFilterValue="";    /* 日付指定の YYYY-MM-DD */
+var DRAFT_FILTER_TARGETS=[
+  {items:"homeDraftListItems",storeTabs:"homeStoreFilterTabs",
+   dateFilter:"homeDateFilter",filterStatus:"homeDraftFilterStatus",
+   filterEmpty:"homeDraftFilterEmpty"},
+  {items:"draftListItems",storeTabs:"draftStoreFilterTabs",
+   dateFilter:"draftDateFilter",filterStatus:"draftFilterStatus",
+   filterEmpty:"draftFilterEmpty"}
+];
+function draftStoreLabelFromData(d){
+  if(!d)return "";
+  if(d.store==="その他"){
+    var other=String(d.storeOther||"").trim();
+    return canonicalStoreName(other)||other||"その他";
+  }
+  var store=String(d.store||"").trim();
+  if(store)return canonicalStoreName(store)||store;
+  /* 店舗が空でも、その他欄に名前が残っていればその店舗として扱う */
+  var fallback=String(d.storeOther||"").trim();
+  return canonicalStoreName(fallback)||fallback;
+}
+function dateOffsetString(days){
+  var p=parseDate(todayLocal());
+  var dt=new Date(p.y,p.m-1,p.d+days);
+  var pad=function(x){return String(x).padStart(2,"0");};
+  return dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());
+}
+function draftStoreMatches(label,known){
+  if(draftStoreFilter==="__all__")return true;
+  if(draftStoreFilter==="__unset__")return !known||!label;
+  return known&&label===draftStoreFilter;
+}
+function draftDateMatches(shootDate,known){
+  if(draftDateFilter==="all")return true;
+  if(draftDateFilter==="unset")return !known||!parseDate(shootDate);
+  if(!known||!parseDate(shootDate))return false;
+  if(draftDateFilter==="today")return shootDate===todayLocal();
+  if(draftDateFilter==="tomorrow")return shootDate===dateOffsetString(1);
+  if(draftDateFilter==="week")
+    return shootDate>=todayLocal()&&shootDate<=dateOffsetString(6);
+  if(draftDateFilter==="date")return shootDate===draftDateFilterValue;
+  return true;
+}
+function draftItemFilterMeta(div){
+  return {storeLabel:div.getAttribute("data-store-label")||"",
+    storeKnown:div.getAttribute("data-store-known")==="1",
+    shootDate:div.getAttribute("data-shoot-date")||"",
+    dateKnown:div.getAttribute("data-date-known")==="1",
+    pending:div.getAttribute("data-filter-pending")==="1"};
+}
+function draftFilterIsActive(){
+  return draftStoreFilter!=="__all__"||draftDateFilter!=="all";
+}
+function draftFilterSummary(){
+  var parts=[];
+  if(draftStoreFilter==="__unset__")parts.push("未分類");
+  else if(draftStoreFilter!=="__all__")parts.push(draftStoreFilter);
+  if(draftDateFilter==="today")parts.push("撮影日：今日");
+  else if(draftDateFilter==="tomorrow")parts.push("撮影日：明日");
+  else if(draftDateFilter==="week")parts.push("撮影日：今後7日間");
+  else if(draftDateFilter==="unset")parts.push("撮影日：未設定");
+  else if(draftDateFilter==="date")
+    parts.push("撮影日："+formatDateJa(draftDateFilterValue));
+  return parts.join("・");
+}
+function clearDraftFilters(){
+  draftStoreFilter="__all__";
+  draftDateFilter="all";
+  draftDateFilterValue="";
+  refreshDraftFilters();
+}
+/* 店舗タブを描き直す。件数は撮影日の絞り込みを反映した数にする */
+function renderStoreFilterTabs(ids,metas){
+  var box=$(ids.storeTabs); if(!box)return;
+  var mainStores=STORES.filter(function(s){return s!=="その他";});
+  var counts={"__all__":0,"__unset__":0},others=[];
+  metas.forEach(function(meta){
+    if(!draftDateMatches(meta.shootDate,meta.dateKnown))return;
+    counts["__all__"]++;
+    var key=(!meta.storeKnown||!meta.storeLabel)?"__unset__":meta.storeLabel;
+    counts[key]=(counts[key]||0)+1;
+    if(key!=="__unset__"&&mainStores.indexOf(key)<0&&others.indexOf(key)<0)
+      others.push(key);
+  });
+  others.sort(function(a,b){
+    return (counts[b]-counts[a])||a.localeCompare(b,"ja");
+  });
+  var tabs=[{value:"__all__",label:"すべて"}]
+    .concat(mainStores.map(function(s){return {value:s,label:s};}))
+    .concat(others.map(function(s){return {value:s,label:s};}));
+  /* 選択中の店舗が一覧から消えても、タブは残して解除できるようにする */
+  if(draftStoreFilter!=="__all__"&&draftStoreFilter!=="__unset__"&&
+     !tabs.some(function(t){return t.value===draftStoreFilter;}))
+    tabs.push({value:draftStoreFilter,label:draftStoreFilter});
+  tabs.push({value:"__unset__",label:"未分類"});
+  var active=document.activeElement;
+  var focusedValue=(active&&box.contains(active))
+    ?active.getAttribute("data-store-filter"):null;
+  box.innerHTML="";
+  tabs.forEach(function(tab){
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="store-filter-tab"+(draftStoreFilter===tab.value?" is-active":"");
+    btn.setAttribute("role","tab");
+    btn.setAttribute("aria-selected",draftStoreFilter===tab.value?"true":"false");
+    btn.setAttribute("data-store-filter",tab.value);
+    btn.innerHTML=esc(tab.label)+
+      '<span class="filter-count">'+(counts[tab.value]||0)+"</span>";
+    btn.addEventListener("click",function(){
+      draftStoreFilter=tab.value;
+      refreshDraftFilters();
+      var next=box.querySelector(
+        '[data-store-filter="'+tab.value.replace(/"/g,'\\"')+'"]');
+      if(next)next.focus({preventScroll:true});
+    });
+    box.appendChild(btn);
+  });
+  if(focusedValue&&document.activeElement!==box){
+    var restore=box.querySelector(
+      '[data-store-filter="'+focusedValue.replace(/"/g,'\\"')+'"]');
+    if(restore&&document.activeElement!==restore)
+      restore.focus({preventScroll:true});
+  }
+}
+/* 撮影日の絞り込みUIは一度だけ作り、件数と選択状態だけ更新する
+   （日付入力のフォーカス・入力値を自動更新で消さないため） */
+var DATE_FILTER_CHIPS=[
+  {value:"all",label:"すべて"},{value:"today",label:"今日"},
+  {value:"tomorrow",label:"明日"},{value:"week",label:"今後7日間"},
+  {value:"unset",label:"未設定"}
+];
+function ensureDateFilterUI(ids){
+  var box=$(ids.dateFilter); if(!box||box.getAttribute("data-built")==="1")return box;
+  box.setAttribute("data-built","1");
+  var chips=document.createElement("div");
+  chips.className="date-filter-chips";
+  chips.setAttribute("role","tablist");
+  chips.setAttribute("aria-label","撮影日で絞り込む");
+  DATE_FILTER_CHIPS.forEach(function(chip){
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="date-filter-chip";
+    btn.setAttribute("role","tab");
+    btn.setAttribute("aria-selected","false");
+    btn.setAttribute("data-date-filter",chip.value);
+    btn.innerHTML=esc(chip.label)+'<span class="filter-count">0</span>';
+    btn.addEventListener("click",function(){
+      draftDateFilter=chip.value;
+      draftDateFilterValue="";
+      refreshDraftFilters();
+    });
+    chips.appendChild(btn);
+  });
+  var specific=document.createElement("div");
+  specific.className="date-filter-specific";
+  var inputId=ids.dateFilter+"Input";
+  var label=document.createElement("label");
+  label.setAttribute("for",inputId);
+  label.textContent="日付指定";
+  var input=document.createElement("input");
+  input.type="date"; input.id=inputId;
+  input.setAttribute("aria-label","撮影日を指定して絞り込む");
+  input.addEventListener("change",function(){
+    if(parseDate(input.value)){
+      draftDateFilter="date";
+      draftDateFilterValue=input.value;
+    }else if(draftDateFilter==="date"){
+      draftDateFilter="all";
+      draftDateFilterValue="";
+    }
+    refreshDraftFilters();
+  });
+  var clearBtn=document.createElement("button");
+  clearBtn.type="button";
+  clearBtn.className="date-filter-clear hidden";
+  clearBtn.textContent="指定解除";
+  clearBtn.addEventListener("click",function(){
+    draftDateFilter="all";
+    draftDateFilterValue="";
+    refreshDraftFilters();
+  });
+  specific.appendChild(label);
+  specific.appendChild(input);
+  specific.appendChild(clearBtn);
+  box.appendChild(chips);
+  box.appendChild(specific);
+  return box;
+}
+function updateDateFilterUI(ids,metas){
+  var box=ensureDateFilterUI(ids); if(!box)return;
+  /* 件数は店舗タブの絞り込みを反映した数にする */
+  var counts={all:0,today:0,tomorrow:0,week:0,unset:0};
+  var today=todayLocal(),tomorrow=dateOffsetString(1),weekEnd=dateOffsetString(6);
+  metas.forEach(function(meta){
+    if(!draftStoreMatches(meta.storeLabel,meta.storeKnown))return;
+    counts.all++;
+    if(!meta.dateKnown||!parseDate(meta.shootDate)){counts.unset++;return;}
+    if(meta.shootDate===today)counts.today++;
+    if(meta.shootDate===tomorrow)counts.tomorrow++;
+    if(meta.shootDate>=today&&meta.shootDate<=weekEnd)counts.week++;
+  });
+  box.querySelectorAll(".date-filter-chip").forEach(function(btn){
+    var value=btn.getAttribute("data-date-filter");
+    var isActive=draftDateFilter===value;
+    btn.classList.toggle("is-active",isActive);
+    btn.setAttribute("aria-selected",isActive?"true":"false");
+    var count=btn.querySelector(".filter-count");
+    if(count)count.textContent=String(counts[value]||0);
+  });
+  var input=box.querySelector('input[type="date"]');
+  if(input){
+    var wanted=draftDateFilter==="date"?draftDateFilterValue:"";
+    if(document.activeElement!==input&&input.value!==wanted)input.value=wanted;
+    input.classList.toggle("is-active",draftDateFilter==="date");
+  }
+  var clearBtn=box.querySelector(".date-filter-clear");
+  if(clearBtn)clearBtn.classList.toggle("hidden",draftDateFilter!=="date");
+}
+/* 両方の一覧（ホーム／ダイアログ）に現在の絞り込みを反映する */
+function refreshDraftFilters(){
+  DRAFT_FILTER_TARGETS.forEach(function(ids){
+    var box=$(ids.items);
+    var items=box?Array.prototype.slice.call(
+      box.querySelectorAll(".draft-item[data-draft-id]")):[];
+    var metas=items.map(draftItemFilterMeta);
+    var visible=0,pending=0,unknown=0;
+    items.forEach(function(div,i){
+      var meta=metas[i];
+      var show=draftStoreMatches(meta.storeLabel,meta.storeKnown)&&
+               draftDateMatches(meta.shootDate,meta.dateKnown);
+      div.classList.toggle("hidden",!show);
+      if(show)visible++;
+      if(!meta.storeKnown||!meta.dateKnown){
+        unknown++;
+        if(meta.pending)pending++;
+      }
+    });
+    renderStoreFilterTabs(ids,metas);
+    updateDateFilterUI(ids,metas);
+    var status=$(ids.filterStatus);
+    if(status){
+      var lines=[];
+      if(items.length&&draftFilterIsActive())
+        lines.push(draftFilterSummary()+"　表示中 "+visible+"件（全"+items.length+"件）");
+      if(pending>0)
+        lines.push("店舗・撮影日を読み込み中です（あと"+pending+
+          "件）。読み込みが終わると件数が確定します。");
+      else if(unknown>0)
+        lines.push("店舗・撮影日が未読み込みの件が"+unknown+
+          "件あります（未分類・未設定に表示しています）。");
+      status.textContent=lines.join(" ");
+      status.classList.toggle("hidden",!lines.length);
+    }
+    var empty=$(ids.filterEmpty);
+    if(empty){
+      var showEmpty=items.length>0&&visible===0&&draftFilterIsActive();
+      empty.classList.toggle("hidden",!showEmpty);
+      if(showEmpty){
+        var text=empty.querySelector(".draft-filter-empty-text");
+        if(text)text.textContent=pending>0
+          ?"この条件に合う下書きはまだ表示されていません。店舗・撮影日の読み込みが終わるまでお待ちください。"
+          :"この条件に合う下書きはありません。店舗・撮影日の絞り込みを変えてみてください。";
+        var clearAll=empty.querySelector(".draft-filter-clear-all");
+        if(clearAll&&clearAll.getAttribute("data-wired")!=="1"){
+          clearAll.setAttribute("data-wired","1");
+          clearAll.addEventListener("click",clearDraftFilters);
+        }
+      }
+    }
+  });
 }
 function setDraftLive(target,text,failed){
   var el=$(draftListTargetIds(target).live); if(!el)return;
@@ -5323,13 +5794,15 @@ function formatClock(d){
     String(d.getMinutes()).padStart(2,"0")+":"+
     String(d.getSeconds()).padStart(2,"0");
 }
-/* 自動更新で描き直しても消えないよう、未保存のメモ入力と保存メッセージを控える */
+/* 自動更新で描き直しても消えないよう、未保存のメモ入力・保存メッセージ・
+   料金アコーディオンの開閉を控える */
 function captureDraftListState(box){
   var preserved={},now=Date.now();
   box.querySelectorAll(".draft-item[data-draft-id]").forEach(function(div){
     var id=div.getAttribute("data-draft-id");
     var input=div.querySelector(".draft-memo-row .input");
     var memoMsg=div.querySelector(".draft-memo-msg");
+    var priceAcc=div.querySelector(".draft-price-acc");
     var entry={};
     if(input&&input.value!==(div.getAttribute("data-memo-value")||""))
       entry.memoValue=input.value;
@@ -5339,7 +5812,9 @@ function captureDraftListState(box){
       entry.msgError=memoMsg.classList.contains("error");
       entry.msgAt=memoMsg.getAttribute("data-at");
     }
-    if(entry.memoValue!==undefined||entry.msgText)preserved[id]=entry;
+    if(priceAcc&&priceAcc.open)entry.priceOpen=true;
+    if(entry.memoValue!==undefined||entry.msgText||entry.priceOpen)
+      preserved[id]=entry;
   });
   return preserved;
 }
@@ -5358,6 +5833,7 @@ function fetchDraftList(target,opts){
     msg.textContent="読み込んでいます…";
     msg.classList.remove("error");
     box.innerHTML="";
+    refreshDraftFilters();
   }
   gasFetchJson(staffListUrl(),{method:"GET"}).then(function(parsed){
     if(generation!==draftListGeneration)return;
@@ -5386,14 +5862,14 @@ function fetchDraftList(target,opts){
     detected.doneItems.forEach(enqueueCustomerDone);
     if(!items.length){
       msg.textContent="下書きはまだありません。「新規作成」で新しいお客様の申込書を作成すると、受付番号が自動で発行され、ここに表示されます。";
+      refreshDraftFilters();
       return;
     }
-    /* 一覧APIはID・状態・日時だけを返すため、お客様名とメモは各下書きの詳細から読み込む。
-       件数が多い場合に備え、自動読み込みは新しい20件まで（それ以外はボタンで表示）。
+    /* 一覧APIはID・状態・日時だけを返すため、お客様名・メモ・店舗・撮影日は
+       各下書きの詳細から読み込む。店舗タブ・撮影日で正しく絞り込めるよう
+       全件を読み込む（新しい順に3件ずつ並行）。
        自動更新時は、更新日時が変わっていない件は詳細キャッシュを使う。 */
-    var AUTO_LOAD_LIMIT=20;
-    var countText="全"+items.length+"件（新しい順）"+
-      (items.length>AUTO_LOAD_LIMIT?"。名前・撮影日時・メモ・受付番号は新しい"+AUTO_LOAD_LIMIT+"件を自動表示します":"");
+    var countText="全"+items.length+"件（新しい順）";
     if(msg.textContent!==countText)msg.textContent=countText;
     var loaders=[];
     items.forEach(function(item,index){
@@ -5412,6 +5888,7 @@ function fetchDraftList(target,opts){
       div.innerHTML=
         '<div class="draft-item-top">'+
           '<span class="'+statusBadgeClass(status)+'">'+esc(status)+'</span>'+
+          '<span class="store-badge unset">店舗未読み込み</span>'+
           '<span class="lock-badge hidden"></span>'+
           '<span class="updated">'+esc(formatUpdated(item.updated))+'</span>'+
           '<span class="draft-open-chev" aria-hidden="true">'+
@@ -5433,13 +5910,128 @@ function fetchDraftList(target,opts){
 
       var displayName="",currentMemo="",currentCode="",currentShootDate="",currentShootTime="";
       var currentIssuedAt="",currentUnlockedAt=""; /* 受付番号の発行・解除日時（ロック判定） */
+      /* 店舗タブ・撮影日の絞り込み用。詳細が読めるまでは未分類・未設定として扱う */
+      var currentStoreLabel="",currentStoreKnown=false;
+      var currentFilterShootDate="",currentFilterDateKnown=false;
       var detailState="unloaded"; /* unloaded | loading | loaded | error */
       var memoSaving=false,memoSaveQueued=false,memoAutosaveTimer=null;
       var lockSaving=false,unlockBtn=null;
       /* 自動更新の描き直しで、未保存のメモ入力を失わないように引き継ぐ */
       var preservedEntry=preserved[id]||{};
       var memoTouched=preservedEntry.memoValue!==undefined;
+      /* 3行目：料金アコーディオン。閉じている時は合計だけ小さく出し、
+         開くと料金明細・小計・値引き・当日お支払いが見える。
+         開閉状態は自動更新の描き直しでも引き継ぐ */
+      var currentPrice=null; /* draftPriceSummary の結果。null=未読み込み */
+      var priceAcc=document.createElement("details");
+      priceAcc.className="draft-price-acc";
+      priceAcc.open=!!preservedEntry.priceOpen;
+      var priceSummaryEl=document.createElement("summary");
+      priceSummaryEl.setAttribute("aria-label","料金明細を開閉する");
+      var priceBody=document.createElement("div");
+      priceBody.className="draft-price-body";
+      priceAcc.appendChild(priceSummaryEl);
+      priceAcc.appendChild(priceBody);
+      /* アコーディオン操作で申込書を開かない */
+      priceAcc.addEventListener("click",function(e){e.stopPropagation();});
+      function renderPrice(){
+        if(!currentPrice){
+          priceSummaryEl.innerHTML="<span>料金</span>"+
+            '<span class="draft-price-count">'+
+            (detailState==="loaded"?"未入力"
+              :detailState==="error"?"読み込めませんでした":"読み込み中…")+
+            "</span>";
+          priceBody.innerHTML='<p class="draft-price-empty">'+
+            (detailState==="loaded"
+              ?"料金明細はまだ入力されていません。"
+              :detailState==="error"
+                ?"料金を読み込めませんでした。再読み込みしてください。"
+                :"料金を読み込んでいます…")+"</p>";
+          return;
+        }
+        var p=currentPrice;
+        if(p.items.length){
+          priceSummaryEl.innerHTML="<span>料金</span>"+
+            '<span class="draft-price-total">合計 '+
+            esc(formatYenLabel(p.total))+"</span>"+
+            '<span class="draft-price-count">明細'+p.items.length+"件</span>";
+        }else if(p.hasToday){
+          priceSummaryEl.innerHTML="<span>料金</span>"+
+            '<span class="draft-price-total">当日お支払い '+
+            esc(formatYenLabel(p.todayAmount))+"</span>";
+        }else{
+          priceSummaryEl.innerHTML="<span>料金</span>"+
+            '<span class="draft-price-count">未入力</span>';
+        }
+        if(!p.items.length&&!p.hasToday){
+          priceBody.innerHTML=
+            '<p class="draft-price-empty">料金明細はまだ入力されていません。</p>';
+          return;
+        }
+        var rows=p.items.map(function(item){
+          return '<div class="draft-price-row">'+
+            '<span class="p-label">'+esc(item.label||"項目名未入力")+"</span>"+
+            '<span class="p-calc">'+esc(formatYenLabel(item.unitPrice))+
+              " × "+item.qty+"</span>"+
+            '<span class="p-amt">'+esc(formatYenLabel(item.subtotal))+
+            "</span></div>";
+        });
+        if(p.items.length){
+          rows.push('<div class="draft-price-row line">'+
+            '<span class="p-label">小計</span>'+
+            '<span class="p-amt">'+esc(formatYenLabel(p.subtotal))+
+            "</span></div>");
+          if(p.discount>0)
+            rows.push('<div class="draft-price-row line">'+
+              '<span class="p-label">値引き</span>'+
+              '<span class="p-amt">−'+esc(formatYenLabel(p.discount))+
+              "</span></div>");
+          rows.push('<div class="draft-price-row grand">'+
+            '<span class="p-label">合計</span>'+
+            '<span class="p-amt">'+esc(formatYenLabel(p.total))+
+            "</span></div>");
+        }
+        if(p.hasToday)
+          rows.push('<div class="draft-price-row line">'+
+            '<span class="p-label">当日お支払い'+
+            (p.todayMethod?"（"+esc(p.todayMethod)+"）":"")+"</span>"+
+            '<span class="p-amt">'+esc(formatYenLabel(p.todayAmount))+
+            "</span></div>");
+        priceBody.innerHTML=rows.join("");
+      }
+      function setPriceFromData(d){
+        currentPrice=draftPriceSummary(d);
+        renderPrice();
+      }
+      /* 絞り込み用の店舗・撮影日を要素に持たせ、店舗バッジにも出す。
+         店舗が未選択の件は「未分類」と明示する */
+      function updateFilterMeta(){
+        div.setAttribute("data-store-label",currentStoreLabel);
+        div.setAttribute("data-store-known",currentStoreKnown?"1":"0");
+        div.setAttribute("data-shoot-date",currentFilterShootDate);
+        div.setAttribute("data-date-known",currentFilterDateKnown?"1":"0");
+        div.setAttribute("data-filter-pending",
+          ((!currentStoreKnown||!currentFilterDateKnown)&&
+           detailState!=="error"&&detailState!=="loaded")?"1":"0");
+        var badge=div.querySelector(".store-badge");
+        if(badge){
+          badge.textContent=currentStoreKnown
+            ?(currentStoreLabel||"未分類"):"店舗未読み込み";
+          badge.classList.toggle("unset",!currentStoreKnown||!currentStoreLabel);
+          badge.title=currentStoreKnown
+            ?(currentStoreLabel?"撮影店舗："+currentStoreLabel
+              :"撮影店舗が未選択です（未分類）")
+            :"店舗を読み込んでいます";
+        }
+      }
+      function setFilterFromData(d){
+        currentStoreLabel=draftStoreLabelFromData(d);
+        currentStoreKnown=true;
+        currentFilterShootDate=String(d.shootDate||"");
+        currentFilterDateKnown=true;
+      }
       function renderTitle(){
+        updateFilterMeta();
         div.setAttribute("data-memo-value",currentMemo);
         /* タイトルは「受付番号：撮影日・撮影時間：お客様名：メモ」の形（無い部分は省略） */
         title.className="draft-title";
@@ -5511,6 +6103,7 @@ function fetchDraftList(target,opts){
         }
         if(!preservedEntry.msgText)setMemoMsg("");
         updateMemoControls();
+        updateFilterMeta();
         draftDetailPending++;
         return gasFetchJson(staffDraftUrl(id),{method:"GET"})
         .then(function(parsed){
@@ -5524,17 +6117,24 @@ function fetchDraftList(target,opts){
           currentShootDate=detail.shootDate; currentShootTime=detail.shootTime;
           currentIssuedAt=detail.receptionCodeIssuedAt;
           currentUnlockedAt=detail.receptionCodeUnlockedAt;
+          setFilterFromData(detail);
+          setPriceFromData(detail);
           draftDetailCache[id]={updatedKey:String(item.updated),
             displayName:displayName,memo:currentMemo,code:currentCode,
             shootDate:currentShootDate,shootTime:currentShootTime,
+            storeLabel:currentStoreLabel,price:currentPrice,
             issuedAt:currentIssuedAt,unlockedAt:currentUnlockedAt};
           /* 未保存のメモ入力がある場合は、入力途中の内容を上書きしない */
           if(!memoTouched)memoInput.value=currentMemo;
           detailState="loaded";
           renderTitle();
+          refreshDraftFilters();
         }).catch(function(err){
           if(generation!==draftListGeneration)return;
           detailState="error";
+          updateFilterMeta();
+          renderPrice();
+          refreshDraftFilters();
           if(!displayName&&!currentCode&&!currentShootDate&&!currentShootTime){
             title.className="draft-title placeholder";
             title.textContent="お客様名を読み込めませんでした";
@@ -5570,11 +6170,15 @@ function fetchDraftList(target,opts){
             currentShootDate=latest.shootDate; currentShootTime=latest.shootTime;
             currentIssuedAt=latest.receptionCodeIssuedAt;
             currentUnlockedAt=latest.receptionCodeUnlockedAt;
+            setFilterFromData(latest);
+            setPriceFromData(latest);
             draftDetailCache[id]={updatedKey:String(item.updated),
               displayName:displayName,memo:currentMemo,code:currentCode,
             shootDate:currentShootDate,shootTime:currentShootTime,
+            storeLabel:currentStoreLabel,price:currentPrice,
             issuedAt:currentIssuedAt,unlockedAt:currentUnlockedAt};
             renderTitle();
+            refreshDraftFilters();
             setMemoMsg("メモが更新されていたので、最新の内容を表示しました。");
             return null;
           }
@@ -5589,11 +6193,15 @@ function fetchDraftList(target,opts){
             currentShootDate=latest.shootDate; currentShootTime=latest.shootTime;
             currentIssuedAt=latest.receptionCodeIssuedAt;
             currentUnlockedAt=latest.receptionCodeUnlockedAt;
+            setFilterFromData(latest);
+            setPriceFromData(latest);
             draftDetailCache[id]={updatedKey:String(item.updated),
               displayName:displayName,memo:currentMemo,code:currentCode,
             shootDate:currentShootDate,shootTime:currentShootTime,
+            storeLabel:currentStoreLabel,price:currentPrice,
             issuedAt:currentIssuedAt,unlockedAt:currentUnlockedAt};
             renderTitle();
+            refreshDraftFilters();
             setMemoMsg((memo?"メモを保存しました。":"メモを消しました。")+
               (currentCode?"（受付番号 "+currentCode+"）":""));
             /* 現在開いている件なら、画面側のメモ・受付番号も合わせておく（次の保存で戻らないように） */
@@ -5624,6 +6232,17 @@ function fetchDraftList(target,opts){
       });
       memoSave.addEventListener("click",saveMemo);
 
+      /* 受付側が一覧に店舗・撮影日を含めるようになった場合は、
+         詳細の読み込みを待たずに絞り込みへ使えるようにする */
+      if(typeof item.store==="string"||typeof item.storeOther==="string"){
+        currentStoreLabel=draftStoreLabelFromData(item);
+        currentStoreKnown=true;
+      }
+      if(typeof item.shootDate==="string"){
+        currentFilterShootDate=item.shootDate;
+        currentFilterDateKnown=true;
+      }
+      if(Array.isArray(item.priceItems))setPriceFromData(item);
       /* 受付側が一覧に名前・メモを含めるようになった場合もそのまま表示できるようにする */
       var itemDraft=(item.draft&&typeof item.draft==="object")
         ?normalizeFormData(item.draft):null;
@@ -5634,6 +6253,8 @@ function fetchDraftList(target,opts){
         currentShootDate=itemDraft.shootDate; currentShootTime=itemDraft.shootTime;
         currentIssuedAt=itemDraft.receptionCodeIssuedAt;
         currentUnlockedAt=itemDraft.receptionCodeUnlockedAt;
+        setFilterFromData(itemDraft);
+        setPriceFromData(itemDraft);
         detailState="loaded";
       }else if(typeof item.customerName==="string"||typeof item.name==="string"||
                typeof item.staffMemo==="string"||typeof item.memo==="string"||
@@ -5645,12 +6266,20 @@ function fetchDraftList(target,opts){
         currentShootTime=String(item.shootTime||item.time||"");
         currentIssuedAt=String(item.receptionCodeIssuedAt||"");
         currentUnlockedAt=String(item.receptionCodeUnlockedAt||"");
-        detailState="loaded";
+        if(typeof item.store==="string"||typeof item.storeOther==="string"){
+          currentStoreLabel=draftStoreLabelFromData(item);
+          currentStoreKnown=true;
+        }
+        currentFilterShootDate=currentShootDate;
+        currentFilterDateKnown=true;
+        /* 店舗・料金が一覧に含まれていない場合は、詳細を読み込んで補う */
+        detailState=(currentStoreKnown&&currentPrice)?"loaded":"unloaded";
       }
       if(detailState==="loaded"){
         draftDetailCache[id]={updatedKey:String(item.updated),
           displayName:displayName,memo:currentMemo,code:currentCode,
             shootDate:currentShootDate,shootTime:currentShootTime,
+            storeLabel:currentStoreLabel,price:currentPrice,
             issuedAt:currentIssuedAt,unlockedAt:currentUnlockedAt};
       }else if(draftDetailCache[id]){
         /* 自動更新時：更新日時が同じ件はキャッシュで即表示し、変わった件は
@@ -5660,12 +6289,20 @@ function fetchDraftList(target,opts){
         currentCode=cached.code;
         currentShootDate=cached.shootDate||""; currentShootTime=cached.shootTime||"";
         currentIssuedAt=cached.issuedAt||""; currentUnlockedAt=cached.unlockedAt||"";
-        if(cached.updatedKey===String(item.updated))detailState="loaded";
+        if(cached.storeLabel!==undefined){
+          currentStoreLabel=cached.storeLabel||"";
+          currentStoreKnown=true;
+        }
+        currentFilterShootDate=cached.shootDate||"";
+        currentFilterDateKnown=true;
+        if(cached.price!==undefined)currentPrice=cached.price;
+        if(cached.updatedKey===String(item.updated)&&currentPrice)
+          detailState="loaded";
       }
+      renderPrice();
       memoInput.value=memoTouched?preservedEntry.memoValue:currentMemo;
       if(detailState==="loaded"||displayName||currentCode||currentShootDate||currentShootTime)renderTitle();
-      else title.textContent=index<AUTO_LOAD_LIMIT
-        ?"名前を読み込んでいます…":"名前は未読み込みです";
+      else{title.textContent="名前を読み込んでいます…";updateFilterMeta();}
       if(preservedEntry.msgText){
         memoMsg.textContent=preservedEntry.msgText;
         memoMsg.setAttribute("data-at",preservedEntry.msgAt||"0");
@@ -5673,7 +6310,8 @@ function fetchDraftList(target,opts){
         memoMsg.classList.toggle("error",!!preservedEntry.msgError);
       }
       updateMemoControls();
-      if(detailState!=="loaded"&&index<AUTO_LOAD_LIMIT)loaders.push(loadDetail);
+      /* 店舗・撮影日で全件を絞り込めるよう、詳細は全件読み込む */
+      if(detailState!=="loaded")loaders.push(loadDetail);
 
       /* パネルを押すとスタッフとして開く。メモ入力・アイコンボタン操作時は開かない */
       function openAsStaff(){
@@ -5683,7 +6321,7 @@ function fetchDraftList(target,opts){
         loadDraftById(id,true);
       }
       div.addEventListener("click",function(e){
-        if(e.target.closest&&e.target.closest("button,a,input,textarea,select"))return;
+        if(e.target.closest&&e.target.closest("button,a,input,textarea,select,summary,details"))return;
         var sel=window.getSelection?String(window.getSelection()):"";
         if(sel)return;
         openAsStaff();
@@ -5721,11 +6359,15 @@ function fetchDraftList(target,opts){
             currentShootDate=latest.shootDate; currentShootTime=latest.shootTime;
             currentIssuedAt=latest.receptionCodeIssuedAt;
             currentUnlockedAt=latest.receptionCodeUnlockedAt;
+            setFilterFromData(latest);
+            setPriceFromData(latest);
             draftDetailCache[id]={updatedKey:String(item.updated),
               displayName:displayName,memo:currentMemo,code:currentCode,
               shootDate:currentShootDate,shootTime:currentShootTime,
+              storeLabel:currentStoreLabel,price:currentPrice,
               issuedAt:currentIssuedAt,unlockedAt:currentUnlockedAt};
             renderTitle();
+            refreshDraftFilters();
             setMemoMsg("ロックを解除しました。受付番号 "+currentCode+" は"+
               codeValidUntilLabel(currentIssuedAt,currentUnlockedAt)+"まで開けます。");
             /* 現在開いている件なら、画面側の解除日時も合わせておく */
@@ -5811,12 +6453,15 @@ function fetchDraftList(target,opts){
         btns.appendChild(a);
       });
       div.appendChild(title);
+      div.appendChild(priceAcc); /* 3行目：料金アコーディオン */
       div.appendChild(memoRow);
       div.appendChild(memoMsg);
       div.appendChild(btns);
       box.appendChild(div);
       updateLockUI();
     });
+    /* 店舗タブ・撮影日の絞り込みを反映する（詳細の読み込みで件数は更新される） */
+    refreshDraftFilters();
     /* 自動更新でスクロール位置が飛ばないように戻す */
     if(silent){
       if(dialogBody&&scrollTop!=null)dialogBody.scrollTop=scrollTop;
@@ -5850,7 +6495,9 @@ function visibleDraftListTarget(){
   if(!$("draftListDialog").classList.contains("hidden"))return {};
   if(!$("staffHomeView").classList.contains("hidden"))
     return {msg:"homeDraftListMsg",items:"homeDraftListItems",
-            live:"homeDraftListLive"};
+            live:"homeDraftListLive",storeTabs:"homeStoreFilterTabs",
+            dateFilter:"homeDateFilter",filterStatus:"homeDraftFilterStatus",
+            filterEmpty:"homeDraftFilterEmpty"};
   return null;
 }
 function pollDraftList(){
@@ -5922,7 +6569,10 @@ function showStaffHome(){
   updateStaffTitleBar();
   window.scrollTo(0,0);
   fetchDraftList({msg:"homeDraftListMsg",items:"homeDraftListItems",
-                  live:"homeDraftListLive"},
+                  live:"homeDraftListLive",storeTabs:"homeStoreFilterTabs",
+                  dateFilter:"homeDateFilter",
+                  filterStatus:"homeDraftFilterStatus",
+                  filterEmpty:"homeDraftFilterEmpty"},
                  {silent:$("homeDraftListItems").children.length>0});
 }
 /* 複製：既存の申込書の内容を引き継いで、新しい受付番号の別件として作る。
@@ -6393,6 +7043,8 @@ function initDraftFlow(){
   $("draftListDialog").addEventListener("click",function(e){
     if(e.target===$("draftListDialog"))closeDraftList();
   });
+  /* 店舗タブ（未分類含む）・撮影日の絞り込みを先に描いておく */
+  refreshDraftFilters();
   /* 一覧の更新は5秒ごとの自動更新だけ（手動ボタンは重複するので置かない） */
   startDraftListPolling(); /* 下書き一覧を5秒ごとに自動更新する */
   $("homeNewBtn").addEventListener("click",function(){createNewStaffDraft(this,false);});
@@ -6558,7 +7210,7 @@ function submitForm(){
     goToStep(2); scrollToFirstError(); return;
   }
   var controller=(typeof AbortController!=="undefined")?new AbortController():null;
-  /* 申込書プレビュー画像（PNG）も一緒に送るため、応答待ちは60秒まで許容する */
+  /* 申込書プレビュー画像（JPEG）も一緒に送るため、応答待ちは60秒まで許容する */
   var timer=controller?setTimeout(function(){controller.abort();},60000):null;
   var options={
     method:"POST",
