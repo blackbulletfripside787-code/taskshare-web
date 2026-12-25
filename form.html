@@ -2079,6 +2079,7 @@
       <h2 class="maru">改善リクエスト</h2>
       <button type="button" class="close-btn" id="requestClose" aria-label="閉じる">×</button>
     </div>
+    <div id="goalMount"></div>
     <label class="lbl" for="requestName" style="display:block">お名前 <span class="badge req">必須</span></label>
     <input type="text" class="request-name-input" id="requestName" maxlength="50"
       autocomplete="name" placeholder="例：山田" />
@@ -7682,6 +7683,175 @@ function submitForm(){
   }else proceedSubmit();
 }
 
+/* ==== 目標スライダー＋担当AIチップ（全アプリ共通仕様 2026-12-25） ====
+   項目10件・今/目標0〜10段階。今<目標=オレンジ「あとN」、到達=緑、目標=紫#7655D9+★。
+   開いた時 GET ?goals=<app>、保存ボタンで POST {app,goals}。localStorageキャッシュ。
+   未設定は今5・目標10の初期表示のみ（自動送信しない）。 */
+var GoalSlider = (function(){
+  var ITEMS = [
+    ['design','デザイン'],['features','機能'],['usability','操作性'],['speed','速度'],
+    ['stability','安定性'],['readability','見やすさ'],['soundNotification','音声・通知'],
+    ['dataStorage','データ保存'],['sync','同期'],['battery','電池の持ち']
+  ];
+  var ROUTES = [['auto','おまかせ'],['muse','ミューズ'],['codex','コーデックス']];
+  var states = {}; /* app -> {endpoint, goals, route, fetched, dirty, root} */
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  function clamp(v){ v = Math.round(Number(v)); if (isNaN(v)) v = 0; return Math.max(0, Math.min(10, v)); }
+  function defaults(){ var g = {}; ITEMS.forEach(function(it){ g[it[0]] = {now:5, target:10}; }); return g; }
+  function normalize(src){
+    var g = defaults();
+    if (src) ITEMS.forEach(function(it){
+      var v = src[it[0]];
+      if (v && typeof v === 'object') g[it[0]] = {now:clamp(v.now), target:clamp(v.target)};
+    });
+    return g;
+  }
+  function stateFor(app, endpoint){
+    if (!states[app]) {
+      var cached = null;
+      try { cached = JSON.parse(lsGet('goals_cache_' + app) || 'null'); } catch(e){}
+      var route = lsGet('req_route_' + app);
+      if (route !== 'muse' && route !== 'codex') route = 'auto';
+      states[app] = { app:app, endpoint:endpoint, goals:normalize(cached), route:route,
+                      fetched:false, dirty:false, root:null, msg:'' };
+    }
+    if (endpoint) states[app].endpoint = endpoint;
+    return states[app];
+  }
+  function injectCss(){
+    if (document.getElementById('goalSliderCss')) return;
+    var st = document.createElement('style');
+    st.id = 'goalSliderCss';
+    st.textContent =
+      '.gs-sec{background:#fff;border:0;border-radius:11px;box-shadow:0 3px 14px rgba(37,35,50,.12);padding:13px;margin:0 0 14px}' +
+      '.gs-sec h3{margin:0 0 2px;font-size:15px;font-weight:800}' +
+      '.gs-note{font-size:11.5px;color:#8a8798;margin:0 0 8px;line-height:1.5}' +
+      '.gs-item{padding:7px 0 3px}' +
+      '.gs-head{display:flex;align-items:center;gap:8px}' +
+      '.gs-label{font-size:13.5px;font-weight:700;flex:1}' +
+      '.gs-badge{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}' +
+      '.gs-badge.gap{background:#FFF1E5;color:#E67E22}' +
+      '.gs-badge.done{background:#E4F6EF;color:#198565}' +
+      '.gs-row{display:flex;align-items:center;gap:8px;margin-top:2px}' +
+      '.gs-kind{font-size:11px;font-weight:700;width:34px;flex:0 0 auto;color:#686779}' +
+      '.gs-kind.tgt{color:#7655D9}' +
+      '.gs-val{font-size:13px;font-weight:800;width:20px;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}' +
+      '.gs-row input[type=range]{flex:1;min-width:0;height:26px;margin:0;cursor:pointer}' +
+      '.gs-row input.gs-now{accent-color:#E67E22}' +
+      '.gs-row input.gs-now.done{accent-color:#198565}' +
+      '.gs-row input.gs-tgt{accent-color:#7655D9}' +
+      '.gs-save{width:100%;border:0;border-radius:11px;background:#7655D9;color:#fff;font-size:14px;font-weight:800;padding:11px;margin-top:10px;cursor:pointer;box-shadow:0 3px 10px rgba(118,85,217,.32);font-family:inherit}' +
+      '.gs-save:disabled{opacity:.55}' +
+      '.gs-msg{font-size:12px;color:#686779;margin-top:6px;min-height:15px}' +
+      '.gs-route{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 4px}' +
+      '.gs-route button{border:0;background:#ECECF1;box-shadow:0 1px 4px rgba(37,35,50,.10);border-radius:13px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit;color:#252332}' +
+      '.gs-route button.on{background:#7655D9;color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(118,85,217,.35)}' +
+      '.gs-routelabel{font-size:13px;font-weight:700;margin:12px 0 4px}';
+    document.head.appendChild(st);
+  }
+  function badgeHtml(g){
+    return g.now < g.target
+      ? '<span class="gs-badge gap">あと' + (g.target - g.now) + '</span>'
+      : '<span class="gs-badge done">到達</span>';
+  }
+  function render(st){
+    if (!st.root) return;
+    var h = '<div class="gs-sec"><h3>目標</h3>' +
+      '<p class="gs-note">今の値と目標値を0〜10で設定して「目標を保存」を押してください。今が目標に届いていない項目が改善対象になります。</p>';
+    ITEMS.forEach(function(it){
+      var g = st.goals[it[0]];
+      h += '<div class="gs-item" data-gs-item="' + it[0] + '">' +
+        '<div class="gs-head"><span class="gs-label">' + it[1] + '</span><span data-gs-badge>' + badgeHtml(g) + '</span></div>' +
+        '<div class="gs-row"><span class="gs-kind">今</span>' +
+          '<input type="range" class="gs-now' + (g.now >= g.target ? ' done' : '') + '" min="0" max="10" step="1" value="' + g.now + '" data-gs-now="' + it[0] + '" aria-label="' + it[1] + ' 今の値">' +
+          '<span class="gs-val" data-gs-nowval>' + g.now + '</span></div>' +
+        '<div class="gs-row"><span class="gs-kind tgt">★目標</span>' +
+          '<input type="range" class="gs-tgt" min="0" max="10" step="1" value="' + g.target + '" data-gs-tgt="' + it[0] + '" aria-label="' + it[1] + ' 目標値">' +
+          '<span class="gs-val" style="color:#7655D9" data-gs-tgtval>' + g.target + '</span></div>' +
+        '</div>';
+    });
+    h += '<button type="button" class="gs-save" data-gs-save>目標を保存</button>' +
+      '<div class="gs-msg" data-gs-msg>' + (st.msg || '') + '</div>' +
+      '<div class="gs-routelabel">担当AI</div><div class="gs-route">' +
+      ROUTES.map(function(r){
+        return '<button type="button" data-gs-route="' + r[0] + '"' + (st.route === r[0] ? ' class="on"' : '') + '>' + r[1] + '</button>';
+      }).join('') + '</div></div>';
+    st.root.innerHTML = h;
+    st.root.querySelectorAll('input[data-gs-now],input[data-gs-tgt]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        var key = inp.getAttribute('data-gs-now') || inp.getAttribute('data-gs-tgt');
+        var isNow = inp.hasAttribute('data-gs-now');
+        st.goals[key][isNow ? 'now' : 'target'] = clamp(inp.value);
+        st.dirty = true;
+        var item = st.root.querySelector('[data-gs-item="' + key + '"]');
+        var g = st.goals[key];
+        item.querySelector('[data-gs-badge]').innerHTML = badgeHtml(g);
+        item.querySelector('[data-gs-nowval]').textContent = g.now;
+        item.querySelector('[data-gs-tgtval]').textContent = g.target;
+        item.querySelector('input[data-gs-now]').classList.toggle('done', g.now >= g.target);
+      });
+    });
+    st.root.querySelector('[data-gs-save]').addEventListener('click', function(){ save(st, this); });
+    st.root.querySelectorAll('[data-gs-route]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        st.route = btn.getAttribute('data-gs-route');
+        lsSet('req_route_' + st.app, st.route);
+        st.root.querySelectorAll('[data-gs-route]').forEach(function(b){
+          b.classList.toggle('on', b.getAttribute('data-gs-route') === st.route);
+        });
+      });
+    });
+  }
+  function setMsg(st, msg){
+    st.msg = msg;
+    if (st.root) { var el = st.root.querySelector('[data-gs-msg]'); if (el) el.textContent = msg; }
+  }
+  function save(st, btn){
+    if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
+    fetch(st.endpoint, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ app: st.app, goals: st.goals }) })
+      .then(function(res){ return res.json(); })
+      .then(function(j){
+        if (!j || !j.ok) throw new Error('rejected');
+        st.dirty = false;
+        lsSet('goals_cache_' + st.app, JSON.stringify(st.goals));
+        setMsg(st, '目標を保存しました。');
+      })
+      .catch(function(){ setMsg(st, '保存できませんでした。通信を確認してもう一度押してください。'); })
+      .then(function(){ if (btn) { btn.disabled = false; btn.textContent = '目標を保存'; } });
+  }
+  function refresh(st){
+    if (!st.endpoint) return;
+    var now = Date.now();
+    if (st.lastFetch && now - st.lastFetch < 30000) return;
+    st.lastFetch = now;
+    fetch(st.endpoint + '?goals=' + encodeURIComponent(st.app), { cache:'no-store' })
+      .then(function(res){ return res.json(); })
+      .then(function(j){
+        st.fetched = true;
+        if (j && j.ok && j.updatedAt > 0 && j.goals && !st.dirty) {
+          st.goals = normalize(j.goals);
+          lsSet('goals_cache_' + st.app, JSON.stringify(st.goals));
+          render(st);
+        }
+      })
+      .catch(function(){});
+  }
+  return {
+    /* container: 描画先要素。開くたびに呼んでよい（再描画＋GET取得）。 */
+    mount: function(container, app, endpoint){
+      if (!container) return;
+      injectCss();
+      var st = stateFor(app, endpoint);
+      st.root = container;
+      render(st);
+      refresh(st);
+    },
+    route: function(app){ return stateFor(app).route; }
+  };
+})();
+
 /* ---------- improvement request FAB ---------- */
 var requestTarget="全て",requestImageBase64=null,requestSending=false;
 var REQUEST_TARGETS=["全て","お客様情報","お子様情報・サイン","スタッフ記入欄"];
@@ -7873,6 +8043,8 @@ function initFab(){
     var moved=drag.moved; drag=null;
     if(!moved){
       setRequestMessage("");
+      if(document.documentElement.getAttribute("data-customer-page")!=="1")
+        GoalSlider.mount($("goalMount"),REQUEST_APP,REQUEST_URL);
       renderRequestTargets();
       updateRequestSubmit();
       $("requestDialog").classList.remove("hidden");
@@ -7919,7 +8091,7 @@ function initFab(){
     requestSending=true; updateRequestSubmit();
     /* sender はシートの名前欄（M列）へ。内容の先頭にも名前を付けて、
        一覧で見たときに誰からの要望かすぐ分かるようにする */
-    var payload={app:REQUEST_APP,target:requestTarget||"全て",sender:name,
+    var payload={app:REQUEST_APP,target:requestTarget||"全て",sender:name,route:GoalSlider.route(REQUEST_APP),
       text:"【名前："+name+"】\n"+text};
     if(requestImageBase64)payload.image=requestImageBase64;
     fetch(REQUEST_URL,{
