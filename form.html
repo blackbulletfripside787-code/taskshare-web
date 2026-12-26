@@ -2431,6 +2431,46 @@ var PLAN_CATALOG = [
    チェック状態は共通保存（PIC見積もりソース）も読み、prices.json側の
    enabled と合わせて判定する。読み込み失敗時は内蔵PLAN_CATALOGのまま
    使う（申込書を止めない） */
+/* 撮影日で料金を切り替える: validFromYear/validToYear のある項目は
+   撮影年で出し分ける（2027年撮影=2027年間価格表、2026年以前=2026表）。
+   撮影日未入力時は当日の年。年の指定が無い項目は全期間共通。 */
+var lastShootYear=null;
+function shootYear(){
+  var sd=(typeof data!=="undefined"&&data&&data.shootDate)||"";
+  var y=parseInt(String(sd).slice(0,4),10);
+  return (isFinite(y)&&y>0)?y:new Date().getFullYear();
+}
+function planYearMatches(p){
+  var y=shootYear();
+  return y>=(p[3]||0)&&y<=(p[4]||9999);
+}
+function repriceByShootYear(){
+  var y=shootYear();
+  if(lastShootYear===null){lastShootYear=y;return;}
+  if(y===lastShootYear)return;
+  lastShootYear=y;
+  if(typeof data==="undefined"||!data.priceItems)return;
+  var changed=0;
+  data.priceItems.forEach(function(item){
+    if(!item.label)return;
+    var hit=null;
+    PLAN_CATALOG.forEach(function(p){
+      if(p[0]===item.label&&planYearMatches(p))hit=p;
+    });
+    if(hit&&String(hit[1])!==String(item.unitPrice)){
+      item.unitPrice=String(hit[1]);changed++;
+    }
+  });
+  if(changed&&typeof renderItems==="function"){
+    renderItems();
+    if(typeof updateTotals==="function")updateTotals();
+    if(typeof notice==="function")
+      notice("撮影年が変わったため、"+changed+"項目の料金を"+y+"年料金に切り替えました。");
+  }
+}
+document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="shootDate")setTimeout(repriceByShootYear,0);
+});
 (function(){
   var SRC_ENDPOINT="https://script.google.com/macros/s/AKfycbw1FpNZy2kHi8-BL5a-QGtDI5SPQd69jk5-QZ7gkAK46aJDNBBCPzh9gYqXZdqBIWlvgw/exec";
   function fetchJson(u){
@@ -2465,13 +2505,15 @@ var PLAN_CATALOG = [
       return it&&typeof it.name==="string"&&it.name&&isFinite(Number(it.price))
         &&!disabled[it.sourceId||""];
     }).map(function(it){
-      var row=[it.name,Number(it.price)];
-      if(it.tag)row.push(String(it.tag));
-      return row;
+      return [it.name,Number(it.price),it.tag?String(it.tag):"",
+        Number(it.validFromYear)||0,Number(it.validToYear)||9999];
     });
     if(rows.length>=50){
       PLAN_CATALOG.length=0;
       rows.forEach(function(r){PLAN_CATALOG.push(r);});
+      /* 読み込み前に撮影日が変わっていた分も付け替える */
+      lastShootYear=(shootYear()===2027?2026:2027);
+      repriceByShootYear();
     }
   }).catch(function(){});
 })();
@@ -3556,7 +3598,9 @@ function renderItemResults(i){
   var q=normalizeSearch(data.priceItems[i].label);
   box.innerHTML="";
   if(!q)return;
-  var hits=PLAN_CATALOG.filter(function(p){return normalizeSearch(p[0]).indexOf(q)>=0;});
+  var hits=PLAN_CATALOG.filter(function(p){
+    return planYearMatches(p)&&normalizeSearch(p[0]).indexOf(q)>=0;
+  });
   hits.sort(function(a,b){
     return (planCondMatches(b[2])?1:0)-(planCondMatches(a[2])?1:0);
   });
@@ -5416,6 +5460,7 @@ function refreshAfterRemoteChange(changedKeys,showNotice){
       "referral","photoUse","postcard"].some(has))refreshStep0();
   if(has("todayMethod"))refreshStep2();
   if(has("children")||has("shootDate"))renderChildren();
+  if(has("shootDate"))repriceByShootYear();
   if(has("priceItems"))renderItems();
   if(has("priceItems")||has("discountAmount")||has("todayAmount"))updateTotals();
   if(has("agreed")){
