@@ -1,6 +1,6 @@
 {
  "version": "2026-12-26",
- "source": "PIC見積もりデスク via デジタル申込書 PLAN_CATALOG (2026-12-18取得)＋2027PIC年間価格表・PIC料金表・2026PIC年間価格表・6111.jpgチラシ (2026-12-26取り込み)",
+ "source": "PIC見積もりデスク via デジタル申込書 PLAN_CATALOG (2026-12-18取得)＋2027PIC年間価格表・PIC料金表・2026PIC年間価格表・6111.jpgチラシ (2026-12-26取り込み)＋料金資料の整理23ファイル (2026-12-26取り込み)",
  "note": "撮影日で切り替え: validFromYear/validToYear のある項目は撮影年で出し分ける（2027年撮影=2027年間価格表、2026年以前=2026表準拠。年の指定が無い項目は全期間共通）。2歳未満洋装・和装レンタル無料→各2,000円（2027表注記）は変更か注記か不明のため未取り込み。DM/キャンペーン価格は早撮りキャンペーンのみ収録。 同じ料金が複数ソースに載る項目は sourceIds に複数持つ（片方のチェックを外しても、もう片方が有効なら料金は残る）。",
  "items": [
   {
@@ -440,7 +440,8 @@
    "sourceId": "pic-2026-annual",
    "sourceIds": [
     "pic-2026-annual",
-    "pic-2027-annual"
+    "pic-2027-annual",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -460,7 +461,8 @@
    "sourceId": "pic-2026-annual",
    "sourceIds": [
     "pic-2026-annual",
-    "pic-2027-annual"
+    "pic-2027-annual",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -736,7 +738,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -745,7 +748,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -754,7 +758,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -781,7 +786,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -790,7 +796,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -799,7 +806,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -808,7 +816,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -817,7 +826,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -826,7 +836,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -835,7 +846,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -844,7 +856,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -853,7 +866,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -871,7 +885,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -889,7 +904,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -970,7 +986,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -979,7 +996,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -988,7 +1006,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -997,7 +1016,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1006,7 +1026,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1015,7 +1036,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1024,7 +1046,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1033,7 +1056,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1042,7 +1066,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1051,7 +1076,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1060,7 +1086,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1069,7 +1096,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1114,7 +1142,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1123,7 +1152,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1132,7 +1162,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1141,7 +1172,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1150,7 +1182,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1159,7 +1192,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1168,7 +1202,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1177,7 +1212,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1186,7 +1222,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1195,7 +1232,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1258,7 +1296,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1267,7 +1306,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1276,7 +1316,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1285,7 +1326,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1294,7 +1336,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1303,7 +1346,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1366,7 +1410,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1375,7 +1420,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1384,7 +1430,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1393,7 +1440,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1429,7 +1477,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1438,7 +1487,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1447,7 +1497,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1474,7 +1525,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1483,7 +1535,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1492,7 +1545,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1501,7 +1555,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1519,7 +1574,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1528,7 +1584,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1546,7 +1603,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1555,7 +1613,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1564,7 +1623,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1573,7 +1633,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1582,7 +1643,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1591,7 +1653,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1609,7 +1672,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1618,7 +1682,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1627,7 +1692,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -1729,7 +1795,8 @@
    "tag": "",
    "sourceId": "pic-price-list",
    "sourceIds": [
-    "pic-price-list"
+    "pic-price-list",
+    "pic-ryokin-shiryo"
    ]
   },
   {
@@ -2058,6 +2125,230 @@
    "sourceIds": [
     "pic-2027-annual"
    ]
+  },
+  {
+   "name": "ロケーション撮影（平日・1H/50カット）",
+   "price": 50000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "ロケーション撮影（平日・2H/100カット）",
+   "price": 60000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "ロケーション撮影・主役2名（平日・1〜2H/100カット）",
+   "price": 70000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "ロケーション撮影・主役3名以上（平日・1〜2H/150カット）",
+   "price": 90000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "ロケーション撮影（土日祝・1H/50カット）",
+   "price": 60000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "ロケーション撮影（土日祝・2H/100カット）",
+   "price": 70000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "ロケーション撮影・主役2名（土日祝・1〜2H/100カット）",
+   "price": 80000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "ロケーション撮影・主役3名以上（土日祝・1〜2H/150カット）",
+   "price": 100000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "早朝料金（お参りレンタル）",
+   "price": 3000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "お参りレンタル延長（1泊）",
+   "price": 2000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "バースデーブック（後日注文）",
+   "price": 29800,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "スライドショー（バースデーブックオプション）",
+   "price": 5000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "振袖アルバム HIGH CLASS",
+   "price": 248000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "振袖アルバム PREMIUM",
+   "price": 218000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "振袖アルバム GRACE",
+   "price": 141000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "振袖アルバム BASIC",
+   "price": 97000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "振袖用メイク（本人）",
+   "price": 6000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "30Qパネル（アルバム購入特別価格）",
+   "price": 47800,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "30Qボードブック（アルバム購入特別価格）",
+   "price": 33800,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "ギャラリーボックス（アルバム購入特別価格）",
+   "price": 33800,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "キャンバス（大）（アルバム購入特別価格）",
+   "price": 21500,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "ミニキャンバスセット（アルバム購入特別価格）",
+   "price": 19800,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "フォトフラット（アルバム購入特別価格）",
+   "price": 14800,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "フォトミルフィーユ（アルバム購入特別価格）",
+   "price": 14800,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "六切3面台紙（アルバム購入特別価格）",
+   "price": 21000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "六切2面台紙（アルバム購入特別価格）",
+   "price": 16000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "六切単台紙（アルバム購入特別価格）",
+   "price": 11000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
+  },
+  {
+   "name": "スライドショー（アルバム購入特別価格）",
+   "price": 5000,
+   "sourceId": "pic-ryokin-shiryo",
+   "sourceIds": [
+    "pic-ryokin-shiryo"
+   ]
   }
  ],
  "sources": [
@@ -2084,6 +2375,11 @@
   {
    "id": "pic-flyer-6111",
    "name": "6111.jpg（七五三早撮りキャンペーン等チラシ）",
+   "enabled": true
+  },
+  {
+   "id": "pic-ryokin-shiryo",
+   "name": "料金資料の整理（ChatGPTプロジェクト・23ファイル）",
    "enabled": true
   }
  ]
