@@ -2425,6 +2425,30 @@ var PLAN_CATALOG = [
   ["LINEスタンプ（固定メッセージ）", 3980], ["スライドショー", 9800],
   ["キャンバス（中）", 22800], ["ｐａｓｔａ", 19800]
 ];
+/* 料金はPIC見積もりと共通ソース（prices.json）を参照する。
+   読み込み失敗時は上の内蔵PLAN_CATALOGのまま使う（申込書を止めない） */
+(function(){
+  try{
+    fetch("prices.json",{cache:"no-cache"}).then(function(r){
+      if(!r.ok)throw new Error(r.status);
+      return r.json();
+    }).then(function(d){
+      var items=(d&&d.items)||[];
+      var rows=items.filter(function(it){
+        return it&&typeof it.name==="string"&&it.name&&isFinite(Number(it.price));
+      }).map(function(it){
+        var row=[it.name,Number(it.price)];
+        if(it.tag)row.push(String(it.tag));
+        return row;
+      });
+      if(rows.length>=50){
+        PLAN_CATALOG.length=0;
+        rows.forEach(function(r){PLAN_CATALOG.push(r);});
+      }
+    }).catch(function(){});
+  }catch(e){}
+})();
+
 var STEPS = ["お客様情報","お子様情報・サイン","スタッフ欄"];
 var NEXT_LABELS = ["次へ：お子様情報・サイン →","次へ：スタッフ記入欄へ →"];
 
@@ -7683,10 +7707,16 @@ function submitForm(){
   }else proceedSubmit();
 }
 
-/* ==== 目標スライダー＋担当AIチップ（全アプリ共通仕様 2026-12-25） ====
+/* ==== 目標スライダー＋ステップ＋担当AIチップ（全アプリ共通仕様 2026-12-25） ====
    項目10件・今/目標0〜10段階。今<目標=オレンジ「あとN」、到達=緑、目標=紫#7655D9+★。
-   開いた時 GET ?goals=<app>、保存ボタンで POST {app,goals}。localStorageキャッシュ。
-   未設定は今5・目標10の初期表示のみ（自動送信しない）。 */
+   各項目にステップ（具体的にどうなりたいか、最大500文字）: 保存済み文は常時表示、
+   空の項目は「＋ステップを書く」で開閉。POST goals[key].step、GET/キャッシュ読み戻し。
+   担当AIチップ（おまかせ/ミューズ/コーデックス）は改善リクエスト側と共通の選択で、
+   記憶キー route_choice（localStorage、旧 req_route_<app> から移行・併記）を共有。
+   開いた時 GET ?goals=<app>（応答 route でチップ復元。route無し=旧GASは記憶を保持し、
+   操作後に届いた応答でユーザーの選択を上書きしない）、
+   保存ボタンで POST {app, goals, route}（旧GASでも壊れない追加フィールドのみ）。
+   localStorageキャッシュ（step含む）。未設定は今5・目標10の初期表示のみ（自動送信しない）。 */
 var GoalSlider = (function(){
   var ITEMS = [
     ['design','デザイン'],['features','機能'],['usability','操作性'],['speed','速度'],
@@ -7694,27 +7724,37 @@ var GoalSlider = (function(){
     ['dataStorage','データ保存'],['sync','同期'],['battery','電池の持ち']
   ];
   var ROUTES = [['auto','おまかせ'],['muse','ミューズ'],['codex','コーデックス']];
-  var states = {}; /* app -> {endpoint, goals, route, fetched, dirty, root} */
+  var states = {}; /* app -> {endpoint, goals, route, routeSeq, stepOpen, fetched, dirty, root} */
   function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
   function clamp(v){ v = Math.round(Number(v)); if (isNaN(v)) v = 0; return Math.max(0, Math.min(10, v)); }
-  function defaults(){ var g = {}; ITEMS.forEach(function(it){ g[it[0]] = {now:5, target:10}; }); return g; }
+  function normRoute(v){ return (v === 'auto' || v === 'muse' || v === 'codex') ? v : ''; }
+  function normStep(v){ return (typeof v === 'string' ? v : '').slice(0, 500); }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function defaults(){ var g = {}; ITEMS.forEach(function(it){ g[it[0]] = {now:5, target:10, step:''}; }); return g; }
   function normalize(src){
     var g = defaults();
     if (src) ITEMS.forEach(function(it){
       var v = src[it[0]];
-      if (v && typeof v === 'object') g[it[0]] = {now:clamp(v.now), target:clamp(v.target)};
+      if (v && typeof v === 'object') g[it[0]] = {now:clamp(v.now), target:clamp(v.target), step:normStep(v.step)};
     });
     return g;
+  }
+  function hasAnyGoal(src){
+    if (!src || typeof src !== 'object') return false;
+    return ITEMS.some(function(it){ return src[it[0]] && typeof src[it[0]] === 'object'; });
+  }
+  function persistRoute(st){
+    lsSet('route_choice', st.route);
+    lsSet('req_route_' + st.app, st.route); /* 旧版へ戻しても選択が残るよう併記 */
   }
   function stateFor(app, endpoint){
     if (!states[app]) {
       var cached = null;
       try { cached = JSON.parse(lsGet('goals_cache_' + app) || 'null'); } catch(e){}
-      var route = lsGet('req_route_' + app);
-      if (route !== 'muse' && route !== 'codex') route = 'auto';
+      var route = normRoute(lsGet('route_choice')) || normRoute(lsGet('req_route_' + app)) || 'auto';
       states[app] = { app:app, endpoint:endpoint, goals:normalize(cached), route:route,
-                      fetched:false, dirty:false, root:null, msg:'' };
+                      routeSeq:0, stepOpen:{}, fetched:false, dirty:false, root:null, msg:'' };
     }
     if (endpoint) states[app].endpoint = endpoint;
     return states[app];
@@ -7741,13 +7781,16 @@ var GoalSlider = (function(){
       '.gs-row input.gs-now{accent-color:#E67E22}' +
       '.gs-row input.gs-now.done{accent-color:#198565}' +
       '.gs-row input.gs-tgt{accent-color:#7655D9}' +
+      '.gs-step-toggle{border:0;background:none;color:#7655D9;font-size:12.5px;font-weight:700;padding:5px 2px;cursor:pointer;font-family:inherit}' +
+      '.gs-step{width:100%;box-sizing:border-box;border:0;border-radius:11px;background:#F6F6F9;box-shadow:inset 0 1px 4px rgba(37,35,50,.08);padding:9px 11px;margin:2px 0 4px;font-size:13px;line-height:1.5;font-family:inherit;color:#252332;resize:vertical}' +
+      '.gs-step:focus{outline:none;box-shadow:0 0 0 2px rgba(118,85,217,.35)}' +
       '.gs-save{width:100%;border:0;border-radius:11px;background:#7655D9;color:#fff;font-size:14px;font-weight:800;padding:11px;margin-top:10px;cursor:pointer;box-shadow:0 3px 10px rgba(118,85,217,.32);font-family:inherit}' +
       '.gs-save:disabled{opacity:.55}' +
       '.gs-msg{font-size:12px;color:#686779;margin-top:6px;min-height:15px}' +
       '.gs-route{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 4px}' +
       '.gs-route button{border:0;background:#ECECF1;box-shadow:0 1px 4px rgba(37,35,50,.10);border-radius:13px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit;color:#252332}' +
       '.gs-route button.on{background:#7655D9;color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(118,85,217,.35)}' +
-      '.gs-routelabel{font-size:13px;font-weight:700;margin:12px 0 4px}';
+      '.gs-routelabel{font-size:13px;font-weight:700;margin:8px 0 4px}';
     document.head.appendChild(st);
   }
   function badgeHtml(g){
@@ -7755,12 +7798,26 @@ var GoalSlider = (function(){
       ? '<span class="gs-badge gap">あと' + (g.target - g.now) + '</span>'
       : '<span class="gs-badge done">到達</span>';
   }
+  function routeChipsHtml(st){
+    return '<div class="gs-routelabel">担当AI</div><div class="gs-route">' +
+      ROUTES.map(function(r){
+        return '<button type="button" data-gs-route="' + r[0] + '"' + (st.route === r[0] ? ' class="on"' : '') + '>' + r[1] + '</button>';
+      }).join('') + '</div>';
+  }
+  function updateRouteChips(st){
+    if (!st.root) return;
+    st.root.querySelectorAll('[data-gs-route]').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-gs-route') === st.route);
+    });
+  }
   function render(st){
     if (!st.root) return;
     var h = '<div class="gs-sec"><h3>目標</h3>' +
-      '<p class="gs-note">今の値と目標値を0〜10で設定して「目標を保存」を押してください。今が目標に届いていない項目が改善対象になります。</p>';
+      '<p class="gs-note">今の値と目標値を0〜10で設定して「目標を保存」を押してください。今が目標に届いていない項目が改善対象になります。ステップには具体的にどうなりたいかを書けます。担当AIを選ぶと、そのAIが改善を担当します。</p>' +
+      routeChipsHtml(st);
     ITEMS.forEach(function(it){
       var g = st.goals[it[0]];
+      var stepOpen = !!st.stepOpen[it[0]] || !!g.step;
       h += '<div class="gs-item" data-gs-item="' + it[0] + '">' +
         '<div class="gs-head"><span class="gs-label">' + it[1] + '</span><span data-gs-badge>' + badgeHtml(g) + '</span></div>' +
         '<div class="gs-row"><span class="gs-kind">今</span>' +
@@ -7768,15 +7825,18 @@ var GoalSlider = (function(){
           '<span class="gs-val" data-gs-nowval>' + g.now + '</span></div>' +
         '<div class="gs-row"><span class="gs-kind tgt">★目標</span>' +
           '<input type="range" class="gs-tgt" min="0" max="10" step="1" value="' + g.target + '" data-gs-tgt="' + it[0] + '" aria-label="' + it[1] + ' 目標値">' +
-          '<span class="gs-val" style="color:#7655D9" data-gs-tgtval>' + g.target + '</span></div>' +
-        '</div>';
+          '<span class="gs-val" style="color:#7655D9" data-gs-tgtval>' + g.target + '</span></div>';
+      if (stepOpen) {
+        h += '<textarea class="gs-step" rows="2" maxlength="500" data-gs-step="' + it[0] +
+          '" placeholder="ステップ：具体的にどうなりたいか" aria-label="' + it[1] + ' ステップ">' + esc(g.step) + '</textarea>';
+        if (!g.step) h += '<button type="button" class="gs-step-toggle" data-gs-step-toggle="' + it[0] + '">−ステップを閉じる</button>';
+      } else {
+        h += '<button type="button" class="gs-step-toggle" data-gs-step-toggle="' + it[0] + '">＋ステップを書く</button>';
+      }
+      h += '</div>';
     });
     h += '<button type="button" class="gs-save" data-gs-save>目標を保存</button>' +
-      '<div class="gs-msg" data-gs-msg>' + (st.msg || '') + '</div>' +
-      '<div class="gs-routelabel">担当AI</div><div class="gs-route">' +
-      ROUTES.map(function(r){
-        return '<button type="button" data-gs-route="' + r[0] + '"' + (st.route === r[0] ? ' class="on"' : '') + '>' + r[1] + '</button>';
-      }).join('') + '</div></div>';
+      '<div class="gs-msg" data-gs-msg>' + esc(st.msg || '') + '</div></div>';
     st.root.innerHTML = h;
     st.root.querySelectorAll('input[data-gs-now],input[data-gs-tgt]').forEach(function(inp){
       inp.addEventListener('input', function(){
@@ -7792,14 +7852,35 @@ var GoalSlider = (function(){
         item.querySelector('input[data-gs-now]').classList.toggle('done', g.now >= g.target);
       });
     });
+    st.root.querySelectorAll('[data-gs-step]').forEach(function(ta){
+      ta.addEventListener('input', function(){
+        var key = ta.getAttribute('data-gs-step');
+        st.goals[key].step = normStep(ta.value);
+        st.dirty = true;
+        /* 空→入力で「閉じる」だけ消す（再描画すると入力中のフォーカスが飛ぶため） */
+        var item = st.root.querySelector('[data-gs-item="' + key + '"]');
+        var toggle = item ? item.querySelector('[data-gs-step-toggle]') : null;
+        if (toggle && st.goals[key].step) toggle.remove();
+      });
+    });
+    st.root.querySelectorAll('[data-gs-step-toggle]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var key = btn.getAttribute('data-gs-step-toggle');
+        st.stepOpen[key] = !st.stepOpen[key];
+        render(st);
+        if (st.stepOpen[key]) {
+          var ta = st.root.querySelector('[data-gs-step="' + key + '"]');
+          if (ta) ta.focus();
+        }
+      });
+    });
     st.root.querySelector('[data-gs-save]').addEventListener('click', function(){ save(st, this); });
     st.root.querySelectorAll('[data-gs-route]').forEach(function(btn){
       btn.addEventListener('click', function(){
         st.route = btn.getAttribute('data-gs-route');
-        lsSet('req_route_' + st.app, st.route);
-        st.root.querySelectorAll('[data-gs-route]').forEach(function(b){
-          b.classList.toggle('on', b.getAttribute('data-gs-route') === st.route);
-        });
+        st.routeSeq++;
+        persistRoute(st);
+        updateRouteChips(st);
       });
     });
   }
@@ -7809,13 +7890,20 @@ var GoalSlider = (function(){
   }
   function save(st, btn){
     if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
+    var payloadGoals = {};
+    ITEMS.forEach(function(it){
+      var g = st.goals[it[0]];
+      g.step = normStep(g.step).trim();
+      payloadGoals[it[0]] = { now:g.now, target:g.target, step:g.step };
+    });
     fetch(st.endpoint, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({ app: st.app, goals: st.goals }) })
+      body: JSON.stringify({ app: st.app, goals: payloadGoals, route: normRoute(st.route) || 'auto' }) })
       .then(function(res){ return res.json(); })
       .then(function(j){
         if (!j || !j.ok) throw new Error('rejected');
         st.dirty = false;
         lsSet('goals_cache_' + st.app, JSON.stringify(st.goals));
+        persistRoute(st);
         setMsg(st, '目標を保存しました。');
       })
       .catch(function(){ setMsg(st, '保存できませんでした。通信を確認してもう一度押してください。'); })
@@ -7826,15 +7914,28 @@ var GoalSlider = (function(){
     var now = Date.now();
     if (st.lastFetch && now - st.lastFetch < 30000) return;
     st.lastFetch = now;
+    var routeSeqAtStart = st.routeSeq;
     fetch(st.endpoint + '?goals=' + encodeURIComponent(st.app), { cache:'no-store' })
       .then(function(res){ return res.json(); })
       .then(function(j){
         st.fetched = true;
-        if (j && j.ok && j.updatedAt > 0 && j.goals && !st.dirty) {
+        if (!j || !j.ok) return;
+        var needRender = false;
+        if (j.updatedAt > 0 && hasAnyGoal(j.goals) && !st.dirty) {
           st.goals = normalize(j.goals);
           lsSet('goals_cache_' + st.app, JSON.stringify(st.goals));
-          render(st);
+          needRender = true;
         }
+        /* route復元: 応答にrouteが無い（旧GAS）時は記憶を保持。
+           取得開始後にユーザーがチップを操作していたら上書きしない。 */
+        var remoteRoute = normRoute(j.route) ||
+          (j.goals && typeof j.goals === 'object' ? normRoute(j.goals.route) : '');
+        if (remoteRoute && st.routeSeq === routeSeqAtStart && remoteRoute !== st.route) {
+          st.route = remoteRoute;
+          persistRoute(st);
+          if (!needRender) updateRouteChips(st); /* 入力中でも再描画しない */
+        }
+        if (needRender) render(st);
       })
       .catch(function(){});
   }
