@@ -2426,8 +2426,9 @@ var PLAN_CATALOG = [
   ["キャンバス（中）", 22800], ["ｐａｓｔａ", 19800]
 ];
 /* 料金はPIC見積もりと共通ソース（prices.json）を参照する。
-   各料金項目は由来ソース（sourceId）を持ち、ソース一覧でチェックを
-   外した（enabled=false）ソースの料金は申込書からも外れる。
+   各料金項目は由来ソース（sourceId／複数ならsourceIds）を持ち、
+   ソース一覧でチェックを外した（enabled=false）ソースの料金は申込書からも
+   外れる。複数ソースの項目は全部外れた時だけ除外（片方有効なら残る）。
    チェック状態は共通保存（PIC見積もりソース）も読み、prices.json側の
    enabled と合わせて判定する。読み込み失敗時は内蔵PLAN_CATALOGのまま
    使う（申込書を止めない） */
@@ -2502,8 +2503,13 @@ document.addEventListener("change",function(e){
       if(s&&s.id&&s.enabled===false)disabled[s.id]=true;
     });
     var rows=d.items.filter(function(it){
-      return it&&typeof it.name==="string"&&it.name&&isFinite(Number(it.price))
-        &&!disabled[it.sourceId||""];
+      if(!it||typeof it.name!=="string"||!it.name||!isFinite(Number(it.price)))
+        return false;
+      /* 複数ソース対応: 同じ料金が複数ソースに載る項目は sourceIds を持つ。
+         片方のチェックが外れても他が有効なら残り、全部外れた時だけ除外 */
+      var ids=(it.sourceIds&&it.sourceIds.length)?it.sourceIds
+        :(it.sourceId?[it.sourceId]:[]);
+      return !ids.length||ids.some(function(id){return !disabled[id];});
     }).map(function(it){
       return [it.name,Number(it.price),it.tag?String(it.tag):"",
         Number(it.validFromYear)||0,Number(it.validToYear)||9999];
