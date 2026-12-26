@@ -6,882 +6,1065 @@
   {
    "name": "七五三・基本撮影（1〜6月・平日）",
    "price": 34800,
-   "tag": "m1-6w"
+   "tag": "m1-6w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・基本撮影（1〜6月・土日祝）",
    "price": 39800,
-   "tag": "m1-6h"
+   "tag": "m1-6h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・基本撮影（7〜9月・平日）",
    "price": 39800,
-   "tag": "m7-9w"
+   "tag": "m7-9w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・基本撮影（7〜9月・土日祝）",
    "price": 44800,
-   "tag": "m7-9h"
+   "tag": "m7-9h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・基本撮影（10〜12月・平日）",
    "price": 44800,
-   "tag": "m10-12w"
+   "tag": "m10-12w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・基本撮影（10〜12月・土日祝）",
    "price": 49800,
-   "tag": "m10-12h"
+   "tag": "m10-12h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・パックSET（1月・平日）",
    "price": 75000,
-   "tag": "m1w"
+   "tag": "m1w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・パックSET（1月・土日祝）",
    "price": 75000,
-   "tag": "m1h"
+   "tag": "m1h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・パックSET（2〜6月・平日）",
    "price": 70000,
-   "tag": "m2-6w"
+   "tag": "m2-6w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・パックSET（2〜6月・土日祝）",
    "price": 75000,
-   "tag": "m2-6h"
+   "tag": "m2-6h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・パックSET（7〜9月・平日）",
    "price": 75000,
-   "tag": "m7-9w"
+   "tag": "m7-9w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・パックSET（7〜9月・土日祝）",
    "price": 80000,
-   "tag": "m7-9h"
+   "tag": "m7-9h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・パックSET（10〜12月・平日）",
    "price": 80000,
-   "tag": "m10-12w"
+   "tag": "m10-12w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・パックSET（10〜12月・土日祝）",
    "price": 85000,
-   "tag": "m10-12h"
+   "tag": "m10-12h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三パックSET・2人同時追加（1〜9月・平日）",
    "price": 25000,
-   "tag": "m1-9w"
+   "tag": "m1-9w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三パックSET・2人同時追加（1〜9月・土日祝）",
    "price": 30000,
-   "tag": "m1-9h"
+   "tag": "m1-9h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三パックSET・2人同時追加（10〜12月・平日）",
    "price": 30000,
-   "tag": "m10-12w"
+   "tag": "m10-12w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三パックSET・2人同時追加（10〜12月・土日祝）",
    "price": 35000,
-   "tag": "m10-12h"
+   "tag": "m10-12h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お参りレンタル割引（1月・平日）",
    "price": -10000,
-   "tag": "m1w"
+   "tag": "m1w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お参りレンタル割引（1月・土日祝）",
    "price": -5000,
-   "tag": "m1h"
+   "tag": "m1h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お参りレンタル割引（2〜3月・平日）",
    "price": -15000,
-   "tag": "m2-3w"
+   "tag": "m2-3w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お参りレンタル割引（2〜3月・土日祝）",
    "price": -10000,
-   "tag": "m2-3h"
+   "tag": "m2-3h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お参りレンタル割引（4〜10月・平日）",
    "price": -10000,
-   "tag": "m4-10w"
+   "tag": "m4-10w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お参りレンタル割引（4〜10月・土日祝）",
    "price": -5000,
-   "tag": "m4-10h"
+   "tag": "m4-10h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お参りレンタル割引（11月・平日）",
    "price": -5000,
-   "tag": "m11w"
+   "tag": "m11w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お参りレンタル割引（11月・土日祝）",
    "price": 0,
-   "tag": "m11h"
+   "tag": "m11h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お参りレンタル割引（12月）",
    "price": 0,
-   "tag": "m12"
+   "tag": "m12",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・2人同時（平日）",
    "price": 64800,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・2人同時（土日祝）",
    "price": 69800,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・3人（平日）",
    "price": 89800,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三・3人（土日祝）",
    "price": 94800,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三以外・100カット（平日）",
    "price": 39800,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三以外・100カット（土日祝）",
    "price": 44800,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三以外・2人同時（平日）",
    "price": 64800,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三以外・2人同時（土日祝）",
    "price": 69800,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三以外・3人（平日）",
    "price": 89800,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三以外・3人（土日祝）",
    "price": 94800,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "50カット・2着（和装レンタルなし）（平日）",
    "price": 34800,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "50カット・2着（和装レンタルなし）（土日祝）",
    "price": 37800,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "50カット・パックSET（平日）",
    "price": 75000,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "50カット・パックSET（土日祝）",
    "price": 80000,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "30カット撮影（平日）",
    "price": 24800,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "30カット撮影（土日祝）",
    "price": 29800,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "振袖撮影・着付け済み来店（平日）",
    "price": 33500,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "振袖撮影・着付け済み来店（土日祝）",
    "price": 38500,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "振袖撮影・持込み（平日）",
    "price": 43500,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "振袖撮影・持込み（土日祝）",
    "price": 48500,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "振袖撮影・レンタルあり（平日）",
    "price": 43500,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "振袖撮影・レンタルあり（土日祝）",
    "price": 48500,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "バースデー100カット（スマッシュケーキ付き・全日）",
    "price": 39800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "バースデー50カット（スマッシュケーキ付き）（平日）",
    "price": 34800,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "バースデー50カット（スマッシュケーキ付き）（土日祝）",
    "price": 37800,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お宮参り・100日祝い50カット（平日）",
    "price": 34800,
-   "tag": "w"
+   "tag": "w",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お宮参り・100日祝い50カット（土日祝）",
    "price": 37800,
-   "tag": "h"
+   "tag": "h",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "パパ・ママ和装（1人）",
    "price": 10000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "二十歳の集い当日・着付け",
    "price": 19800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "二十歳の集い当日・ヘア",
    "price": 5000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "二十歳の集い当日・メイク",
    "price": 6000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "データ再発行（30デイズ）",
    "price": 9800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "イベント・個別データ渡し",
    "price": 1650,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "イベント参加料",
    "price": 500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "イベントデータ5カット",
    "price": 2500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "キャンバスA4Q（イベント用）",
    "price": 9300,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "ハーフ成人式（30c）",
    "price": 24800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "バースデー持込プラン（30カット）",
    "price": 24800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "バースデー洋装プラン（30カット）",
    "price": 29800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "バースデー持洋プラン（50カット）",
    "price": 34800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お宮参り撮影",
    "price": 34800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "百日祝い撮影",
    "price": 34800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プロフィール撮影",
    "price": 24800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "パスポート・履歴書撮影",
    "price": 3200,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "マタニティ撮影",
    "price": 0,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "マタニティ撮影（30c）",
    "price": 24800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "ニューボーン(30c)",
    "price": 24800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "洋装2着目（七五三）",
    "price": 1000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "3歳着付け",
    "price": 3000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "5歳7歳着付け",
    "price": 6000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "8歳12歳着付け",
    "price": 8000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "主役ヘアセット（付け毛）",
    "price": 0,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "主役ヘアセット（地毛）",
    "price": 2500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "主役ヘアセット（日本髪）",
    "price": 6500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "兄弟洋装衣装代",
    "price": 1000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "姉妹洋装衣装代（付け毛）",
    "price": 2500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "姉妹洋装衣装代（地毛）",
    "price": 3500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "兄弟和装衣装代（2歳～4歳）",
    "price": 3000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "兄弟和装衣装代（5歳～7歳）",
    "price": 6000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "兄弟和装衣装代（8歳～12歳）",
    "price": 10000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "姉妹和装衣装代（2歳～4歳・付け毛）",
    "price": 4500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "姉妹和装衣装代（2歳～4歳・地毛）",
    "price": 5500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "姉妹和装衣装代（5歳～7歳・付け毛）",
    "price": 7500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "姉妹和装衣装代（5歳～7歳・地毛）",
    "price": 8500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "姉妹和装衣装代（8歳～12歳・付け毛）",
    "price": 11500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "姉妹和装衣装代（8歳～12歳・地毛）",
    "price": 12500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "大人和装（持込）",
    "price": 8000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "大人和装持込着付け",
    "price": 8000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "大人和装持込着付け（別コード）",
    "price": 8800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "地毛ヘアメイク（2歳～中学生）",
    "price": 2500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "ヘア（高校生以上）",
    "price": 4000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "メイク（高校生以上）",
    "price": 4000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "8歳以上着付け",
    "price": 11000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お参りレンタル（7歳）",
    "price": 30000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お参りレンタル（5歳）",
    "price": 25000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "お参りレンタル（3歳）",
    "price": 28000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "地毛",
    "price": 2500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "足袋",
    "price": 800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "たびのお守り",
    "price": 1000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "日本髪※事前予約",
    "price": 6500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "付け毛",
    "price": 1100,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "クリスタルブック（16P）",
    "price": 139000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "クリスタルブック（14P）",
    "price": 122000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "クリスタルブック（12P）",
    "price": 105000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "クリスタルブック（10P）",
    "price": 88000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "クリスタルブック（16P）+ミニ1冊",
    "price": 157500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "クリスタルブック（14P）+ミニ1冊",
    "price": 140500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "クリスタルブック（12P）+ミニ1冊",
    "price": 123500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "クリスタルブック（10P）+ミニ1冊",
    "price": 106500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "クリスタルブック（16P）+ミニ2冊",
    "price": 159000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "クリスタルブック（14P）+ミニ2冊",
    "price": 142000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "クリスタルブック（12P）+ミニ2冊",
    "price": 125000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "クリスタルブック（10P）+ミニ2冊",
    "price": 108000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（20P）",
    "price": 123500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（18P）",
    "price": 112000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（16P）",
    "price": 100500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（14P）",
    "price": 89000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（12P）",
    "price": 77500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（10P）",
    "price": 66000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（20P）+ミニ1冊",
    "price": 137000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（18P）+ミニ1冊",
    "price": 125500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（16P）+ミニ1冊",
    "price": 114000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（14P）+ミニ1冊",
    "price": 102500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（12P）+ミニ1冊",
    "price": 91000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（10P）+ミニ1冊",
    "price": 79500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（20P）+ミニ2冊",
    "price": 138500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（18P）+ミニ2冊",
    "price": 127000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（16P）+ミニ2冊",
    "price": 115500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（14P）+ミニ2冊",
    "price": 104000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（12P）+ミニ2冊",
    "price": 92500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "プレミアムブック（10P）+ミニ2冊",
    "price": 81000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "cotowa（8P）",
    "price": 59000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "cotowa（6P）",
    "price": 48000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "cotowa（8P）＋ミニ1冊",
    "price": 72500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "cotowa（6P）＋ミニ1冊",
    "price": 61500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "cotowa（8P）＋ミニ2冊",
    "price": 74000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "cotowa（6P）＋ミニ2冊",
    "price": 63000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "バースデーブック",
    "price": 24800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "スクエアアルバム（6P）",
    "price": 39000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "スクエアアルバム（8P）",
    "price": 49000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "スクエアアルバム（10P）",
    "price": 59000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "スクエアアルバム（6P）+ミニ1冊",
    "price": 52500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "スクエアアルバム（8P）+ミニ1冊",
    "price": 62500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "スクエアアルバム（10P）+ミニ1冊",
    "price": 72500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "スクエアアルバム（6P）+ミニ2冊",
    "price": 54000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "スクエアアルバム（8P）+ミニ2冊",
    "price": 64000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "スクエアアルバム（10P）+ミニ2冊",
    "price": 74000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "データディスク代",
    "price": 1650,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "ラミカード",
    "price": 19800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "フォトミルフィーユ",
    "price": 19800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "キャンバスプリント",
    "price": 26500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "ミニキャンバスセット",
    "price": 24800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "ギャラリーボックス",
    "price": 41800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "ギャラリーボックス（スクエア）",
    "price": 41800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "30Qパネル",
    "price": 57800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "30Qボードブック",
    "price": 41800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "データ50カット（ハーフ成人式）",
    "price": 5500,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "六切単台紙",
    "price": 12000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "六切2面台紙",
    "price": 18000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "六切3面台紙",
    "price": 24000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "七五三幸せセット",
    "price": 329000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "幸せセット",
    "price": 218000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "フォトフラット",
    "price": 19800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "データ（30カット）",
    "price": 11000,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "LINEスタンプ（自由メッセージ）",
    "price": 5980,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "LINEスタンプ（固定メッセージ）",
    "price": 3980,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "スライドショー",
    "price": 9800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "キャンバス（中）",
    "price": 22800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
   },
   {
    "name": "ｐａｓｔａ",
    "price": 19800,
-   "tag": ""
+   "tag": "",
+   "sourceId": "legacy-plan-catalog"
+  }
+ ],
+ "sources": [
+  {
+   "id": "legacy-plan-catalog",
+   "name": "デジタル申込書 PLAN_CATALOG（2026-12-18取得）",
+   "enabled": true
   }
  ]
 }
