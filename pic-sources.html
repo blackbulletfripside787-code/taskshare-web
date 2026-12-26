@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIC見積もり 料金ソース</title>
+<style>
+body{font-family:-apple-system,"Hiragino Sans",sans-serif;background:#F6F4FB;color:#1E1B2E;margin:0;padding:20px}
+h1{font-size:17px}
+.card{background:#fff;border-radius:11px;padding:13px;margin:10px 0;box-shadow:0 2px 8px rgba(30,27,46,.08)}
+a{color:#7655D9;word-break:break-all}
+button{background:#7655D9;color:#fff;border:0;border-radius:11px;padding:12px 16px;font-size:14px;margin:4px 4px 4px 0}
+button.sub{background:#ECECF1;color:#333}
+input{width:100%;box-sizing:border-box;padding:11px;border:0;border-radius:11px;background:#fff;margin:4px 0;font-size:15px;box-shadow:0 1px 4px rgba(30,27,46,.08)}
+.del{color:#D64545;background:none;float:right;padding:4px 8px}
+.sub2{color:#6E6A82;font-size:12px}
+img.preview{max-width:100%;border-radius:11px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>PIC見積もり 料金ソース</h1>
+<p class="sub2">アプリと共通保存されています。どこからでも同じ一覧が見られます。</p>
+<div class="card">🔗 料金データ（prices.json）<br><a href="prices.json">https://blackbulletfripside787-code.github.io/taskshare-web/prices.json</a></div>
+<div id="list">読み込み中…</div>
+<h2 style="font-size:15px">ソースを追加</h2>
+<input id="name" placeholder="名前（例：公式料金ページ）">
+<input id="url" placeholder="URL（https://…）">
+<button onclick="addUrl()">＋ ソースを追加</button>
+<div>
+<input type="file" id="file" accept="application/pdf,image/jpeg,image/png">
+<button class="sub" onclick="addFile()">＋ ファイルを追加（PDF／JPEG）</button>
+</div>
+<p id="msg" class="sub2"></p>
+<script>
+const ENDPOINT="https://script.google.com/macros/s/AKfycbw1FpNZy2kHi8-BL5a-QGtDI5SPQd69jk5-QZ7gkAK46aJDNBBCPzh9gYqXZdqBIWlvgw/exec";
+const APP="PIC見積もりソース";
+let sources=[];
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function driveId(url){const m=String(url).match(/\/d\/([^/]+)/)||String(url).match(/[?&]id=([^&]+)/);return m?m[1]:null;}
+async function load(){
+  try{
+    const r=await fetch(ENDPOINT+"?app="+encodeURIComponent(APP));
+    const j=await r.json();
+    let latest=null,latestDate=-1;
+    for(const row of (j.rows||[])){
+      const t=row.text||"";
+      if(t.startsWith("{")&&t.includes('"sources"')&&(row.date||0)>=latestDate){latestDate=row.date||0;latest=t;}
+    }
+    sources=latest?(JSON.parse(latest).sources||[]):[];
+  }catch(e){document.getElementById("msg").textContent="読み込みに失敗しました";}
+  render();
+}
+function render(){
+  const el=document.getElementById("list");
+  if(!sources.length){el.innerHTML='<div class="card">登録済みソースはまだありません</div>';return;}
+  el.innerHTML=sources.map((s,i)=>{
+    const icon=s.kind==="pdf"?"📄":s.kind==="jpeg"?"🖼":"🔗";
+    let preview="";
+    const id=driveId(s.url);
+    if(s.kind==="jpeg"&&id)preview='<br><img class="preview" src="https://drive.google.com/thumbnail?id='+id+'&sz=w1000">';
+    if(s.kind==="pdf"&&id)preview='<br><iframe src="https://drive.google.com/file/d/'+id+'/preview" style="width:100%;height:420px;border:0;border-radius:11px;margin-top:8px"></iframe>';
+    return '<div class="card"><button class="del" onclick="del('+i+')">✕ 削除</button>'+icon+" "+esc(s.name||s.url)+'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+"</a>"+preview+"</div>";
+  }).join("");
+}
+async function push(){
+  const body={app:APP,target:"ログ",text:JSON.stringify({sources:sources})};
+  const r=await fetch(ENDPOINT,{method:"POST",body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!j.ok)throw new Error("push failed");
+}
+async function addUrl(){
+  let url=document.getElementById("url").value.trim();
+  const name=document.getElementById("name").value.trim();
+  if(!url){alert("URLを入れてください");return;}
+  if(!/^https?:\/\//.test(url))url="https://"+url;
+  sources.push({id:Date.now()+"-"+Math.random().toString(36).slice(2),name:name||url,url:url,kind:"url"});
+  try{await push();document.getElementById("msg").textContent="追加しました";}catch(e){document.getElementById("msg").textContent="保存に失敗しました";}
+  render();
+}
+async function del(i){
+  if(!confirm("削除しますか？（アプリ側からも消えます）"))return;
+  sources.splice(i,1);
+  try{await push();}catch(e){document.getElementById("msg").textContent="保存に失敗しました";}
+  render();
+}
+function addFile(){
+  const f=document.getElementById("file").files[0];
+  if(!f){alert("ファイルを選んでください");return;}
+  if(f.size>15*1024*1024){alert("15MBまでです");return;}
+  const reader=new FileReader();
+  reader.onload=async()=>{
+    const b64=String(reader.result).split(",")[1];
+    const kind=f.type==="application/pdf"?"pdf":"jpeg";
+    document.getElementById("msg").textContent="アップロード中…";
+    try{
+      const r=await fetch(ENDPOINT,{method:"POST",body:JSON.stringify({app:APP,target:"ログ",text:"__file__ "+f.name,image:b64})});
+      const j=await r.json();
+      if(!j.ok||!j.image)throw new Error("upload failed");
+      sources.push({id:Date.now()+"-"+Math.random().toString(36).slice(2),name:f.name,url:j.image,kind:kind});
+      await push();
+      document.getElementById("msg").textContent="追加しました";
+    }catch(e){document.getElementById("msg").textContent="追加に失敗しました";}
+    render();
+  };
+  reader.readAsDataURL(f);
+}
+load();
+</script>
+</body>
+</html>
