@@ -59,7 +59,7 @@ function render(){
     const id=driveId(s.url);
     if(s.kind==="jpeg"&&id)preview='<br><img class="preview" src="https://drive.google.com/thumbnail?id='+id+'&sz=w1000">';
     if(s.kind==="pdf"&&id)preview='<br><iframe src="https://drive.google.com/file/d/'+id+'/preview" style="width:100%;height:420px;border:0;border-radius:11px;margin-top:8px"></iframe>';
-    return '<div class="card"><button class="del" onclick="del('+i+')">✕ 削除</button>'+icon+" "+esc(s.name||s.url)+'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+"</a>"+preview+"</div>";
+    const en=s.enabled!==false;return '<div class="card" style="'+(en?'':'opacity:.55')+'"><button class="del" onclick="del('+i+')">✕ 削除</button><label><input type="checkbox" style="width:auto" '+(en?'checked':'')+' onchange="toggle('+i+',this.checked)"> 選択</label> '+icon+" "+esc(s.name||s.url)+(en?'':'（選択解除中）')+'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+"</a>"+preview+"</div>";
   }).join("");
 }
 async function push(){
@@ -77,6 +77,7 @@ async function addUrl(){
   try{await push();document.getElementById("msg").textContent="追加しました";}catch(e){document.getElementById("msg").textContent="保存に失敗しました";}
   render();
 }
+async function toggle(i,on){sources[i].enabled=on;try{await push();}catch(e){document.getElementById("msg").textContent="保存に失敗しました";}render();}
 async function del(i){
   if(!confirm("削除しますか？（アプリ側からも消えます）"))return;
   sources.splice(i,1);
