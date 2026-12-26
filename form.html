@@ -2426,27 +2426,54 @@ var PLAN_CATALOG = [
   ["キャンバス（中）", 22800], ["ｐａｓｔａ", 19800]
 ];
 /* 料金はPIC見積もりと共通ソース（prices.json）を参照する。
-   読み込み失敗時は上の内蔵PLAN_CATALOGのまま使う（申込書を止めない） */
+   各料金項目は由来ソース（sourceId）を持ち、ソース一覧でチェックを
+   外した（enabled=false）ソースの料金は申込書からも外れる。
+   チェック状態は共通保存（PIC見積もりソース）も読み、prices.json側の
+   enabled と合わせて判定する。読み込み失敗時は内蔵PLAN_CATALOGのまま
+   使う（申込書を止めない） */
 (function(){
-  try{
-    fetch("prices.json",{cache:"no-cache"}).then(function(r){
+  var SRC_ENDPOINT="https://script.google.com/macros/s/AKfycbw1FpNZy2kHi8-BL5a-QGtDI5SPQd69jk5-QZ7gkAK46aJDNBBCPzh9gYqXZdqBIWlvgw/exec";
+  function fetchJson(u){
+    return fetch(u,{cache:"no-cache"}).then(function(r){
       if(!r.ok)throw new Error(r.status);
       return r.json();
-    }).then(function(d){
-      var items=(d&&d.items)||[];
-      var rows=items.filter(function(it){
-        return it&&typeof it.name==="string"&&it.name&&isFinite(Number(it.price));
-      }).map(function(it){
-        var row=[it.name,Number(it.price)];
-        if(it.tag)row.push(String(it.tag));
-        return row;
+    });
+  }
+  var pricesP=fetchJson("prices.json").catch(function(){return null;});
+  var stateP=fetchJson(SRC_ENDPOINT+"?app="+encodeURIComponent("PIC見積もりソース"))
+    .then(function(d){
+      var rows=(d&&d.rows)||[],latest=null,latestDate=-1;
+      rows.forEach(function(row){
+        var t=(row&&row.text)||"";
+        if(t.charAt(0)==="{"&&t.indexOf('"sources"')>=0&&(row.date||0)>=latestDate){
+          latestDate=row.date||0;latest=t;
+        }
       });
-      if(rows.length>=50){
-        PLAN_CATALOG.length=0;
-        rows.forEach(function(r){PLAN_CATALOG.push(r);});
-      }
-    }).catch(function(){});
-  }catch(e){}
+      return latest?JSON.parse(latest).sources||[]:[];
+    }).catch(function(){return [];});
+  Promise.all([pricesP,stateP]).then(function(res){
+    var d=res[0],live=res[1];
+    if(!d||!d.items)return;
+    var disabled={};
+    (d.sources||[]).forEach(function(s){
+      if(s&&s.id&&s.enabled===false)disabled[s.id]=true;
+    });
+    (live||[]).forEach(function(s){
+      if(s&&s.id&&s.enabled===false)disabled[s.id]=true;
+    });
+    var rows=d.items.filter(function(it){
+      return it&&typeof it.name==="string"&&it.name&&isFinite(Number(it.price))
+        &&!disabled[it.sourceId||""];
+    }).map(function(it){
+      var row=[it.name,Number(it.price)];
+      if(it.tag)row.push(String(it.tag));
+      return row;
+    });
+    if(rows.length>=50){
+      PLAN_CATALOG.length=0;
+      rows.forEach(function(r){PLAN_CATALOG.push(r);});
+    }
+  }).catch(function(){});
 })();
 
 var STEPS = ["お客様情報","お子様情報・サイン","スタッフ欄"];
