@@ -98,6 +98,12 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 12px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.35);
   }
+  .mark-label {
+    position: absolute; left: 0; top: -13px; transform: translate(-50%, -100%);
+    background: rgba(255,255,255,.95); border-radius: 999px; padding: 1px 7px;
+    font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    box-shadow: 0 1px 5px rgba(0,0,0,.25);
+  }
   .overlay {
     position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.45);
     display: none; align-items: flex-end; justify-content: center;
@@ -177,6 +183,7 @@
   <div id="memo-list"><div class="empty">メモはまだありません</div></div>
   <div class="note">
     このページを閉じたり画面を消したりすると、位置の更新は止まります。開いたまま使ってください。<br>
+    軌跡は移動に合わせて線で表示され、5分ごとに丸と時刻が付きます。<br>
     マップ上の軌跡とメモは24時間で自動的に消えます。ゴミ箱に入れたログは自動削除の対象外で、ゴミ箱から「完全に消去」するまで保存されます。<br>
     リンクを知っている人は誰でも参加して位置を見られます。送る相手に注意してください。
   </div>
@@ -346,7 +353,7 @@
         'circle-color': ['get', 'color'],
         'circle-opacity': ['get', 'opacity'],
         'circle-stroke-color': '#fff',
-        'circle-stroke-width': 2,
+        'circle-stroke-width': 2.5,
         'circle-stroke-opacity': 1
       }
     });
@@ -416,6 +423,11 @@
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
     return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
+  function fmtClock(ts) {
+    var d = new Date(ts);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
   function fmtAgo(ts) {
     var diff = Date.now() - ts;
     if (diff < 60000) return 'たった今';
@@ -450,7 +462,9 @@
     var pointFeatures = [];
     var accuracyFeatures = [];
 
-    // 軌跡ライン + 5分ごとの点 (人ごとに色分け)
+    // 軌跡ライン (更新のたびに伸びる) + 5分ごとの丸マーク・時刻 (人ごとに色分け)
+    var participantById = {};
+    state.participants.forEach(function (p) { participantById[p.id] = p; });
     var byPerson = {};
     state.trail.forEach(function (t) {
       (byPerson[t.participantId] = byPerson[t.participantId] || []).push(t);
@@ -458,29 +472,58 @@
     Object.keys(byPerson).forEach(function (pid) {
       var pts = byPerson[pid].slice().sort(function (a, b) { return a.ts - b.ts; });
       var color = pts[0].color || '#888';
-      if (pts.length > 1) {
+      var coords = pts.map(function (t) { return [t.lng, t.lat]; });
+      // 共有中の参加者は現在地までラインを繋いで、更新のたびに線が伸びて見えるように
+      var person = participantById[pid];
+      if (person && person.sharing) {
+        var lastCoord = coords[coords.length - 1];
+        if (!lastCoord || lastCoord[0] !== person.lng || lastCoord[1] !== person.lat) {
+          coords.push([person.lng, person.lat]);
+        }
+      }
+      if (coords.length > 1) {
         lineFeatures.push({
           type: 'Feature',
           properties: { color: color },
-          geometry: {
-            type: 'LineString',
-            coordinates: pts.map(function (t) { return [t.lng, t.lat]; })
-          }
+          geometry: { type: 'LineString', coordinates: coords }
         });
       }
-      pts.forEach(function (t, i) {
-        var isLast = i === pts.length - 1;
+      // 丸マークは5分ごとの点だけ。mark未対応の旧レスポンスでは
+      // 最初の点と前マークから5分以上経った点をマーク扱いにする。
+      var lastMarkTs = null;
+      pts.forEach(function (t) {
+        var isMark;
+        if (t.mark === true || t.mark === false) {
+          isMark = t.mark;
+        } else {
+          isMark = lastMarkTs === null || t.ts - lastMarkTs >= 5 * 60 * 1000;
+        }
+        if (!isMark) return;
+        lastMarkTs = t.ts;
         pointFeatures.push({
           type: 'Feature',
           properties: {
             color: t.color || color,
-            radius: isLast ? 6 : 5,
-            opacity: isLast ? 1 : 0.75,
+            radius: 8,
+            opacity: 1,
             name: t.name,
             ts: t.ts
           },
           geometry: { type: 'Point', coordinates: [t.lng, t.lat] }
         });
+        // 時刻ラベル (HH:MM) を丸の上に常時表示。タップで詳細ポップアップ。
+        var el = document.createElement('div');
+        el.className = 'pin-wrap';
+        el.innerHTML = '<div class="mark-label" style="color:' +
+          escapeHtml(t.color || color) + '">' + fmtClock(t.ts) + '</div>';
+        var marker = new maplibregl.Marker({ element: el })
+          .setLngLat([t.lng, t.lat])
+          .setPopup(new maplibregl.Popup({ offset: 12 }).setHTML(
+            '<b>' + escapeHtml(t.name) + '</b><br>' +
+            fmtTime(t.ts) + '（' + fmtAgo(t.ts) + '）'
+          ))
+          .addTo(map);
+        htmlMarkers.push(marker);
       });
     });
 
@@ -662,7 +705,7 @@
       lat: lastPos.lat, lng: lastPos.lng, accuracy: lastPos.accuracy
     }).then(function (data) {
       applyState(data);
-      setStatus('共有中です。現在地は約12秒ごとに、軌跡は5分ごとに記録されます。', false);
+      setStatus('共有中です。現在地は約12秒ごとに更新され、軌跡の線が伸びます。5分ごとに丸と時刻が付きます。', false);
     }).catch(function (err) {
       setStatus('送信できませんでした: ' + err.message, true);
     });

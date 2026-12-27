@@ -11,7 +11,8 @@
  *   trashLogs / trashList / restoreTrash / purgeTrash
  */
 
-var TRAIL_INTERVAL_MS = 5 * 60 * 1000;      // 軌跡点の間隔 (5分)
+var TRAIL_INTERVAL_MS = 5 * 60 * 1000;      // 5分マーク (丸+時刻) の間隔
+var TRAIL_MIN_DISTANCE_M = 10;              // 軌跡点を記録する最小移動距離 (m)
 var RETENTION_MS = 24 * 60 * 60 * 1000;     // マップ上のログの保持期間 (24時間)
 var PALETTE = [
   '#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#00acc1',
@@ -22,7 +23,7 @@ var SHEETS = {
   participants: ['room', 'id', 'name', 'color', 'lat', 'lng', 'accuracy',
     'sharing', 'last_trail_at', 'created_at', 'updated_at'],
   trail: ['room', 'participant_id', 'name', 'color', 'lat', 'lng', 'ts',
-    'trashed_batch', 'keep_until'],
+    'trashed_batch', 'keep_until', 'mark'],
   memos: ['room', 'memo_id', 'participant_id', 'name', 'color', 'lat', 'lng',
     'text', 'created_at', 'updated_at', 'trashed_batch', 'keep_until'],
   trash: ['room', 'batch_id', 'created_at', 'scope', 'actor_id', 'actor_name',
@@ -113,21 +114,29 @@ function actionUpdate(db, room, body) {
     p.updated_at = now;
   }
 
-  // 軌跡点: 開始直後に1点、その後5分間隔 (サーバー側で判定)
-  var lastTrail = Number(p.last_trail_at) || 0;
+  // 軌跡点: 前回の軌跡点から10m以上動いた時、または5分マークの時に記録。
+  // last_trail_at は「最後の5分マーク時刻」。開始直後 (未設定) の1点目と、
+  // 前マークから5分以上経った最初の更新点に mark=1 を付ける。
+  var lastMarkAt = Number(p.last_trail_at) || 0;
+  var isMark = !lastMarkAt || now - lastMarkAt >= TRAIL_INTERVAL_MS;
+  var lastPoint = lastTrailPoint(db, room, id);
+  var moved = !lastPoint ||
+    distanceM(Number(lastPoint.lat), Number(lastPoint.lng), lat, lng) >= TRAIL_MIN_DISTANCE_M;
   var trailAdded = false;
-  if (!lastTrail || now - lastTrail >= TRAIL_INTERVAL_MS) {
+  if (isMark || moved) {
     db.trail.push({
       room: room, participant_id: id, name: p.name, color: p.color,
-      lat: lat, lng: lng, ts: now, trashed_batch: '', keep_until: ''
+      lat: lat, lng: lng, ts: now, trashed_batch: '', keep_until: '',
+      mark: isMark ? 1 : 0
     });
-    p.last_trail_at = now;
+    if (isMark) p.last_trail_at = now;
     trailAdded = true;
   }
 
   var state = buildState(db, room);
   state.me = { id: p.id, name: p.name, color: p.color };
   state.trailAdded = trailAdded;
+  state.markAdded = trailAdded && isMark;
   return state;
 }
 
@@ -308,15 +317,27 @@ function buildState(db, room) {
         updatedAt: Number(p.updated_at)
       };
     });
+  // mark列が無い旧データ (空欄) は、その人の最初の点と前マークから
+  // 5分以上経った点をマーク扱いにして、古い軌跡でも丸が出るようにする。
+  var lastMarkByPid = {};
   var trail = db.trail
     .filter(function (t) {
       return t.room === room && !t.trashed_batch && isVisible(t.ts, t.keep_until, cutoff, now);
     })
     .sort(function (a, b) { return Number(a.ts) - Number(b.ts); })
     .map(function (t) {
+      var mark;
+      if (t.mark === '' || t.mark == null) {
+        var lastMark = lastMarkByPid[t.participant_id];
+        mark = lastMark == null || Number(t.ts) - lastMark >= TRAIL_INTERVAL_MS;
+      } else {
+        mark = Number(t.mark) === 1;
+      }
+      if (mark) lastMarkByPid[t.participant_id] = Number(t.ts);
       return {
         participantId: t.participant_id, name: t.name, color: t.color,
-        lat: Number(t.lat), lng: Number(t.lng), ts: Number(t.ts)
+        lat: Number(t.lat), lng: Number(t.lng), ts: Number(t.ts),
+        mark: mark
       };
     });
   var memos = db.memos
@@ -394,6 +415,28 @@ function findParticipant(db, room, id) {
     if (p.room === room && p.id === id) return p;
   }
   return null;
+}
+
+// その人の最新の軌跡点 (ゴミ箱内は除く)
+function lastTrailPoint(db, room, id) {
+  var best = null;
+  db.trail.forEach(function (t) {
+    if (t.room === room && t.participant_id === id && !t.trashed_batch) {
+      if (!best || Number(t.ts) > Number(best.ts)) best = t;
+    }
+  });
+  return best;
+}
+
+// 2点間の距離 (m)。haversine。
+function distanceM(lat1, lng1, lat2, lng2) {
+  var R = 6371000;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLng = (lng2 - lng1) * Math.PI / 180;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
 function findMemo(db, room, memoId) {
@@ -504,9 +547,22 @@ function getSpreadsheet() {
 
 function getSheet(ss, name) {
   var sheet = ss.getSheetByName(name);
+  var headers = SHEETS[name];
   if (!sheet) {
     sheet = ss.insertSheet(name);
-    sheet.appendRow(SHEETS[name]);
+    sheet.appendRow(headers);
+    sheet.setFrozenRows(1);
+    return sheet;
+  }
+  // ヘッダーが古い (列が増えた等) 場合は新しいヘッダーに更新する。
+  // 既存データ行はそのまま残り、増えた列は空欄として読める。
+  var current = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
+  var outdated = false;
+  for (var i = 0; i < headers.length; i++) {
+    if (String(current[i] || '') !== headers[i]) { outdated = true; break; }
+  }
+  if (outdated) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     sheet.setFrozenRows(1);
   }
   return sheet;
