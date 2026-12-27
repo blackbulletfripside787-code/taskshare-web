@@ -40,10 +40,9 @@ function driveSaveApplication_(data, previewBlob){
   var fileId = '';
   if (previewBlob) {
     var fileName = '申込書_' + (data.surname || '') + '.jpg';
+    var jpg = applicationJpeg_(previewBlob).setName(fileName);
     var existing = cust.getFilesByName(fileName);
     while (existing.hasNext()) existing.next().setTrashed(true);
-    var jpg = previewBlob.getAs('image/jpeg');
-    jpg.setName(fileName);
     fileId = cust.createFile(jpg).getId();
   }
   return {folderId:cust.getId(), fileId:fileId, folderName:folderName, folderUrl:cust.getUrl()};
@@ -56,8 +55,8 @@ function driveSaveFromSubmit_(data){
     if (!data || !BOX_STORE_FORMATS[data.store]) return;
     var blob = null;
     if (data.previewImage) {
-      var b64 = String(data.previewImage).replace(/^data:image\/png;base64,/, '');
-      blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/png', '申込書.png');
+      var b64 = String(data.previewImage).replace(/^data:image\/(?:png|jpe?g);base64,/i, '');
+      blob = Utilities.newBlob(Utilities.base64Decode(b64));
     }
     var r = driveSaveApplication_(data, blob);
     p.setProperty('DRIVE_LAST_RESULT', new Date().toISOString() + ' OK ' + r.folderName + ' ' + r.folderUrl);

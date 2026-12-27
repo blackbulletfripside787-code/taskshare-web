@@ -74,7 +74,7 @@ var boundary = '----BoxBoundary' + Utilities.getUuid().replace(/-/g,'');
 var attrs = JSON.stringify({name:fileName, parent:{id:String(folderId)}});
 var head = '--' + boundary + '\r\nContent-Disposition: form-data; name="attributes"\r\n\r\n' + attrs +
 '\r\n--' + boundary + '\r\nContent-Disposition: form-data; name="file"; filename="' + fileName +
-'"\r\nContent-Type: image/png\r\n\r\n';
+'"\r\nContent-Type: ' + blob.getContentType() + '\r\n\r\n';
 var tail = '\r\n--' + boundary + '--\r\n';
 var bytes = Utilities.newBlob(head).getBytes()
 .concat(blob.getBytes())
@@ -157,7 +157,26 @@ if (!parts.length) parts.push(t.replace(/[／/・\s]/g,'').slice(0,12) || '撮�
 return parts.join('・');
 }
 
-// 申込書送信時に呼ぶ。data: フォームpayload、previewBlob: 申込書PNG Blob
+// Drive・Box共通。フォームはMIME情報なしのBase64を送るため、実データで判定する。
+function applicationJpeg_(blob){
+  function isJpeg(bytes){
+    var n = bytes.length;
+    return n >= 5 && (bytes[0] & 255) === 255 && (bytes[1] & 255) === 216 &&
+      (bytes[2] & 255) === 255 && (bytes[n-2] & 255) === 255 && (bytes[n-1] & 255) === 217;
+  }
+  var bytes = blob.getBytes();
+  if (!isJpeg(bytes)) {
+    var png = [137, 80, 78, 71, 13, 10, 26, 10];
+    if (!png.every(function(b, i){ return (bytes[i] & 255) === b; })) {
+      throw new Error('申込書画像の形式が不正です');
+    }
+    blob = blob.setContentType('image/png').getAs('image/jpeg');
+    if (!isJpeg(blob.getBytes())) throw new Error('申込書のJPEG変換に失敗しました');
+  }
+  return blob.setContentType('image/jpeg');
+}
+
+// 申込書送信時に呼ぶ。data: フォームpayload、previewBlob: 申込書画像 Blob
 // 戻り値: {folderId, fileId, folderName}
 function boxSaveApplication_(data, previewBlob){
 var fmt = BOX_STORE_FORMATS[data.store];
@@ -180,7 +199,7 @@ var custId = boxEnsureFolder_(token, parentId, folderName);
 fmt.sub.forEach(function(s){ boxEnsureFolder_(token, custId, s);});
 var fileId = '';
 if (previewBlob) {
-fileId = boxUpload_(token, custId, '申込書_' + (data.surname || '') + '.png', previewBlob);
+fileId = boxUpload_(token, custId, '申込書_' + (data.surname || '') + '.jpg', applicationJpeg_(previewBlob));
 }
 return {folderId:custId, fileId:fileId, folderName:folderName};
 }
@@ -191,8 +210,8 @@ function boxSaveFromSubmit_(data){
     if (!data || !BOX_STORE_FORMATS[data.store]) return;
     var blob = null;
     if (data.previewImage) {
-      var b64 = String(data.previewImage).replace(/^data:image\/png;base64,/, '');
-      blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/png', '申込書.png');
+      var b64 = String(data.previewImage).replace(/^data:image\/(?:png|jpe?g);base64,/i, '');
+      blob = Utilities.newBlob(Utilities.base64Decode(b64));
     }
     var r = boxSaveApplication_(data, blob);
     boxProps_().setProperty('BOX_LAST_RESULT', new Date().toISOString() + ' OK ' + r.folderName + ' folder=' + r.folderId + ' file=' + r.fileId);
