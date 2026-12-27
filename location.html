@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>位置共有マップ</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
@@ -35,8 +35,22 @@
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000;
     background: rgba(255,255,255,.97); border-radius: 18px 18px 0 0;
     box-shadow: 0 -3px 18px rgba(0,0,0,.22);
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    padding: 4px 12px calc(10px + env(safe-area-inset-bottom));
     max-height: 52vh; overflow-y: auto;
+    transition: transform .28s ease;
+    will-change: transform;
+  }
+  .panel.retracted {
+    transform: translateY(calc(100% - 38px - env(safe-area-inset-bottom)));
+    overflow: hidden;
+  }
+  .panel-handle {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    height: 34px; cursor: pointer; user-select: none; -webkit-user-select: none;
+    font-size: 12px; font-weight: 700; color: #888; touch-action: none;
+  }
+  .panel-handle .grip {
+    width: 44px; height: 5px; border-radius: 999px; background: #cfcfd8; flex: none;
   }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .row + .row { margin-top: 8px; }
@@ -114,8 +128,17 @@
     font-size: 14px; font-weight: 600; box-shadow: 0 2px 12px rgba(0,0,0,.2);
     display: none;
   }
-  .leaflet-popup-content { font-size: 14px; line-height: 1.6; }
-  .leaflet-popup-content .pop-meta { color: #888; font-size: 12px; }
+  .maplibregl-popup-content {
+    font-size: 14px; line-height: 1.6; font-family: inherit;
+    border-radius: 12px; padding: 10px 26px 10px 12px;
+    box-shadow: 0 3px 14px rgba(0,0,0,.25);
+  }
+  .maplibregl-popup-content .pop-meta { color: #888; font-size: 12px; }
+  .maplibregl-popup-close-button { font-size: 18px; padding: 2px 7px; }
+  .maplibregl-ctrl-top-right, .maplibregl-ctrl-top-left {
+    top: calc(54px + env(safe-area-inset-top));
+  }
+  .maplibregl-ctrl-attrib { font-size: 10px; }
 </style>
 </head>
 <body>
@@ -128,7 +151,8 @@
 </div>
 <div id="setup-banner">準備中です。共有サーバーの設定が終わるまで位置共有は使えません。</div>
 
-<div class="panel">
+<div class="panel" id="panel">
+  <div class="panel-handle" id="panel-handle"><span class="grip"></span><span id="panel-handle-label">閉じる</span></div>
   <div class="row" id="join-row">
     <input type="text" id="name-input" placeholder="名前" maxlength="30" autocomplete="off">
     <button id="start-btn" class="primary" type="button">位置共有を開始</button>
@@ -209,7 +233,7 @@
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
 <script>
 (function () {
   'use strict';
@@ -270,17 +294,117 @@
     statusEl.className = isError ? 'error' : '';
   }
 
-  /* ---------- 地図 ---------- */
-  var map = L.map('map', { zoomControl: false }).setView([35.6812, 139.7671], 12);
-  L.control.zoom({ position: 'topright' }).addTo(map);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  }).addTo(map);
-  var trailLayer = L.layerGroup().addTo(map);
-  var memoLayer = L.layerGroup().addTo(map);
-  var peopleLayer = L.layerGroup().addTo(map);
+  /* ---------- 地図 (ベクタータイル: MapLibre GL JS + OpenFreeMap) ---------- */
+  var map = new maplibregl.Map({
+    container: 'map',
+    style: 'https://tiles.openfreemap.org/styles/liberty',
+    center: [139.7671, 35.6812],
+    zoom: 11,
+    attributionControl: false,
+    dragRotate: false,
+    pitchWithRotate: false,
+    touchPitch: false
+  });
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  map.addControl(new maplibregl.AttributionControl({
+    compact: true,
+    customAttribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | <a href="https://openfreemap.org">OpenFreeMap</a>'
+  }), 'top-left');
+  var mapLoaded = false;
+  var htmlMarkers = [];   // 現在地ピン・メモピン (HTMLマーカー)
   var didInitialFit = false;
+
+  function emptyGeoJson() {
+    return { type: 'FeatureCollection', features: [] };
+  }
+
+  map.on('load', function () {
+    mapLoaded = true;
+    map.addSource('accuracy', { type: 'geojson', data: emptyGeoJson() });
+    map.addSource('trail-lines', { type: 'geojson', data: emptyGeoJson() });
+    map.addSource('trail-points', { type: 'geojson', data: emptyGeoJson() });
+    map.addLayer({
+      id: 'accuracy-fill', type: 'fill', source: 'accuracy',
+      paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.12 }
+    });
+    map.addLayer({
+      id: 'accuracy-line', type: 'line', source: 'accuracy',
+      paint: { 'line-color': ['get', 'color'], 'line-width': 1, 'line-opacity': 0.6 }
+    });
+    map.addLayer({
+      id: 'trail-lines', type: 'line', source: 'trail-lines',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': ['get', 'color'], 'line-width': 4, 'line-opacity': 0.75
+      }
+    });
+    map.addLayer({
+      id: 'trail-points', type: 'circle', source: 'trail-points',
+      paint: {
+        'circle-radius': ['get', 'radius'],
+        'circle-color': ['get', 'color'],
+        'circle-opacity': ['get', 'opacity'],
+        'circle-stroke-color': '#fff',
+        'circle-stroke-width': 2,
+        'circle-stroke-opacity': 1
+      }
+    });
+    map.on('click', 'trail-points', function (e) {
+      var f = e.features && e.features[0];
+      if (!f) return;
+      new maplibregl.Popup({ offset: 10 })
+        .setLngLat(f.geometry.coordinates)
+        .setHTML(
+          '<b>' + escapeHtml(f.properties.name) + '</b><br>' +
+          fmtTime(Number(f.properties.ts)) + '（' + fmtAgo(Number(f.properties.ts)) + '）'
+        )
+        .addTo(map);
+    });
+    map.on('mouseenter', 'trail-points', function () {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+    map.on('mouseleave', 'trail-points', function () {
+      map.getCanvas().style.cursor = '';
+    });
+    render();   // ロード前に届いていた状態を描画
+  });
+
+  /* ---------- 下パネルの引っ込み ---------- */
+  var panelEl = document.getElementById('panel');
+  var panelHandleLabel = document.getElementById('panel-handle-label');
+  function setPanelRetracted(retracted) {
+    panelEl.classList.toggle('retracted', retracted);
+    panelHandleLabel.textContent = retracted ? '開く' : '閉じる';
+  }
+  function isPanelRetracted() {
+    return panelEl.classList.contains('retracted');
+  }
+  // 地図を触ったら下パネルが引っ込む
+  var mapEl = document.getElementById('map');
+  ['touchstart', 'mousedown', 'wheel'].forEach(function (type) {
+    mapEl.addEventListener(type, function () {
+      if (!isPanelRetracted()) setPanelRetracted(true);
+    }, { passive: true });
+  });
+  // ハンドルのタップで開閉、上下スワイプでも開閉
+  var handleEl = document.getElementById('panel-handle');
+  var handleStartY = null;
+  var handleSwiped = false;
+  handleEl.addEventListener('touchstart', function (e) {
+    handleStartY = e.touches[0].clientY;
+    handleSwiped = false;
+  }, { passive: true });
+  handleEl.addEventListener('touchmove', function (e) {
+    if (handleStartY === null) return;
+    var dy = e.touches[0].clientY - handleStartY;
+    if (dy > 24) { setPanelRetracted(true); handleSwiped = true; }
+    if (dy < -24) { setPanelRetracted(false); handleSwiped = true; }
+  }, { passive: true });
+  handleEl.addEventListener('click', function () {
+    if (handleSwiped) { handleSwiped = false; return; }
+    setPanelRetracted(!isPanelRetracted());
+  });
 
   function escapeHtml(s) {
     return String(s == null ? '' : s)
@@ -302,10 +426,29 @@
     return Math.floor(h / 24) + '日前';
   }
 
+  // 精度円: 中心からaccuracy(m)半径の円ポリゴン
+  function accuracyPolygon(lat, lng, radiusM) {
+    var coords = [];
+    var dLat = radiusM / 111320;
+    var dLng = radiusM / (111320 * Math.cos(lat * Math.PI / 180));
+    for (var i = 0; i <= 64; i++) {
+      var a = (i / 64) * Math.PI * 2;
+      coords.push([lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)]);
+    }
+    return coords;
+  }
+
   function render() {
-    trailLayer.clearLayers();
-    memoLayer.clearLayers();
-    peopleLayer.clearLayers();
+    renderParticipants();
+    renderMemoList();
+    if (!mapLoaded) return;   // スタイル読み込み後にloadイベントで再描画される
+
+    htmlMarkers.forEach(function (m) { m.remove(); });
+    htmlMarkers = [];
+
+    var lineFeatures = [];
+    var pointFeatures = [];
+    var accuracyFeatures = [];
 
     // 軌跡ライン + 5分ごとの点 (人ごとに色分け)
     var byPerson = {};
@@ -316,66 +459,84 @@
       var pts = byPerson[pid].slice().sort(function (a, b) { return a.ts - b.ts; });
       var color = pts[0].color || '#888';
       if (pts.length > 1) {
-        L.polyline(pts.map(function (t) { return [t.lat, t.lng]; }), {
-          color: color, weight: 4, opacity: 0.75
-        }).addTo(trailLayer);
+        lineFeatures.push({
+          type: 'Feature',
+          properties: { color: color },
+          geometry: {
+            type: 'LineString',
+            coordinates: pts.map(function (t) { return [t.lng, t.lat]; })
+          }
+        });
       }
       pts.forEach(function (t, i) {
         var isLast = i === pts.length - 1;
-        L.circleMarker([t.lat, t.lng], {
-          radius: isLast ? 6 : 5, color: '#fff', weight: 2,
-          fillColor: t.color || color, fillOpacity: isLast ? 1 : 0.75
-        }).bindPopup(
-          '<b>' + escapeHtml(t.name) + '</b><br>' +
-          fmtTime(t.ts) + '（' + fmtAgo(t.ts) + '）'
-        ).addTo(trailLayer);
+        pointFeatures.push({
+          type: 'Feature',
+          properties: {
+            color: t.color || color,
+            radius: isLast ? 6 : 5,
+            opacity: isLast ? 1 : 0.75,
+            name: t.name,
+            ts: t.ts
+          },
+          geometry: { type: 'Point', coordinates: [t.lng, t.lat] }
+        });
       });
     });
 
     // メモピン
     state.memos.forEach(function (m) {
-      var icon = L.divIcon({
-        className: '',
-        html: '<div class="pin-wrap"><div class="memo-pin" style="background:' +
-          escapeHtml(m.color) + '">M</div></div>',
-        iconSize: [0, 0]
-      });
-      L.marker([m.lat, m.lng], { icon: icon })
-        .bindPopup(
+      var el = document.createElement('div');
+      el.className = 'pin-wrap';
+      el.innerHTML = '<div class="memo-pin" style="background:' +
+        escapeHtml(m.color) + '">M</div>';
+      var marker = new maplibregl.Marker({ element: el })
+        .setLngLat([m.lng, m.lat])
+        .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(
           '<b>' + escapeHtml(m.name) + '</b> <span class="pop-meta">' +
           fmtTime(m.createdAt) + '（' + fmtAgo(m.createdAt) + '）</span><br>' +
           escapeHtml(m.text).replace(/\n/g, '<br>')
-        )
-        .addTo(memoLayer);
+        ))
+        .addTo(map);
+      htmlMarkers.push(marker);
     });
 
     // 現在地ピン + 精度円
     state.participants.forEach(function (p) {
       if (p.accuracy > 0) {
-        L.circle([p.lat, p.lng], {
-          radius: p.accuracy, color: p.color, weight: 1,
-          fillColor: p.color, fillOpacity: 0.12
-        }).addTo(peopleLayer);
+        accuracyFeatures.push({
+          type: 'Feature',
+          properties: { color: p.color },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [accuracyPolygon(p.lat, p.lng, p.accuracy)]
+          }
+        });
       }
-      var icon = L.divIcon({
-        className: '',
-        html: '<div class="pin-wrap">' +
-          '<div class="pin-label" style="color:' + escapeHtml(p.color) + '">' +
-          escapeHtml(p.name) + (p.sharing ? '' : '（停止中）') + '</div>' +
-          '<div class="pin" style="background:' + escapeHtml(p.color) + '"></div></div>',
-        iconSize: [0, 0]
-      });
-      L.marker([p.lat, p.lng], { icon: icon, opacity: p.sharing ? 1 : 0.55 })
-        .bindPopup(
+      var el = document.createElement('div');
+      el.className = 'pin-wrap';
+      el.style.opacity = p.sharing ? '1' : '0.55';
+      el.innerHTML =
+        '<div class="pin-label" style="color:' + escapeHtml(p.color) + '">' +
+        escapeHtml(p.name) + (p.sharing ? '' : '（停止中）') + '</div>' +
+        '<div class="pin" style="background:' + escapeHtml(p.color) + '"></div>';
+      var marker = new maplibregl.Marker({ element: el })
+        .setLngLat([p.lng, p.lat])
+        .setPopup(new maplibregl.Popup({ offset: [0, -34] }).setHTML(
           '<b>' + escapeHtml(p.name) + '</b><br>' +
           (p.sharing ? '共有中' : '停止中') + '・最終更新 ' +
           fmtTime(p.updatedAt) + '（' + fmtAgo(p.updatedAt) + '）'
-        )
-        .addTo(peopleLayer);
+        ))
+        .addTo(map);
+      htmlMarkers.push(marker);
     });
 
-    renderParticipants();
-    renderMemoList();
+    map.getSource('trail-lines').setData(
+      { type: 'FeatureCollection', features: lineFeatures });
+    map.getSource('trail-points').setData(
+      { type: 'FeatureCollection', features: pointFeatures });
+    map.getSource('accuracy').setData(
+      { type: 'FeatureCollection', features: accuracyFeatures });
 
     if (!didInitialFit && state.participants.length) {
       didInitialFit = true;
@@ -415,7 +576,7 @@
         '（' + fmtAgo(m.createdAt) + '）' +
         (m.participantId === myId ? '・タップで移動／長押しで編集' : '') + '</div></span>';
       btn.addEventListener('click', function () {
-        map.setView([m.lat, m.lng], Math.max(map.getZoom(), 16));
+        map.flyTo({ center: [m.lng, m.lat], zoom: Math.max(map.getZoom(), 16), essential: true });
       });
       if (m.participantId === myId) {
         var timer = null;
@@ -434,15 +595,20 @@
   }
 
   function fitAll() {
-    var pts = [];
-    state.participants.forEach(function (p) { pts.push([p.lat, p.lng]); });
-    state.trail.forEach(function (t) { pts.push([t.lat, t.lng]); });
-    state.memos.forEach(function (m) { pts.push([m.lat, m.lng]); });
-    if (!pts.length) {
+    var bounds = new maplibregl.LngLatBounds();
+    var count = 0;
+    state.participants.forEach(function (p) { bounds.extend([p.lng, p.lat]); count++; });
+    state.trail.forEach(function (t) { bounds.extend([t.lng, t.lat]); count++; });
+    state.memos.forEach(function (m) { bounds.extend([m.lng, m.lat]); count++; });
+    if (!count) {
       setStatus('表示できる位置がまだありません。', false);
       return;
     }
-    map.fitBounds(L.latLngBounds(pts).pad(0.15));
+    if (!mapLoaded) return;
+    map.fitBounds(bounds, {
+      padding: { top: 90, bottom: 140, left: 70, right: 70 },
+      maxZoom: 16
+    });
   }
 
   /* ---------- API ---------- */
@@ -510,7 +676,7 @@
     };
     if (!didInitialFit) {
       didInitialFit = true;
-      map.setView([lastPos.lat, lastPos.lng], 16);
+      map.flyTo({ center: [lastPos.lng, lastPos.lat], zoom: 16, essential: true });
     }
     sendPosition(false);
   }
@@ -735,7 +901,7 @@
   $('fit-btn').addEventListener('click', fitAll);
   $('me-btn').addEventListener('click', function () {
     if (lastPos) {
-      map.setView([lastPos.lat, lastPos.lng], Math.max(map.getZoom(), 16));
+      map.flyTo({ center: [lastPos.lng, lastPos.lat], zoom: Math.max(map.getZoom(), 16), essential: true });
     } else {
       setStatus('まだ自分の位置を取得できていません。共有を開始してください。', true);
     }
