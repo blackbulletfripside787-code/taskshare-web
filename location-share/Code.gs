@@ -31,11 +31,11 @@ var SHEETS = {
 
 /* ---------- エントリポイント ---------- */
 
-function doGet() {
+function handleGet() {
   return jsonOut({ ok: true, service: 'location-share', time: Date.now() });
 }
 
-function doPost(e) {
+function handlePost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
