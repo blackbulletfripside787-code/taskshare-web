@@ -157,6 +157,16 @@ if (!parts.length) parts.push(t.replace(/[／/・\s]/g,'').slice(0,12) || '撮�
 return parts.join('・');
 }
 
+// 最終送信では画像必須。手動のフォルダ作成テストとは分ける。
+function applicationPreviewBlob_(image){
+  var b64 = String(image || '').trim().replace(/^data:image\/(?:png|jpe?g);base64,/i, '').replace(/\s/g, '');
+  if (!b64) throw new Error('申込書画像がありません');
+  var bytes = Utilities.base64Decode(b64);
+  // 1240×1754 の申込書に対し、1px のテスト画像などを除外する。
+  if (bytes.length < 1024) throw new Error('申込書画像が小さすぎます');
+  return Utilities.newBlob(bytes);
+}
+
 // Drive・Box共通。フォームはMIME情報なしのBase64を送るため、実データで判定する。
 function applicationJpeg_(blob){
   function isJpeg(bytes){
@@ -170,7 +180,7 @@ function applicationJpeg_(blob){
     if (!png.every(function(b, i){ return (bytes[i] & 255) === b; })) {
       throw new Error('申込書画像の形式が不正です');
     }
-    blob = blob.setContentType('image/png').getAs('image/jpeg');
+    blob = blob.setName('preview.png').setContentType('image/png').getAs('image/jpeg');
     if (!isJpeg(blob.getBytes())) throw new Error('申込書のJPEG変換に失敗しました');
   }
   return blob.setContentType('image/jpeg');
@@ -208,15 +218,16 @@ return {folderId:custId, fileId:fileId, folderName:folderName};
 function boxSaveFromSubmit_(data){
   try {
     if (!data || !BOX_STORE_FORMATS[data.store]) return;
-    var blob = null;
-    if (data.previewImage) {
-      var b64 = String(data.previewImage).replace(/^data:image\/(?:png|jpe?g);base64,/i, '');
-      blob = Utilities.newBlob(Utilities.base64Decode(b64));
-    }
+    var stage = 'previewImage';
+    var blob = applicationPreviewBlob_(data.previewImage);
+    stage = 'save';
     var r = boxSaveApplication_(data, blob);
-    boxProps_().setProperty('BOX_LAST_RESULT', new Date().toISOString() + ' OK ' + r.folderName + ' folder=' + r.folderId + ' file=' + r.fileId);
+    if (!r.fileId) throw new Error('申込書ファイルIDがありません');
+    boxProps_().setProperty('BOX_LAST_RESULT', new Date().toISOString() + ' OK file=' + r.fileId);
   } catch (err) {
-    boxProps_().setProperty('BOX_LAST_RESULT', new Date().toISOString() + ' ERROR ' + String(err));
+    var message = new Date().toISOString() + ' ERROR ' + stage + ' ' + err.name;
+    console.error('BOX_LAST_RESULT ' + message);
+    boxProps_().setProperty('BOX_LAST_RESULT', message);
   }
 }
 

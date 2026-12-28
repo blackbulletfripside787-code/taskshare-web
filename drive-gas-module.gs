@@ -42,8 +42,10 @@ function driveSaveApplication_(data, previewBlob){
     var fileName = '申込書_' + (data.surname || '') + '.jpg';
     var jpg = applicationJpeg_(previewBlob).setName(fileName);
     var existing = cust.getFilesByName(fileName);
-    while (existing.hasNext()) existing.next().setTrashed(true);
+    var previous = [];
+    while (existing.hasNext()) previous.push(existing.next());
     fileId = cust.createFile(jpg).getId();
+    if (fileId) previous.forEach(function(file){ file.setTrashed(true); });
   }
   return {folderId:cust.getId(), fileId:fileId, folderName:folderName, folderUrl:cust.getUrl()};
 }
@@ -53,15 +55,16 @@ function driveSaveFromSubmit_(data){
   var p = PropertiesService.getScriptProperties();
   try {
     if (!data || !BOX_STORE_FORMATS[data.store]) return;
-    var blob = null;
-    if (data.previewImage) {
-      var b64 = String(data.previewImage).replace(/^data:image\/(?:png|jpe?g);base64,/i, '');
-      blob = Utilities.newBlob(Utilities.base64Decode(b64));
-    }
+    var stage = 'previewImage';
+    var blob = applicationPreviewBlob_(data.previewImage);
+    stage = 'save';
     var r = driveSaveApplication_(data, blob);
-    p.setProperty('DRIVE_LAST_RESULT', new Date().toISOString() + ' OK ' + r.folderName + ' ' + r.folderUrl);
+    if (!r.fileId) throw new Error('申込書ファイルIDがありません');
+    p.setProperty('DRIVE_LAST_RESULT', new Date().toISOString() + ' OK file=' + r.fileId);
   } catch (err) {
-    p.setProperty('DRIVE_LAST_RESULT', new Date().toISOString() + ' ERROR ' + String(err));
+    var message = new Date().toISOString() + ' ERROR ' + stage + ' ' + err.name;
+    console.error('DRIVE_LAST_RESULT ' + message);
+    p.setProperty('DRIVE_LAST_RESULT', message);
   }
 }
 
