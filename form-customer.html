@@ -3427,16 +3427,17 @@ function sheetShootType(){
       return /HB|ハーフ/.test(plan)?tierName("HB",[30,50,100]):tierName("BD",[30,50,100]);
     if(t==="入園・卒業")return /卒業/.test(plan)?"卒業":"入学";
     if(t==="ハーフ成人式")return "ハーフ成人";
-    if(t==="成人式")return /袴|男子|男性/.test(plan)?"男子成人":"振袖撮影";
+    if(t==="成人式")return female?"振袖撮影":"男子成人";
     if(t==="イベント"||t==="その他")return "その他";
     return t; /* 無い場合はそのままの項目で打ち込む */
   });
   return mapped.join("、")||shootTypesLabel();
 }
 var SHEET_REFERRAL_MAP={"ホームページ":"ホームページ","Instagram":"インスタグラム",
- "ご紹介":"紹介","通りがかり":"通りがかり","三つ折りパンフ":"チラシ","リピーター":"リピーター"};
+ "ご紹介":"紹介","通りがかり":"通りがかり","三つ折りパンフ":"三つ折りパンフ","リピーター":"リピーター"};
 function sheetReferral(){
   if(data.visitType==="リピーター")return "リピーター";
+  if(data.referral==="その他")return data.referralOther.trim()||"その他";
   return SHEET_REFERRAL_MAP[data.referral]||referralLabel();
 }
 function shootTypesLabel(){
