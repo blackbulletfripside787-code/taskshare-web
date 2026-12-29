@@ -8280,6 +8280,26 @@ function renderParty(){
   var mnl=$("mamaNameLabel");
   if(mnl)mnl.innerHTML=(single?"名前":"名前（ママ）")+'<span class="badge req" style="margin-left:6px">必須</span>';
 }
+/* 改行（Enter）で次の項目へ移動する。備考などの複数行欄では改行のまま */
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;
+  var t=e.target;
+  if(!t||t.tagName!=="INPUT")return;
+  if(["checkbox","radio","file","submit","button"].indexOf(t.type)>=0)return;
+  e.preventDefault();
+  var els=Array.prototype.slice.call(document.querySelectorAll(
+    "input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea"));
+  els=els.filter(function(el){
+    return !el.disabled&&el.offsetParent!==null;
+  });
+  var i=els.indexOf(t);
+  if(i>=0&&i+1<els.length){
+    var next=els[i+1];
+    next.focus();
+    if(next.select)try{next.select();}catch(_){}
+    next.scrollIntoView({block:"center",behavior:"smooth"});
+  }else if(t.blur)t.blur();
+});
 function init(){
   /* ?id=付きで開いた場合はサーバー下書きが正。この端末の下書きは復元しない。
      お客様用ページでも下書き表示を出さないため、この端末の下書きは復元しない。 */
