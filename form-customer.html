@@ -1483,6 +1483,9 @@
       <p id="modeBannerText"></p>
     </div>
 
+    <button type="button" class="hidden" id="requiredBypassBtn"
+      style="width:100%;margin:10px 0;padding:12px;border-radius:11px;border:none;background:var(--surface-alt);color:var(--text);font-weight:800;cursor:pointer"></button>
+
     <div class="draft-banner hidden" id="draftBanner" role="status">
       <p class="t maru">前回の入力内容を復元しました</p>
       <p id="draftBannerText"></p>
@@ -2926,7 +2929,7 @@ function mergeBuildingIntoAddress(d){
 function emptyChild(){return{furigana:"",name:"",gender:"",birthDate:""};}
 function emptyForm(){return{
   shootDate:todayLocal(),shootTime:"",staffName:"",staffMemo:"",receptionCode:"",
-  receptionCodeIssuedAt:"",receptionCodeUnlockedAt:"",customerOpenAt:"",store:"",storeOther:"",
+  receptionCodeIssuedAt:"",receptionCodeUnlockedAt:"",customerOpenAt:"",requiredBypass:"",store:"",storeOther:"",
   customerFurigana:"",surnameFurigana:"",guardian1Furigana:"",guardian2Furigana:"",customerSurname:"",
   guardian1GivenName:"",guardian2GivenName:"",
   shootTypes:[],shichigosanAges:[],maternityDue:"",shootOther:"",
@@ -3910,6 +3913,8 @@ function scrollToFirstError(){
    opts.signOnly … 最後の重要事項・サイン画面の「サイン完了」時 */
 function validateStep(target,opts){
   opts=opts||{};
+  /* スタッフが必須解除した件は、空欄のまま進める */
+  if(data.requiredBypass==="1"){setErrors({});return true;}
   var errors={};
   if(target===0){
     if(!data.store)errors.store="撮影店舗を選んでください";
@@ -5275,7 +5280,7 @@ var CUSTOMER_OWNED_FIELDS={customerFurigana:1,surnameFurigana:1,guardian1Furigan
   shootTypes:1,shichigosanAges:1,maternityDue:1,shootOther:1,postalCode:1,
   prefecture:1,address:1,building:1,landline:1,mobile:1,visitType:1,
   repeaterShootCategory:1,referral:1,referralOther:1,photoUse:1,postcard:1,
-  children:1,customerRemarks:1,agreed:1,signature:1};
+  children:1,customerRemarks:1,agreed:1,signature:1,customerOpenAt:1};
 var SHARED_FIELDS={store:1,storeOther:1};
 var serverAutosaveTimer=null;
 var serverAutosaveRetryTimer=null;
@@ -5658,6 +5663,14 @@ function setFlowError(msg){
 }
 function updateModeBanner(){
   var banner=$("modeBanner"); if(!banner)return;
+  var rb=$("requiredBypassBtn");
+  if(rb){
+    var showRb=isStaffMode&&!isCustomerMode;
+    rb.classList.toggle("hidden",!showRb);
+    rb.textContent=data.requiredBypass==="1"
+      ?"必須項目：解除中（タップで必須に戻す）"
+      :"必須項目を解除して進める（お客様が入力できない時）";
+  }
   /* 最後の重要事項・サイン画面では、入力済みの案内バナーは出さない */
   if(isCustomerMode&&customerSignPhase){banner.classList.add("hidden");return;}
   if(!draftId){
@@ -7548,6 +7561,13 @@ function initDraftFlow(){
   });
   $("codeGateSubmit").addEventListener("click",submitReceptionCode);
   $("codeGateNew").addEventListener("click",startNewCustomerInput);
+  var rbBtn=$("requiredBypassBtn");
+  if(rbBtn)rbBtn.addEventListener("click",function(){
+    data.requiredBypass=data.requiredBypass==="1"?"":"1";
+    setErrors({});
+    updateModeBanner();
+    scheduleServerAutosave(0);
+  });
   $("loadingCodeBtn").addEventListener("click",backToCodeGate);
   /* お待ちください画面の「確認しました」：最後に重要事項のチェックと
      サインだけの画面を出す */
