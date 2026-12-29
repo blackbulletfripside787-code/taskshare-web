@@ -2926,7 +2926,7 @@ function mergeBuildingIntoAddress(d){
 function emptyChild(){return{furigana:"",name:"",gender:"",birthDate:""};}
 function emptyForm(){return{
   shootDate:todayLocal(),shootTime:"",staffName:"",staffMemo:"",receptionCode:"",
-  receptionCodeIssuedAt:"",receptionCodeUnlockedAt:"",store:"",storeOther:"",
+  receptionCodeIssuedAt:"",receptionCodeUnlockedAt:"",customerOpenAt:"",store:"",storeOther:"",
   customerFurigana:"",surnameFurigana:"",guardian1Furigana:"",guardian2Furigana:"",customerSurname:"",
   guardian1GivenName:"",guardian2GivenName:"",
   shootTypes:[],shichigosanAges:[],maternityDue:"",shootOther:"",
@@ -5589,6 +5589,7 @@ function runServerAutosave(){
   var list=$("draftListDialog");
   if(list&&!list.classList.contains("hidden")){scheduleServerAutosave(2000);return;}
   if(draftId&&JSON.stringify(data)===lastServerSnapshot)return;
+  if(isCustomerMode)data.customerOpenAt=String(Date.now());
   var dataRef=data,wasNew=!draftId;
   var desired=draftStatus==="お客様入力済み"?"お客様入力済み":"お客様入力待ち";
   serverAutosaveInFlight=true;
@@ -5623,6 +5624,10 @@ function runServerAutosave(){
   });
 }
 function initServerAutosave(){
+  /* お客様が開いている間は定期保存して、スタッフ側に「入力中」と出す */
+  setInterval(function(){
+    if(isCustomerMode&&!draftSubmitted)scheduleServerAutosave(0);
+  },20000);
   ["input","change","click","pointerup"].forEach(function(ev){
     document.addEventListener(ev,function(e){
       var t=e.target;
@@ -6595,6 +6600,12 @@ function fetchDraftList(target,opts){
           /* 未保存のメモ入力がある場合は、入力途中の内容を上書きしない */
           if(!memoTouched)memoInput.value=currentMemo;
           detailState="loaded";
+          /* お客様が今開いている（直近45秒以内に保存）件は「入力中」と出す */
+          var openAt=Number(detail.customerOpenAt||0);
+          if(status!=="確定済み"&&status!=="お客様入力済み"&&openAt&&Date.now()-openAt<45000){
+            var sb=div.querySelector(".status-badge");
+            if(sb){sb.textContent="お客様入力中";sb.className="status-badge done-customer";}
+          }
           renderTitle();
           refreshDraftFilters();
         }).catch(function(err){
