@@ -3374,6 +3374,72 @@ function referralLabel(){
   if(data.referral==="その他")return data.referralOther.trim()?"その他（"+data.referralOther.trim()+"）":"その他";
   return data.referral;
 }
+/* ---------- スプレッドシート適合表 ----------
+   売り上げスプレッドシートのプルダウン正式名称に変換して入れる。
+   性別までチェックし、数字はカット数。撮影項目に無いものはプラン名を
+   チェックし、プラン名が正しい。どちらにも無ければそのままの項目で入れる */
+var SHEET_SHOOT_ITEMS=["七五三(3女)","七五三(3男)","七五三(5)","七五三(5女)","七五三(7)","七五三(7男)",
+ "お宮参り50","お宮参り100","HB30","HB50","HB100","BD30","BD50","BD100","入学","卒業","ハーフ成人",
+ "男子成人","振袖撮影","マタニティ","無料マタニティ","ニューボーン","証明写真","ロケ撮","2人同時","3人同時",
+ "家族写真30","家族写真50","節句","プロフィール","パスポ履歴書","その他","てでぃべあ","フェアリー",
+ "バースタイム","イースター","桃の節句","端午の節句","節分","クリスマス","しゃぼんだま","見学会","ハロウィン"];
+function planLabelsText(){
+  return data.priceItems.map(function(i){return i.label||"";}).join(" ");
+}
+function cutCountFromPlan(){
+  var m=planLabelsText().match(/(\d+)\s*カット/);
+  return m?parseInt(m[1],10):0;
+}
+function tierName(base,tiers){
+  var cuts=cutCountFromPlan();
+  if(!cuts)return base+tiers[0];
+  var chosen=tiers[0];
+  tiers.forEach(function(t){if(cuts>=t)chosen=t;});
+  return base+chosen;
+}
+function firstChildGender(){
+  for(var i=0;i<data.children.length;i++)
+    if(data.children[i].gender)return data.children[i].gender;
+  return "";
+}
+function sheetShootType(){
+  var plan=planLabelsText();
+  /* プラン名にプルダウン項目そのものが入っていればそれが正しい */
+  var exact=SHEET_SHOOT_ITEMS.filter(function(n){return plan.indexOf(n)>=0;})
+    .sort(function(a,b){return b.length-a.length;})[0];
+  if(exact)return exact;
+  var gender=firstChildGender();
+  var female=gender.indexOf("女")>=0;
+  var mapped=data.shootTypes.map(function(t){
+    if(t==="七五三"){
+      var age=(data.shichigosanAges[0]||"").replace("歳","");
+      if(age==="3")return female?"七五三(3女)":"七五三(3男)";
+      if(age==="5")return female?"七五三(5女)":"七五三(5)";
+      if(age==="7")return female?"七五三(7)":"七五三(7男)";
+      return "七五三(5)";
+    }
+    if(t==="マタニティ")return /無料/.test(plan)?"無料マタニティ":"マタニティ";
+    if(t==="家族写真")return tierName("家族写真",[30,50]);
+    if(t==="お宮参り")return tierName("お宮参り",[50,100]);
+    if(t==="初節句")return "節句";
+    if(t==="100日記念")return "お宮参り100";
+    if(t==="ベビーフォト")return /ニューボーン/.test(plan)?"ニューボーン":t;
+    if(t==="バースデー")
+      return /HB|ハーフ/.test(plan)?tierName("HB",[30,50,100]):tierName("BD",[30,50,100]);
+    if(t==="入園・卒業")return /卒業/.test(plan)?"卒業":"入学";
+    if(t==="ハーフ成人式")return "ハーフ成人";
+    if(t==="成人式")return /袴|男子|男性/.test(plan)?"男子成人":"振袖撮影";
+    if(t==="イベント"||t==="その他")return "その他";
+    return t; /* 無い場合はそのままの項目で打ち込む */
+  });
+  return mapped.join("、")||shootTypesLabel();
+}
+var SHEET_REFERRAL_MAP={"ホームページ":"ホームページ","Instagram":"インスタグラム",
+ "ご紹介":"紹介","通りがかり":"通りがかり","三つ折りパンフ":"チラシ","リピーター":"リピーター"};
+function sheetReferral(){
+  if(data.visitType==="リピーター")return "リピーター";
+  return SHEET_REFERRAL_MAP[data.referral]||referralLabel();
+}
 function shootTypesLabel(){
   return data.shootTypes.map(function(t){
     if(t==="七五三"&&data.shichigosanAges.length)return "七五三（"+data.shichigosanAges.join("・")+"）";
@@ -7650,13 +7716,14 @@ function buildPayload(){
     postal:formatPostalCode(data.postalCode),
     address:address,
     phone:phones.join(" / "),
-    shootType:shootTypesLabel(),
+    shootType:sheetShootType(),
+    shootTypeLabel:shootTypesLabel(),
     maternityDue:data.shootTypes.indexOf("マタニティ")>=0?data.maternityDue:"",
     visitType:data.visitType,
     repeaterShootCategory:data.visitType==="リピーター"?data.repeaterShootCategory:"",
     repeaterCategory:data.visitType==="リピーター"?data.repeaterShootCategory:"",
     shootCategory:data.visitType==="リピーター"?data.repeaterShootCategory:"",
-    trigger:referralLabel(),
+    trigger:sheetReferral(),
     photoUse:data.photoUse,
     postcard:data.postcard,
     children:data.children
