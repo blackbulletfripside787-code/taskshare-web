@@ -1335,6 +1335,43 @@
     .input:focus{border-color:var(--accent)}
   }
 </style>
+<style>
+#picHeader,#picNav,#picCopy{display:none}
+.picFlow{--bg:#f6f6fa;--accent:#7655d9;--surface:#fff;--on-accent:white}
+.picFlow body,.picFlow #formView :is(input,button,select,textarea,.maru,.brand){font-family:system-ui,sans-serif}
+.picFlow body{background:var(--bg);color:#282735}
+.picFlow #formView{max-width:620px;margin:auto;min-height:calc(100dvh - 25px);display:flex;flex-direction:column}
+.picFlow #formView.hidden,.picFlow #formView :is(.picOff,#topNav,#stepTabs,#step0Intro,#customerCompleteBtnTop,#customerCompleteNoteTop,#headerLead){display:none!important}
+.picFlow #formView header{display:flex;align-items:center;justify-content:space-between;padding:8px 0;margin-bottom:10px}
+.picFlow #formView header :is(h1,.brand){font-size:15px;margin:0;letter-spacing:0;font-weight:700}
+.picFlow #picHeader{display:block;margin:6px 0 14px}
+.picFlow #picHeader>div,.picFlow #picNav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#picCount,#picCopy{color:#6742c3;font-weight:700}
+#picStore{font-size:13px;overflow-wrap:anywhere}
+#picTitle{font-size:20px;outline:none;margin:0}
+#picProgress button{flex:1;padding:0;border:0;height:44px;background:none;cursor:pointer}
+#picProgress button:after{content:"";display:block;height:5px;border-radius:6px;background:#dfdfe9}
+#picProgress .lit:after{background:#7655d9}
+.picFlow #formView .card{border:0;border-radius:12px;padding:15px;box-shadow:0 4px 14px #26203e09}
+.picFlow #step0>section>h2{display:none}
+.picFlow #formView .input{border:0;border-radius:11px;background:#f4f4f8;min-height:46px;font-size:16px}
+.picFlow #formView .input:focus{outline:2px solid #7655d9}
+.picFlow #formView .input.err{outline:2px solid var(--danger)}
+.picFlow #formView .chip{background:#f1f1f6;border:0;border-radius:11px;color:#363447;min-height:44px;padding:9px 12px}
+.picFlow #formView .chip[aria-pressed=true]{background:#ede7ff;color:#5d38bb;font-weight:700}
+.picFlow #formView .chip[aria-pressed=true]:before{content:"✓ "}
+.picFlow .guardian-row>*{min-width:0}
+.picFlow #picCopy{display:inline-block;background:none;border:0;min-height:44px;margin-left:12px;font-size:13px;cursor:pointer}
+.picFlow #bottomNav{margin:auto 0 0;padding:12px 0 calc(10px + env(safe-area-inset-bottom));background:#f6f6faf7;border:none;box-shadow:none;z-index:12}
+#picNav button{min-height:50px;padding:10px 14px;border:none;border-radius:11px;font-weight:700;font-size:15px;cursor:pointer}
+#picBack{background:#eaeaf2;color:#363447}
+#picForward{flex:1;background:#7050cf;color:white}
+#picNav button:disabled{opacity:.6}
+.picFlow #formView :is(input,select,textarea,.error){scroll-margin-bottom:105px}
+.picFlow #notice{pointer-events:none;top:auto;bottom:calc(82px + env(safe-area-inset-bottom))}
+.picFlow .badge{flex-shrink:0;white-space:nowrap}
+.picFlow #formView .field-label{flex-wrap:wrap}
+</style>
 </head>
 <body>
 <main>
@@ -1501,6 +1538,9 @@
     </nav>
     <p class="draft-status hidden" id="draftStatus" role="status"></p>
 
+    <div id="picHeader"><div><b id="picCount"></b><span id="picStore"></span></div>
+    <div id="picProgress" role="group" aria-label="入力ステップ"></div>
+    <h2 id="picTitle" tabindex="-1" aria-live="polite"></h2></div>
     <!-- STEP 0 -->
     <div id="step0">
       <p class="intro" id="step0Intro">保護者様のお名前とご連絡先をお願いします。</p>
@@ -1539,7 +1579,7 @@
               </div>
             </div>
             <div id="papaBlock">
-              <div class="sub-label">パパ</div>
+              <div class="sub-label">パパ<button type="button" id="picCopy">ママと同じ苗字を使う</button></div>
               <div class="guardian-row">
                 <div><div class="sub-label">苗字<span class="badge req" style="margin-left:6px">必須</span></div>
                 <input class="input big" id="papaSurname" aria-label="パパの苗字" placeholder="例：架空" /></div>
@@ -1804,6 +1844,7 @@
     </div>
 
     <nav class="bottom" id="bottomNav">
+      <div id="picNav"><button type="button" id="picBack">戻る</button><button type="button" id="picForward"></button></div>
       <!-- 入力ステップのタブは下部に固定する。ステップ間の移動はこのタブで行う -->
       <ol class="steps" aria-label="入力ステップ" id="stepTabs"></ol>
       <!-- スタッフ用タブ：下書き一覧はこの下部タブから開く（お客様ビューでは非表示） -->
@@ -3832,7 +3873,67 @@ function renderSummary(el,final){
 }
 
 /* ---------- steps / validation ---------- */
+// Five customer screens share the existing two data/validation steps.
+var picPage=0;
+var picTitles=["撮影内容","保護者のお名前","ご住所・お電話番号","ご来店と写真の使用","お子様の情報"];
+function picPart(key){
+  if(["store","shootTypes","shichigosanAges","maternityDue","shootOther"].includes(key))return 0;
+  if(key==="customerName")return 1;
+  if(["postalCode","prefecture","address","mobile"].includes(key))return 2;
+  return 3;
+}
+function picGo(n){
+  if(serverSaving||customerSignPhase)return;
+  setErrors({});
+  if($("notice").textContent==="赤い表示の項目をご確認ください。")$("notice").classList.add("hidden");
+  picPage=n;
+  goToStep(n===4?1:0);
+  $("picTitle").focus({preventScroll:true});
+}
+function picDraw(){
+  var active=isCustomerMode&&!customerSignPhase;
+  document.documentElement.classList.toggle("picFlow",active);
+  if(!active)return;
+  if(step===1)picPage=4;
+  else if(picPage===4)picPage=0;
+  var cards=$("step0").querySelectorAll(":scope > .card");
+  cards.forEach(function(el,i){el.classList.toggle("picOff",[0,1,0,2,3][i]!==picPage);});
+  $("picTitle").textContent=picTitles[picPage];
+  $("picCount").textContent=(picPage+1)+" / 5";
+  $("picStore").textContent=data.store==="その他"?data.storeOther:data.store;
+  var progress=$("picProgress");
+  progress.replaceChildren();
+  picTitles.forEach(function(title,i){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("aria-label",(i+1)+" "+title); b.title=title;
+    if(i===picPage)b.setAttribute("aria-current","step");
+    b.className=i<=picPage?"lit":"";
+    b.onclick=function(){picGo(i);};
+    progress.appendChild(b);
+  });
+  $("picBack").hidden=picPage===0;
+  $("picForward").textContent=picPage===4?"入力完了":"次へ　"+picTitles[picPage+1]+"　→";
+}
+function picInit(){
+  $("picBack").onclick=function(){picGo(Math.max(0,picPage-1));};
+  $("picForward").onclick=function(){
+    if(serverSaving||customerSignPhase)return;
+    if(picPage===4){customerSubmit();return;}
+    if(!validateStep(0,{picPage:picPage})){
+      notice("赤い表示の項目をご確認ください。");scrollToFirstError();return;
+    }
+    picGo(picPage+1);
+  };
+  $("picCopy").onclick=function(){
+    var pairs=[["customerSurname","papaSurname"],["surnameFurigana","papaSurnameFurigana"]].filter(function(p){return $(p[0]).value.trim();});
+    if(!pairs.length){notice("先にママの苗字を入力してください。");return;}
+    if(pairs.some(function(p){return $(p[1]).value&&$(p[1]).value!==$(p[0]).value;})&&!confirm("入力済みの苗字・ふりがなを置き換えますか？"))return;
+    pairs.forEach(function(p){var el=$(p[1]);el.value=$(p[0]).value;el.dispatchEvent(new Event("input",{bubbles:true}));});
+  };
+}
+
 function renderStepTabs(){
+  picDraw();
   var ol=$("stepTabs"); ol.innerHTML="";
   /* お客様モードではスタッフ欄を見せない */
   var indices=isCustomerMode?[0,1]:[0,1,2];
@@ -3873,6 +3974,8 @@ function renderTopNav(){
           … お子様情報などを隠し、重要事項チェックとサイン＋「サイン完了」だけ
    スタッフ用では今まで通り、全部を同じステップに出す */
 function renderCustomerPhase(){
+  $("picForward").disabled=$("picBack").disabled=!!serverSaving;
+  if(serverSaving)$("picForward").textContent="送信中…";else picDraw();
   var signPhase=isCustomerMode&&customerSignPhase;
   if(signPhase)document.documentElement.setAttribute("data-customer-sign","1");
   else document.documentElement.removeAttribute("data-customer-sign");
@@ -3970,7 +4073,7 @@ function setErrors(errors){
   }
 }
 function scrollToFirstError(){
-  var el=document.querySelector("#step"+step+" .error:not(.hidden)");
+  var el=Array.from(document.querySelectorAll("#step"+step+" .error:not(.hidden)")).find(function(x){return x.getClientRects().length;});
   if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"center"});
 }
 /* 固定電話・保護者2（名前・ふりがな）・お客様備考と、
@@ -4048,6 +4151,9 @@ function validateStep(target,opts){
     if(itemBad)errors.priceItems="料金明細の名称・数量・単価をすべて入力してください（単価は0円でも入力してください）";
     /* 値引きから下（値引き・当日お支払額・当日のお支払い方法・備考）は任意。
        空欄のまま送信できる（値引き・当日お支払額の空欄は0として扱う） */
+  }
+  if(target===0&&isCustomerMode&&opts.picPage!=null){
+    Object.keys(errors).forEach(function(k){if(picPart(k)!==opts.picPage)delete errors[k];});
   }
   setErrors(errors);
   return Object.keys(errors).length===0;
@@ -5880,6 +5986,7 @@ function customerSubmit(){
   if(!signing){
     if(!validateStep(0)){
       notice("入力が足りない項目があります。お客様情報の赤い表示をご確認ください。");
+      picPage=Math.min.apply(null,Object.keys(lastValidationErrors).map(picPart));
       goToStep(0); scrollToFirstError(); return;
     }
     if(!validateStep(1,{skipSign:true})){
@@ -7407,6 +7514,7 @@ function submitReceptionCode(){
   });
 }
 function startNewCustomerInput(){
+  picPage=0;
   /* 受付番号なしの新規入力。送信時に新しい受付番号が自動で付き、
      スタッフの下書き一覧に「受付番号：お客様名」で表示される */
   hideCodeGate();
@@ -7468,6 +7576,7 @@ function beginDraftLoad(id,staff){
   applyModeUI();
 }
 function applyLoadedDraft(parsed,id,staff){
+  picPage=0;
   if(!parsed.draft||typeof parsed.draft!=="object")
     throw new Error("下書きが見つかりませんでした。受付番号が正しいかご確認ください。");
   draftId=String(parsed.id||id);
@@ -8369,6 +8478,7 @@ document.addEventListener("keydown",function(e){
   }else if(t.blur)t.blur();
 });
 function init(){
+  picInit();
   /* ?id=付きで開いた場合はサーバー下書きが正。この端末の下書きは復元しない。
      お客様用ページでも下書き表示を出さないため、この端末の下書きは復元しない。 */
   var restoredDraft=(draftId||isCustomerMode)?null:loadDraft();
