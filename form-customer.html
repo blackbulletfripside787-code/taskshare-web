@@ -3348,7 +3348,7 @@ function effectiveStore(){
   var raw=data.store==="その他"?data.storeOther:data.store;
   return canonicalStoreName(raw)||raw;
 }
-function fullName(surname,given){return [surname.trim(),given.trim()].filter(Boolean).join(" ");}
+function fullName(surname,given){return [surname.trim(),given.trim()].filter(Boolean).join("　");}
 function customerFullName(){return fullName(data.customerSurname,data.guardian1GivenName);}
 function guardian2FullName(){
   return data.guardian2GivenName.trim()?fullName(data.customerSurname,data.guardian2GivenName):"";
@@ -4304,7 +4304,7 @@ function renderFormPreview(canvas,skipPrint){
   section("name",function(){
     text(data.customerSurname,172,292,38,"left",185);
     text(data.guardian1GivenName,378,292,38,"left",110);
-    text(data.papaSurname.trim()&&data.papaSurname.trim()!==data.customerSurname.trim()?data.papaSurname.trim()+" "+data.guardian2GivenName:data.guardian2GivenName,508,292,38,"left",140);
+    text(data.papaSurname.trim()&&data.papaSurname.trim()!==data.customerSurname.trim()?data.papaSurname.trim()+"　"+data.guardian2GivenName:data.guardian2GivenName,508,292,38,"left",140);
   });
 
   section("shootChecks",function(){
