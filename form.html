@@ -5570,8 +5570,8 @@ function serverAutosaveEligible(){
     /* 受付番号で開いた件は途中保存。受付番号なし新規入力は、
        意味のある最初の入力が入ったら下書きを作ってスタッフ一覧に出す
        （空のまま開いただけでは作らない） */
-    if(draftId)return true;
-    return isMeaningfulDraft(data);
+    /* 新規入力を押した時点で下書きを作り、スタッフ一覧にすぐ出す */
+    return true;
   }
   if(!draftId&&!data.receptionCode)return false;
   return true;
@@ -7326,6 +7326,8 @@ function startNewCustomerInput(){
   applyModeUI();
   goToStep(0);
   window.scrollTo(0,0);
+  /* 押した時点でサーバーに下書きを作る（スタッフ用にもすぐ見える） */
+  scheduleServerAutosave(0);
 }
 function backToCodeGate(){
   draftId=null; draftStatus=""; pendingLoad=null;
@@ -7785,8 +7787,9 @@ function submitForm(){
   }else proceedSubmit();
 }
 
-/* ==== 目標スライダー＋ステップ＋担当AIチップ（全アプリ共通仕様 2026-12-25） ====
-   項目10件・今/目標0〜10段階。今<目標=オレンジ「あとN」、到達=緑、目標=紫#7655D9+★。
+/* ==== 目標スライダー＋ステップ＋担当AIチップ（全アプリ共通仕様 2026-12-26 行742） ====
+   項目5件（デザイン/機能/操作性/安定性/見やすさ）・現在評価バー1本のみ0〜10、目標は常に10。
+   現在<10=オレンジ「あとN」、10=緑「到達」。POSTは5項目のみ {now,target:10,step}。
    各項目にステップ（具体的にどうなりたいか、最大500文字）: 保存済み文は常時表示、
    空の項目は「＋ステップを書く」で開閉。POST goals[key].step、GET/キャッシュ読み戻し。
    担当AIチップ（おまかせ/ミューズ/コーデックス）は改善リクエスト側と共通の選択で、
@@ -7794,12 +7797,11 @@ function submitForm(){
    開いた時 GET ?goals=<app>（応答 route でチップ復元。route無し=旧GASは記憶を保持し、
    操作後に届いた応答でユーザーの選択を上書きしない）、
    保存ボタンで POST {app, goals, route}（旧GASでも壊れない追加フィールドのみ）。
-   localStorageキャッシュ（step含む）。未設定は今5・目標10の初期表示のみ（自動送信しない）。 */
+   localStorageキャッシュ（step含む）。未設定は現在5/10の初期表示のみ（自動送信しない）。 */
 var GoalSlider = (function(){
   var ITEMS = [
-    ['design','デザイン'],['features','機能'],['usability','操作性'],['speed','速度'],
-    ['stability','安定性'],['readability','見やすさ'],['soundNotification','音声・通知'],
-    ['dataStorage','データ保存'],['sync','同期'],['battery','電池の持ち']
+    ['design','デザイン'],['features','機能'],['usability','操作性'],
+    ['stability','安定性'],['readability','見やすさ']
   ];
   var ROUTES = [['auto','おまかせ'],['muse','ミューズ'],['codex','コーデックス']];
   var states = {}; /* app -> {endpoint, goals, route, routeSeq, stepOpen, fetched, dirty, root} */
@@ -7814,7 +7816,7 @@ var GoalSlider = (function(){
     var g = defaults();
     if (src) ITEMS.forEach(function(it){
       var v = src[it[0]];
-      if (v && typeof v === 'object') g[it[0]] = {now:clamp(v.now), target:clamp(v.target), step:normStep(v.step)};
+      if (v && typeof v === 'object') g[it[0]] = {now:clamp(v.now), target:10, step:normStep(v.step)};
     });
     return g;
   }
@@ -7853,12 +7855,10 @@ var GoalSlider = (function(){
       '.gs-badge.done{background:#E4F6EF;color:#198565}' +
       '.gs-row{display:flex;align-items:center;gap:8px;margin-top:2px}' +
       '.gs-kind{font-size:11px;font-weight:700;width:34px;flex:0 0 auto;color:#686779}' +
-      '.gs-kind.tgt{color:#7655D9}' +
-      '.gs-val{font-size:13px;font-weight:800;width:20px;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}' +
+      '.gs-val{font-size:13px;font-weight:800;min-width:34px;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}' +
       '.gs-row input[type=range]{flex:1;min-width:0;height:26px;margin:0;cursor:pointer}' +
       '.gs-row input.gs-now{accent-color:#E67E22}' +
       '.gs-row input.gs-now.done{accent-color:#198565}' +
-      '.gs-row input.gs-tgt{accent-color:#7655D9}' +
       '.gs-step-toggle{border:0;background:none;color:#7655D9;font-size:12.5px;font-weight:700;padding:5px 2px;cursor:pointer;font-family:inherit}' +
       '.gs-step{width:100%;box-sizing:border-box;border:0;border-radius:11px;background:#F6F6F9;box-shadow:inset 0 1px 4px rgba(37,35,50,.08);padding:9px 11px;margin:2px 0 4px;font-size:13px;line-height:1.5;font-family:inherit;color:#252332;resize:vertical}' +
       '.gs-step:focus{outline:none;box-shadow:0 0 0 2px rgba(118,85,217,.35)}' +
@@ -7891,19 +7891,16 @@ var GoalSlider = (function(){
   function render(st){
     if (!st.root) return;
     var h = '<div class="gs-sec"><h3>目標</h3>' +
-      '<p class="gs-note">今の値と目標値を0〜10で設定して「目標を保存」を押してください。今が目標に届いていない項目が改善対象になります。ステップには具体的にどうなりたいかを書けます。担当AIを選ぶと、そのAIが改善を担当します。</p>' +
+      '<p class="gs-note">各項目の現在の評価を0〜10で設定して「目標を保存」を押してください。目標は全項目10で、10に届いていない項目が改善対象になります。ステップには具体的にどうなりたいかを書けます。担当AIを選ぶと、そのAIが改善を担当します。</p>' +
       routeChipsHtml(st);
     ITEMS.forEach(function(it){
       var g = st.goals[it[0]];
       var stepOpen = !!st.stepOpen[it[0]] || !!g.step;
       h += '<div class="gs-item" data-gs-item="' + it[0] + '">' +
         '<div class="gs-head"><span class="gs-label">' + it[1] + '</span><span data-gs-badge>' + badgeHtml(g) + '</span></div>' +
-        '<div class="gs-row"><span class="gs-kind">今</span>' +
-          '<input type="range" class="gs-now' + (g.now >= g.target ? ' done' : '') + '" min="0" max="10" step="1" value="' + g.now + '" data-gs-now="' + it[0] + '" aria-label="' + it[1] + ' 今の値">' +
-          '<span class="gs-val" data-gs-nowval>' + g.now + '</span></div>' +
-        '<div class="gs-row"><span class="gs-kind tgt">★目標</span>' +
-          '<input type="range" class="gs-tgt" min="0" max="10" step="1" value="' + g.target + '" data-gs-tgt="' + it[0] + '" aria-label="' + it[1] + ' 目標値">' +
-          '<span class="gs-val" style="color:#7655D9" data-gs-tgtval>' + g.target + '</span></div>';
+        '<div class="gs-row"><span class="gs-kind">現在</span>' +
+          '<input type="range" class="gs-now' + (g.now >= 10 ? ' done' : '') + '" min="0" max="10" step="1" value="' + g.now + '" data-gs-now="' + it[0] + '" aria-label="' + it[1] + ' 現在の評価">' +
+          '<span class="gs-val" data-gs-nowval>' + g.now + '/10</span></div>';
       if (stepOpen) {
         h += '<textarea class="gs-step" rows="2" maxlength="500" data-gs-step="' + it[0] +
           '" placeholder="ステップ：具体的にどうなりたいか" aria-label="' + it[1] + ' ステップ">' + esc(g.step) + '</textarea>';
@@ -7916,18 +7913,17 @@ var GoalSlider = (function(){
     h += '<button type="button" class="gs-save" data-gs-save>目標を保存</button>' +
       '<div class="gs-msg" data-gs-msg>' + esc(st.msg || '') + '</div></div>';
     st.root.innerHTML = h;
-    st.root.querySelectorAll('input[data-gs-now],input[data-gs-tgt]').forEach(function(inp){
+    st.root.querySelectorAll('input[data-gs-now]').forEach(function(inp){
       inp.addEventListener('input', function(){
-        var key = inp.getAttribute('data-gs-now') || inp.getAttribute('data-gs-tgt');
-        var isNow = inp.hasAttribute('data-gs-now');
-        st.goals[key][isNow ? 'now' : 'target'] = clamp(inp.value);
+        var key = inp.getAttribute('data-gs-now');
+        st.goals[key].now = clamp(inp.value);
+        st.goals[key].target = 10;
         st.dirty = true;
         var item = st.root.querySelector('[data-gs-item="' + key + '"]');
         var g = st.goals[key];
         item.querySelector('[data-gs-badge]').innerHTML = badgeHtml(g);
-        item.querySelector('[data-gs-nowval]').textContent = g.now;
-        item.querySelector('[data-gs-tgtval]').textContent = g.target;
-        item.querySelector('input[data-gs-now]').classList.toggle('done', g.now >= g.target);
+        item.querySelector('[data-gs-nowval]').textContent = g.now + '/10';
+        item.querySelector('input[data-gs-now]').classList.toggle('done', g.now >= 10);
       });
     });
     st.root.querySelectorAll('[data-gs-step]').forEach(function(ta){
@@ -7972,7 +7968,7 @@ var GoalSlider = (function(){
     ITEMS.forEach(function(it){
       var g = st.goals[it[0]];
       g.step = normStep(g.step).trim();
-      payloadGoals[it[0]] = { now:g.now, target:g.target, step:g.step };
+      payloadGoals[it[0]] = { now:g.now, target:10, step:g.step };
     });
     fetch(st.endpoint, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
       body: JSON.stringify({ app: st.app, goals: payloadGoals, route: normRoute(st.route) || 'auto' }) })

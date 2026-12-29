@@ -5569,8 +5569,8 @@ function serverAutosaveEligible(){
     /* 受付番号で開いた件は途中保存。受付番号なし新規入力は、
        意味のある最初の入力が入ったら下書きを作ってスタッフ一覧に出す
        （空のまま開いただけでは作らない） */
-    if(draftId)return true;
-    return isMeaningfulDraft(data);
+    /* 新規入力を押した時点で下書きを作り、スタッフ一覧にすぐ出す */
+    return true;
   }
   if(!draftId&&!data.receptionCode)return false;
   return true;
@@ -7325,6 +7325,8 @@ function startNewCustomerInput(){
   applyModeUI();
   goToStep(0);
   window.scrollTo(0,0);
+  /* 押した時点でサーバーに下書きを作る（スタッフ用にもすぐ見える） */
+  scheduleServerAutosave(0);
 }
 function backToCodeGate(){
   draftId=null; draftStatus=""; pendingLoad=null;
