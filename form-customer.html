@@ -1371,6 +1371,16 @@
 .picFlow #notice{pointer-events:none;top:auto;bottom:calc(82px + env(safe-area-inset-bottom))}
 .picFlow .badge{flex-shrink:0;white-space:nowrap}
 .picFlow #formView .field-label{flex-wrap:wrap}
+@media(prefers-color-scheme:dark){
+ html.picFlow{--bg:#17141f;--surface:#221e2e;--accent:#b59aff;--on-accent:#201933}
+ .picFlow body,.picFlow #formView .input{color:var(--text)}
+ .picFlow #formView .input,.picFlow #formView .chip,.picFlow #picBack{background:#353048;color:#f2effa}
+ .picFlow #formView .chip[aria-pressed=true]{background:#503786;color:white}
+ .picFlow #picCount,.picFlow #picCopy{color:#c7b4ff}
+ .picFlow #bottomNav{background:#17141ff7}
+ #picProgress button:after{background:#3a3450}
+ #picProgress .lit:after{background:#b59aff}
+}
 </style>
 </head>
 <body>
