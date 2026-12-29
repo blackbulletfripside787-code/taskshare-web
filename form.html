@@ -1334,6 +1334,23 @@
     .draft-item:hover{border-color:var(--accent)}
     .input:focus{border-color:var(--accent)}
   }
+  /* お客様画面 デザイン① 紫ヘッダー＋5ステップ */
+  body.cust-design1{background:#f6f5fa}
+  body.cust-design1 header{background:linear-gradient(135deg,#7655d9,#9a7fe8);color:#fff;
+    border-radius:0 0 24px 24px;padding:22px 20px 18px;margin:-12px -12px 14px}
+  body.cust-design1 header .brand{color:rgba(255,255,255,.85)}
+  body.cust-design1 header h1{color:#fff}
+  body.cust-design1 header p.lead{color:rgba(255,255,255,.9)}
+  #cust5Title{font-size:13px;font-weight:800;margin-top:14px}
+  .cust5-segs{display:flex;gap:6px;margin-top:8px}
+  .cust5-segs span{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.35)}
+  .cust5-segs span.on{background:#fff}
+  #cust5Nav{display:flex;gap:10px;margin:16px 0 8px}
+  #cust5Back{flex:1;min-height:56px;border:0;border-radius:16px;background:#ece9f6;
+    color:#4a445e;font-size:16px;font-weight:800;cursor:pointer}
+  #cust5Next{flex:2;min-height:56px;border:0;border-radius:16px;background:#7655d9;
+    color:#fff;font-size:17px;font-weight:800;cursor:pointer;
+    box-shadow:0 10px 24px rgba(118,85,217,.4)}
 </style>
 </head>
 <body>
@@ -7646,6 +7663,7 @@ function initDraftFlow(){
     });
   });
   renderParty();
+  initCust5();
   var rbBtn=$("requiredBypassBtn");
   if(rbBtn)rbBtn.addEventListener("click",function(){
     data.requiredBypass=data.requiredBypass==="1"?"":"1";
@@ -8611,6 +8629,106 @@ document.addEventListener("keydown",function(e){
     next.scrollIntoView({block:"center",behavior:"smooth"});
   }else if(t.blur)t.blur();
 });
+/* ---------- お客様画面：デザイン① 5ステップ形式 ----------
+   1 店舗・お名前 / 2 撮影内容・ご住所 / 3 ご来店について /
+   4 お子様情報 / 5 入力完了（その後 重要事項・サイン）
+   既存の入力・保存・送信の仕組みはそのまま使う */
+var custStep5=0;
+var CUST5_TITLES=["店舗・お名前","撮影内容・ご住所","ご来店について","お子様情報","入力完了"];
+function cust5Cards(){
+  var s0=$("step0");
+  return s0?Array.prototype.slice.call(s0.querySelectorAll(":scope > section.card, :scope > details.card")):[];
+}
+function renderCust5(){
+  if(!isCustomerMode)return;
+  var bar=$("cust5Bar");
+  if(bar){
+    bar.querySelectorAll("span").forEach(function(el,i){
+      el.classList.toggle("on",i<=custStep5);
+    });
+    $("cust5Title").textContent=(custStep5+1)+" / 5　"+CUST5_TITLES[custStep5];
+  }
+  var cards=cust5Cards();
+  /* cards: 0店舗 1名前 2撮影内容 3住所 4ご来店 */
+  var showMap=[[0,1],[2,3],[4],[],[]][custStep5];
+  cards.forEach(function(c,i){c.classList.toggle("hidden",showMap.indexOf(i)<0);});
+  var intro=$("step0Intro"); if(intro)intro.classList.add("hidden");
+  var s1=$("step1");
+  if(custStep5===3){
+    $("step0").classList.add("hidden"); s1.classList.remove("hidden");
+    ["customerCompleteBtnTop","customerCompleteNoteTop"].forEach(function(id){
+      var el=$(id); if(el)el.classList.add("hidden");
+    });
+    var cc=$("completeCard"); if(cc)cc.classList.add("hidden");
+    var sc=$("signCard"); if(sc)sc.classList.add("hidden");
+  }else if(custStep5===4){
+    $("step0").classList.add("hidden"); s1.classList.remove("hidden");
+    ["step1Intro","childrenList","addChildBtn","customerRemarksCard"].forEach(function(id){
+      var el=$(id); if(el)el.classList.add("hidden");
+    });
+    var cc2=$("completeCard"); if(cc2)cc2.classList.remove("hidden");
+    if(typeof renderCustomerPhase==="function")renderCustomerPhase();
+  }else{
+    $("step0").classList.remove("hidden"); s1.classList.add("hidden");
+    ["step1Intro","childrenList","addChildBtn","customerRemarksCard"].forEach(function(id){
+      var el=$(id); if(el)el.classList.remove("hidden");
+    });
+  }
+  var back=$("cust5Back"),next=$("cust5Next");
+  if(back)back.classList.toggle("hidden",custStep5===0);
+  if(next)next.classList.toggle("hidden",custStep5===4);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function cust5Validate(){
+  if(data.requiredBypass==="1")return true;
+  var ok=true;
+  if(custStep5===0){
+    ok=!!data.store&&!!data.customerSurname.trim()&&!!data.surnameFurigana.trim()&&
+       !!data.guardian1GivenName.trim()&&!!data.guardian1Furigana.trim()&&
+       (data.partyType==="single"||(!!data.papaSurname.trim()&&!!data.papaSurnameFurigana.trim()&&
+        !!data.guardian2GivenName.trim()&&!!data.guardian2Furigana.trim()));
+    if(!ok)alert("店舗とお名前・ふりがなを入力してください");
+  }else if(custStep5===1){
+    ok=data.shootTypes.length>0&&!!data.postalCode.trim()&&!!data.prefecture&&
+       !!data.address.trim()&&!!data.mobile.trim();
+    if(!ok)alert("撮影内容とご住所・携帯電話を入力してください");
+  }else if(custStep5===2){
+    ok=!!data.visitType&&!!data.photoUse&&!!data.postcard&&
+       (data.visitType!=="ご新規"||!!data.referral);
+    if(!ok)alert("ご来店についての項目を選んでください");
+  }else if(custStep5===3){
+    ok=validateStep(1,{skipSign:true});
+    if(!ok)alert("お子様情報を入力してください（未定の場合は備考へ）");
+  }
+  return ok;
+}
+function initCust5(){
+  if(!isCustomerMode)return;
+  document.body.classList.add("cust-design1");
+  var header=document.querySelector("header");
+  if(header&&!$("cust5Bar")){
+    var bar=document.createElement("div");
+    bar.id="cust5Bar";
+    bar.innerHTML='<p id="cust5Title"></p><div class="cust5-segs"><span></span><span></span><span></span><span></span><span></span></div>';
+    header.appendChild(bar);
+  }
+  if(!$("cust5Nav")){
+    var nav=document.createElement("div");
+    nav.id="cust5Nav";
+    nav.innerHTML='<button type="button" id="cust5Back">戻る</button>'+
+      '<button type="button" id="cust5Next">次へ</button>';
+    var main=document.querySelector("main");
+    if(main)main.appendChild(nav);
+    $("cust5Back").addEventListener("click",function(){
+      if(custStep5>0){custStep5--;renderCust5();}
+    });
+    $("cust5Next").addEventListener("click",function(){
+      if(!cust5Validate())return;
+      if(custStep5<4){custStep5++;renderCust5();scheduleServerAutosave(0);}
+    });
+  }
+  renderCust5();
+}
 function init(){
   /* ?id=付きで開いた場合はサーバー下書きが正。この端末の下書きは復元しない。
      お客様用ページでも下書き表示を出さないため、この端末の下書きは復元しない。 */
