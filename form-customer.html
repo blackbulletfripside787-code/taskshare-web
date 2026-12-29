@@ -1518,39 +1518,43 @@
         <h2 class="maru">保護者のお名前</h2>
         <div class="field">
           <div class="field-label">苗字・保護者のお名前<span class="badge req">必須</span></div>
+          <div class="chips" role="group" aria-label="ご来店の形" id="partyChips" style="margin-bottom:14px">
+            <button type="button" class="chip" data-party="family">ファミリー写真でご来店</button>
+            <button type="button" class="chip" data-party="single">お一人様でご来店</button>
+          </div>
           <div class="guardian-rows">
-            <div class="guardian-row">
-              <div>
-                <div class="sub-label">苗字<span class="badge req" style="margin-left:6px">必須</span></div>
-                <input class="input big" id="customerSurname" aria-label="苗字" placeholder="例：架空" autocomplete="family-name" />
+            <div id="mamaBlock">
+              <div class="sub-label" id="mamaLabel">ママ</div>
+              <div class="guardian-row">
+                <div><div class="sub-label">苗字<span class="badge req" style="margin-left:6px">必須</span></div>
+                <input class="input big" id="customerSurname" aria-label="苗字" placeholder="例：架空" autocomplete="family-name" /></div>
+                <div><div class="sub-label" id="mamaNameLabel">名前（ママ）<span class="badge req" style="margin-left:6px">必須</span></div>
+                <input class="input big" id="guardian1GivenName" aria-label="ママのお名前" placeholder="例：花子" autocomplete="given-name" /></div>
               </div>
-              <div>
-                <div class="sub-label">ふりがな<span class="badge req" style="margin-left:6px">必須</span></div>
-                <input class="input" id="surnameFurigana" aria-label="苗字のふりがな" placeholder="例：かくう" />
-              </div>
-            </div>
-            <div class="guardian-row">
-              <div>
-                <div class="sub-label">保護者1（名前）<span class="badge req" style="margin-left:6px">必須</span></div>
-                <input class="input big" id="guardian1GivenName" aria-label="保護者1のお名前" placeholder="例：花子" autocomplete="given-name" />
-              </div>
-              <div>
-                <div class="sub-label">ふりがな<span class="badge req" style="margin-left:6px">必須</span></div>
-                <input class="input" id="guardian1Furigana" aria-label="保護者1のふりがな" placeholder="例：はなこ" />
+              <div class="guardian-row">
+                <div><div class="sub-label">ふりがな<span class="badge req" style="margin-left:6px">必須</span></div>
+                <input class="input" id="surnameFurigana" aria-label="苗字のふりがな" placeholder="例：かくう" /></div>
+                <div><div class="sub-label">ふりがな<span class="badge req" style="margin-left:6px">必須</span></div>
+                <input class="input" id="guardian1Furigana" aria-label="ママのふりがな" placeholder="例：はなこ" /></div>
               </div>
             </div>
-            <div class="guardian-row">
-              <div>
-                <div class="sub-label">保護者2（名前）<span class="badge opt" style="margin-left:6px">任意</span></div>
-                <input class="input big" id="guardian2GivenName" aria-label="保護者2のお名前" placeholder="例：太郎" />
+            <div id="papaBlock">
+              <div class="sub-label">パパ</div>
+              <div class="guardian-row">
+                <div><div class="sub-label">苗字<span class="badge req" style="margin-left:6px">必須</span></div>
+                <input class="input big" id="papaSurname" aria-label="パパの苗字" placeholder="例：架空" /></div>
+                <div><div class="sub-label">名前（パパ）<span class="badge req" style="margin-left:6px">必須</span></div>
+                <input class="input big" id="guardian2GivenName" aria-label="パパのお名前" placeholder="例：太郎" /></div>
               </div>
-              <div>
-                <div class="sub-label">ふりがな<span class="badge opt" style="margin-left:6px">任意</span></div>
-                <input class="input" id="guardian2Furigana" aria-label="保護者2のふりがな" placeholder="例：たろう" />
+              <div class="guardian-row">
+                <div><div class="sub-label">ふりがな<span class="badge req" style="margin-left:6px">必須</span></div>
+                <input class="input" id="papaSurnameFurigana" aria-label="パパの苗字のふりがな" placeholder="例：かくう" /></div>
+                <div><div class="sub-label">ふりがな<span class="badge req" style="margin-left:6px">必須</span></div>
+                <input class="input" id="guardian2Furigana" aria-label="パパのふりがな" placeholder="例：たろう" /></div>
               </div>
             </div>
           </div>
-          <details class="explain"><summary>説明</summary><p class="hint">苗字は共通です。保護者1・保護者2は名前だけご記入ください。ふりがなはそれぞれ右の欄にご記入ください。</p></details>
+          <details class="explain"><summary>説明</summary><p class="hint">ファミリー写真の場合はママ・パパそれぞれ、苗字・名前と下のふりがなをご記入ください。お一人様の場合は苗字・名前とふりがなだけです。</p></details>
           <p class="error hidden" data-error="customerName"></p>
         </div>
       </section>
@@ -2931,7 +2935,7 @@ function emptyForm(){return{
   shootDate:todayLocal(),shootTime:"",staffName:"",staffMemo:"",receptionCode:"",
   receptionCodeIssuedAt:"",receptionCodeUnlockedAt:"",customerOpenAt:"",requiredBypass:"",store:"",storeOther:"",
   customerFurigana:"",surnameFurigana:"",guardian1Furigana:"",guardian2Furigana:"",customerSurname:"",
-  guardian1GivenName:"",guardian2GivenName:"",
+  guardian1GivenName:"",guardian2GivenName:"",partyType:"family",papaSurname:"",papaSurnameFurigana:"",
   shootTypes:[],shichigosanAges:[],maternityDue:"",shootOther:"",
   postalCode:"",prefecture:"千葉県",address:"",building:"",landline:"",mobile:"",
   visitType:"",repeaterShootCategory:"",referral:"",referralOther:"",photoUse:"",postcard:"",
@@ -3921,7 +3925,13 @@ function validateStep(target,opts){
     if(data.store==="その他"&&!data.storeOther.trim())errors.store="店舗名を入力してください";
     if(!data.customerSurname.trim()||!data.surnameFurigana.trim()||
        !data.guardian1GivenName.trim()||!data.guardian1Furigana.trim())
-      errors.customerName="苗字・保護者1のお名前と、それぞれのふりがなを入力してください";
+      errors.customerName=data.partyType==="single"
+        ?"苗字・名前と、それぞれのふりがなを入力してください"
+        :"ママの苗字・名前と、それぞれのふりがなを入力してください";
+    if(data.partyType!=="single"&&
+       (!data.papaSurname.trim()||!data.papaSurnameFurigana.trim()||
+        !data.guardian2GivenName.trim()||!data.guardian2Furigana.trim()))
+      errors.customerName="パパの苗字・名前と、それぞれのふりがなを入力してください";
     if(data.shootTypes.length===0)errors.shootTypes="撮影内容を1つ以上選んでください";
     if(data.shootTypes.indexOf("七五三")>=0&&data.shichigosanAges.length===0)
       errors.shichigosanAges="七五三の年齢を選んでください";
@@ -4294,7 +4304,7 @@ function renderFormPreview(canvas,skipPrint){
   section("name",function(){
     text(data.customerSurname,172,292,38,"left",185);
     text(data.guardian1GivenName,378,292,38,"left",110);
-    text(data.guardian2GivenName,508,292,38,"left",140);
+    text(data.papaSurname.trim()&&data.papaSurname.trim()!==data.customerSurname.trim()?data.papaSurname.trim()+" "+data.guardian2GivenName:data.guardian2GivenName,508,292,38,"left",140);
   });
 
   section("shootChecks",function(){
@@ -5276,7 +5286,7 @@ function saveServerDraft(status){
      そのまま維持）、スタッフ側ポップアップは入力完了／サイン完了で状態が
      変わった時だけ出す。確定済みの件は途中保存で巻き戻さない。 */
 var CUSTOMER_OWNED_FIELDS={customerFurigana:1,surnameFurigana:1,guardian1Furigana:1,
-  guardian2Furigana:1,customerSurname:1,guardian1GivenName:1,guardian2GivenName:1,
+  guardian2Furigana:1,customerSurname:1,guardian1GivenName:1,guardian2GivenName:1,partyType:1,papaSurname:1,papaSurnameFurigana:1,
   shootTypes:1,shichigosanAges:1,maternityDue:1,shootOther:1,postalCode:1,
   prefecture:1,address:1,building:1,landline:1,mobile:1,visitType:1,
   repeaterShootCategory:1,referral:1,referralOther:1,photoUse:1,postcard:1,
@@ -5450,7 +5460,7 @@ function refreshAfterRemoteChange(changedKeys,showNotice){
      合わせる（担当外の項目を古い表示のまま打ち続けて上書きしないため）が、
      フォーカスとカーソル位置はそのまま保つ */
   ["shootDate","storeOther","staffName","staffMemo","surnameFurigana",
-   "guardian1Furigana","guardian2Furigana","customerSurname","guardian1GivenName",
+   "guardian1Furigana","guardian2Furigana","customerSurname","guardian1GivenName","papaSurname","papaSurnameFurigana",
    "guardian2GivenName","maternityDue","shootOther","postalCode","prefecture",
    "address","mobile","landline","referralOther","discountAmount","todayAmount",
    "customerRemarks","remarks"].forEach(function(k){
@@ -7561,6 +7571,13 @@ function initDraftFlow(){
   });
   $("codeGateSubmit").addEventListener("click",submitReceptionCode);
   $("codeGateNew").addEventListener("click",startNewCustomerInput);
+  document.querySelectorAll("#partyChips .chip").forEach(function(b){
+    b.addEventListener("click",function(){
+      data.partyType=b.dataset.party;
+      renderParty(); scheduleServerAutosave(0);
+    });
+  });
+  renderParty();
   var rbBtn=$("requiredBypassBtn");
   if(rbBtn)rbBtn.addEventListener("click",function(){
     data.requiredBypass=data.requiredBypass==="1"?"":"1";
@@ -7623,7 +7640,7 @@ function buildPayload(){
     parent1FamilyName:data.customerSurname.trim(),
     parent1GivenName:data.guardian1GivenName.trim(),
     parent2:guardian2FullName(),
-    parent2FamilyName:data.guardian2GivenName.trim()?data.customerSurname.trim():"",
+    parent2FamilyName:data.guardian2GivenName.trim()?(data.papaSurname.trim()||data.customerSurname.trim()):"",
     parent2GivenName:data.guardian2GivenName.trim(),
     furigana:combinedGuardianFurigana(data),
     surnameFurigana:toHiragana(data.surnameFurigana.trim()),
@@ -8103,6 +8120,9 @@ function syncInputsFromData(){
   $("customerSurname").value=data.customerSurname;
   $("guardian1GivenName").value=data.guardian1GivenName;
   $("guardian2GivenName").value=data.guardian2GivenName;
+  $("papaSurname").value=data.papaSurname||"";
+  $("papaSurnameFurigana").value=data.papaSurnameFurigana||"";
+  renderParty();
   $("maternityDue").value=data.maternityDue;
   $("shootOther").value=data.shootOther;
   data.postalCode=formatPostalCode(data.postalCode);
@@ -8250,6 +8270,16 @@ function initHelp(){
   /* 初回アクセス時の自動表示（スタッフ用のみ。「次回から表示しない」済みなら出さない） */
   if(!isCustomerMode&&!helpDontShowSaved())openHelp();
 }
+function renderParty(){
+  var single=data.partyType==="single";
+  document.querySelectorAll("#partyChips .chip").forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset.party===(single?"single":"family")?"true":"false");
+  });
+  var papa=$("papaBlock"); if(papa)papa.classList.toggle("hidden",single);
+  var ml=$("mamaLabel"); if(ml)ml.textContent=single?"お名前":"ママ";
+  var mnl=$("mamaNameLabel");
+  if(mnl)mnl.innerHTML=(single?"名前":"名前（ママ）")+'<span class="badge req" style="margin-left:6px">必須</span>';
+}
 function init(){
   /* ?id=付きで開いた場合はサーバー下書きが正。この端末の下書きは復元しない。
      お客様用ページでも下書き表示を出さないため、この端末の下書きは復元しない。 */
@@ -8265,7 +8295,7 @@ function init(){
   }).join("");
 
   ["storeOther","staffName","staffMemo","surnameFurigana","guardian1Furigana","guardian2Furigana","customerSurname",
-   "guardian1GivenName","guardian2GivenName",
+   "guardian1GivenName","guardian2GivenName","papaSurname","papaSurnameFurigana",
    "maternityDue","shootOther",
    "referralOther","customerRemarks","remarks"].forEach(function(id){bindText(id,id);});
   /* 郵便番号・電話番号は数字だけ入力すれば半角ハイフンが自動で入る。
