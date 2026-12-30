@@ -249,6 +249,9 @@ function fmtDate(ms) {
   return (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
     ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
 }
+function thumbUrl(f, w) {
+  return 'https://lh3.googleusercontent.com/d/' + f.id + '=w' + (w || 400);
+}
 function fileById(id) {
   for (var i = 0; i < state.files.length; i++) {
     if (state.files[i].id === id) return state.files[i];
@@ -307,7 +310,7 @@ function renderPhotos() {
     card.innerHTML =
       '<span class="mention-badge">✓ 選択中</span>' +
       '<button class="zoom" aria-label="大きく見る">🔍</button>' +
-      (f.thumb ? '<img alt="" src="' + f.thumb + '">' : '<img alt="">') +
+      '<img alt="" loading="lazy" src="' + thumbUrl(f, 400) + '">' +
       '<div class="meta"><div class="name">' + esc(f.name) + '</div>' +
       '<div class="date">' + fmtDate(f.modified) + '</div>' +
       (n ? '<span class="count">意見 ' + n + '件</span>' : '') + '</div>';
@@ -337,7 +340,7 @@ function renderMentionChip() {
     return;
   }
   chip.classList.add('show');
-  $('mentionThumb').src = state.selected.thumb || '';
+  $('mentionThumb').src = thumbUrl(state.selected, 200);
   $('mentionText').innerHTML = '<b>この写真への意見：</b>' + esc(state.selected.name);
   $('text').placeholder = 'この写真への意見を書く…';
 }
@@ -366,7 +369,7 @@ function renderOpinions() {
     if (o.targetId || (o.targetName && o.targetName !== '全体')) {
       mentionHtml =
         '<button class="mention">' +
-        (target && target.thumb ? '<img alt="" src="' + target.thumb + '">' : '') +
+        (target ? '<img alt="" loading="lazy" src="' + thumbUrl(target, 200) + '">' : '') +
         '<span><span class="m-name">' + esc(o.targetName) + '</span><br>' +
         '<span class="m-sub">この写真への意見（押すと大きく表示）</span></span></button>';
     }
@@ -492,25 +495,24 @@ function openOverlay(f) {
   $('overlayBox').innerHTML = '<div class="wait">読み込んでいます…</div>';
   $('overlay').classList.add('open');
   resetZoom();
-  // まずサムネイルをすぐ出し、本体が届いたら差し替える
-  if (f.thumb) {
-    $('overlayBox').innerHTML = '<img alt="" src="' + f.thumb + '">';
-    applyZoom();
-  }
-  fetch(ENDPOINT + '?action=image&id=' + encodeURIComponent(f.id))
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
-      if (!data.ok) throw new Error(data.error || '');
-      if (state.viewing !== f) return;
-      $('overlayBox').innerHTML = '<img alt="" src="' + data.dataUrl + '">';
-      applyZoom();
-    })
-    .catch(function () {
-      if (state.viewing !== f) return;
-      if (!f.thumb) {
+  $('overlayBox').innerHTML = '<img alt="" src="' + thumbUrl(f, 1600) + '">';
+  applyZoom();
+  var img = $('overlayBox').querySelector('img');
+  img.onerror = function () {
+    // リンク共有が切れていたら受付側から本体を取得する
+    fetch(ENDPOINT + '?action=image&id=' + encodeURIComponent(f.id))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data.ok) throw new Error(data.error || '');
+        if (state.viewing !== f) return;
+        $('overlayBox').innerHTML = '<img alt="" src="' + data.dataUrl + '">';
+        applyZoom();
+      })
+      .catch(function () {
+        if (state.viewing !== f) return;
         $('overlayBox').innerHTML = '<div class="wait">画像を読み込めませんでした。</div>';
-      }
-    });
+      });
+  };
 }
 $('overlayClose').onclick = function () {
   $('overlay').classList.remove('open');

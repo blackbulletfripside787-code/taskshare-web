@@ -56,11 +56,11 @@ function listFiles_() {
     var f = it.next();
     var mime = f.getMimeType() || '';
     if (mime.indexOf('image/') !== 0) continue;
+    // サムネイルはページ側がDriveの画像URLで直接表示する（ここでは返さない＝軽い）
     files.push({
       id: f.getId(),
       name: f.getName(),
-      modified: f.getLastUpdated().getTime(),
-      thumb: thumbDataUrl_(f)
+      modified: f.getLastUpdated().getTime()
     });
   }
   files.sort(function (a, b) { return b.modified - a.modified; });
