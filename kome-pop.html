@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>米ポップ 家族意見</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: #f3efe2; color: #33302a; font-size: 16px; line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #7a9a3d, #a8bf5a); color: #fff;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+  }
+  header h1 { margin: 0; font-size: 21px; }
+  header p { margin: 4px 0 0; font-size: 14px; opacity: .95; }
+  .namebar {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px 2px;
+    max-width: 760px; margin: 0 auto; flex-wrap: wrap;
+  }
+  .namebar .label { font-weight: 700; font-size: 15px; }
+  .chip {
+    font: inherit; font-size: 16px; padding: 8px 16px; border-radius: 999px;
+    border: 2px solid #ddd5bc; background: #fffdf7; cursor: pointer; color: inherit;
+  }
+  .chip.on { background: #7a9a3d; border-color: #7a9a3d; color: #fff; font-weight: 700; }
+  .strip-wrap { max-width: 760px; margin: 0 auto; }
+  .strip-title {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 12px 14px 6px; font-weight: 700; font-size: 16px;
+  }
+  .strip-title .sub { font-size: 13px; color: #8a8474; font-weight: 400; }
+  .strip {
+    display: flex; gap: 12px; overflow-x: auto; padding: 4px 14px 14px;
+    scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .strip::-webkit-scrollbar { display: none; }
+  .photo {
+    flex: 0 0 148px; scroll-snap-align: start; position: relative;
+    background: #fff; border-radius: 16px; overflow: hidden; cursor: pointer;
+    box-shadow: 0 2px 12px rgba(90, 80, 40, .12);
+    border: 3px solid transparent; padding: 0; text-align: left; font: inherit; color: inherit;
+  }
+  .photo img { width: 100%; height: 168px; object-fit: cover; display: block; background: #efe9d8; }
+  .photo .meta { padding: 7px 10px 9px; }
+  .photo .name {
+    font-size: 12px; font-weight: 700; line-height: 1.35; word-break: break-all;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .photo .date { font-size: 11px; color: #8a8474; margin-top: 2px; }
+  .photo .count {
+    display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 700;
+    background: #eef3df; color: #5c7a2a; border-radius: 999px; padding: 1px 8px;
+  }
+  .photo.selected { border-color: #7a9a3d; }
+  .photo.selected .meta { background: #f2f6e4; }
+  .photo .mention-badge {
+    position: absolute; top: 8px; left: 8px; display: none;
+    background: #7a9a3d; color: #fff; font-size: 12px; font-weight: 700;
+    border-radius: 999px; padding: 3px 10px; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  }
+  .photo.selected .mention-badge { display: block; }
+  .photo .zoom {
+    position: absolute; top: 8px; right: 8px; width: 38px; height: 38px;
+    border-radius: 50%; border: none; background: rgba(255,255,255,.94);
+    font-size: 18px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .chat {
+    max-width: 760px; margin: 0 auto; padding: 6px 14px 18px;
+  }
+  .chat-title { font-weight: 700; font-size: 16px; padding: 8px 0 10px; }
+  .msg-row { display: flex; gap: 8px; margin-bottom: 14px; align-items: flex-start; }
+  .msg-row.mine { flex-direction: row-reverse; }
+  .avatar {
+    flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%;
+    background: #a8bf5a; color: #fff; font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .msg-row.mine .avatar { background: #7a9a3d; }
+  .bubble {
+    max-width: 78%; background: #fff; border-radius: 4px 18px 18px 18px;
+    padding: 10px 13px; box-shadow: 0 2px 8px rgba(90, 80, 40, .10);
+  }
+  .msg-row.mine .bubble { background: #e6f0cf; border-radius: 18px 4px 18px 18px; }
+  .bubble .head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: #8a8474; }
+  .bubble .who { font-size: 15px; font-weight: 700; color: #33302a; }
+  .bubble .tag { background: #eef3df; color: #5c7a2a; font-weight: 700; border-radius: 999px; padding: 0 9px; font-size: 12px; }
+  .msg-row.mine .bubble .tag { background: #fff; }
+  .bubble .tag.done { background: #e3f0e8; color: #2e7d52; }
+  .mention {
+    display: flex; gap: 9px; align-items: center; margin-top: 8px;
+    background: rgba(122, 154, 61, .10); border-left: 4px solid #7a9a3d;
+    border-radius: 8px; padding: 6px 9px; cursor: pointer; border-top: none; border-right: none; border-bottom: none;
+    font: inherit; text-align: left; width: 100%; color: inherit;
+  }
+  .mention img { width: 40px; height: 48px; object-fit: cover; border-radius: 6px; background: #efe9d8; flex: 0 0 40px; }
+  .mention .m-name { font-size: 12px; font-weight: 700; word-break: break-all; line-height: 1.35; }
+  .mention .m-sub { font-size: 11px; color: #8a8474; }
+  .bubble .text { margin-top: 7px; white-space: pre-wrap; word-break: break-word; font-size: 16px; }
+  .empty, .loading { color: #8a8474; text-align: center; padding: 28px 10px; }
+  .composer {
+    position: sticky; bottom: 0; z-index: 20;
+    background: rgba(255, 253, 247, .97); backdrop-filter: blur(8px);
+    border-top: 1px solid #e3dcc8;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+  .composer-inner { max-width: 760px; margin: 0 auto; }
+  .mention-chip {
+    display: none; align-items: center; gap: 9px; margin-bottom: 9px;
+    background: #f2f6e4; border-radius: 12px; padding: 6px 8px 6px 6px;
+  }
+  .mention-chip.show { display: flex; }
+  .mention-chip img { width: 34px; height: 42px; object-fit: cover; border-radius: 7px; background: #efe9d8; }
+  .mention-chip .mc-text { flex: 1; font-size: 13px; line-height: 1.35; word-break: break-all; }
+  .mention-chip .mc-text b { color: #5c7a2a; }
+  .mention-chip button {
+    font: inherit; border: none; background: #fff; border-radius: 50%;
+    width: 34px; height: 34px; font-size: 17px; cursor: pointer; flex: 0 0 34px;
+    box-shadow: 0 1px 5px rgba(90,80,40,.18);
+  }
+  .kinds {
+    display: flex; gap: 7px; overflow-x: auto; padding-bottom: 9px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .kinds::-webkit-scrollbar { display: none; }
+  .kinds .chip { flex: 0 0 auto; font-size: 14px; padding: 7px 13px; }
+  .input-row { display: flex; gap: 9px; align-items: flex-end; }
+  textarea {
+    flex: 1; font: inherit; font-size: 17px; padding: 12px 14px; min-height: 50px; max-height: 130px;
+    border: 2px solid #e3dcc8; border-radius: 16px; outline: none; background: #fff; resize: none;
+  }
+  textarea:focus { border-color: #7a9a3d; }
+  button.send {
+    flex: 0 0 auto; font: inherit; font-size: 17px; font-weight: 700; color: #fff;
+    background: #7a9a3d; border: none; border-radius: 16px; padding: 14px 20px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(122, 154, 61, .35);
+  }
+  button.send:active { transform: scale(.97); }
+  button.send:disabled { opacity: .5; }
+  .composer-msg { font-size: 14px; font-weight: 700; margin-top: 8px; display: none; }
+  .composer-msg.err { color: #c0392b; display: block; }
+  .composer-msg.ok { color: #5c7a2a; display: block; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(20, 18, 12, .94); z-index: 50;
+    display: none; flex-direction: column;
+    padding: calc(12px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+  }
+  .overlay.open { display: flex; }
+  .overlay .bar { display: flex; align-items: center; gap: 10px; color: #fff; margin-bottom: 10px; }
+  .overlay .bar .title { flex: 1; font-size: 14px; word-break: break-all; }
+  .overlay .bar button {
+    font: inherit; font-size: 16px; font-weight: 700; border: none; border-radius: 999px;
+    padding: 10px 18px; background: #fff; color: #333; cursor: pointer; flex: 0 0 auto;
+  }
+  .overlay .bar button.pick { background: #a8bf5a; color: #fff; }
+  .overlay .imgbox {
+    flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    touch-action: none; position: relative;
+  }
+  .overlay img {
+    max-width: 100%; max-height: 100%; border-radius: 10px;
+    transform-origin: center center; will-change: transform; user-select: none;
+    -webkit-user-drag: none;
+  }
+  .overlay .wait { color: #fff; text-align: center; padding: 40px 0; }
+  .overlay .zoombar {
+    display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px;
+  }
+  .overlay .zoombar button {
+    font: inherit; font-size: 20px; font-weight: 700; border: none; border-radius: 999px;
+    width: 52px; height: 48px; background: rgba(255,255,255,.94); color: #333; cursor: pointer;
+  }
+  .overlay .zoombar button.reset { width: auto; padding: 0 20px; font-size: 15px; }
+  .overlay .zoom-hint { color: rgba(255,255,255,.75); font-size: 13px; text-align: center; margin-top: 7px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌾 米ポップ 家族意見</h1>
+  <p>上の写真を押すと大きく表示されます。「これに意見する」を押すと、その写真への意見になります。</p>
+</header>
+
+<div class="namebar">
+  <span class="label">名前：</span>
+  <span id="names" style="display:contents;"></span>
+</div>
+
+<div class="strip-wrap">
+  <div class="strip-title">写真 <span class="sub">← 横にスクロール →　押すと大きく表示</span></div>
+  <div id="photos"><div class="loading">写真を読み込んでいます…</div></div>
+</div>
+
+<div class="chat">
+  <div class="chat-title">みんなの意見</div>
+  <div id="opinions"><div class="loading">読み込んでいます…</div></div>
+</div>
+
+<div class="composer">
+  <div class="composer-inner">
+    <div class="mention-chip" id="mentionChip">
+      <img id="mentionThumb" alt="">
+      <div class="mc-text" id="mentionText"></div>
+      <button id="mentionClear" aria-label="選択を外す">×</button>
+    </div>
+    <div class="kinds" id="kinds"></div>
+    <div class="input-row">
+      <textarea id="text" rows="1" placeholder="意見を書く…"></textarea>
+      <button class="send" id="send">送る</button>
+    </div>
+    <div class="composer-msg" id="msg"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="bar">
+    <div class="title" id="overlayTitle"></div>
+    <button class="pick" id="overlayPick">これに意見する</button>
+    <button id="overlayClose">閉じる</button>
+  </div>
+  <div class="imgbox" id="overlayBox"><div class="wait">読み込んでいます…</div></div>
+  <div class="zoombar">
+    <button id="zoomOut" aria-label="小さく">−</button>
+    <button class="reset" id="zoomReset">元の大きさ</button>
+    <button id="zoomIn" aria-label="大きく">＋</button>
+  </div>
+  <div class="zoom-hint">指2本で拡大・縮小、ドラッグで移動、2回タップでも拡大できます</div>
+</div>
+
+<script>
+var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwGFSvZfe_Bx55ewzTGyjhAViCLZFduFg8mmEGN70nQP2ofzVRejh4LEHUW9mJuvqj8/exec';
+var FAMILY = ['パパ', 'ママ', 'ひらり', 'はると', 'しゅう'];
+var KINDS = ['いいね！', '文字が読みにくい', '色', '写真', '配置・大きさ', '値段・説明', 'その他'];
+var state = { files: [], opinions: [], selected: null, kind: 'その他', viewing: null, myName: '' };
+
+var $ = function (id) { return document.getElementById(id); };
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function fmtDate(ms) {
+  var d = new Date(ms);
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+    ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+}
+function fileById(id) {
+  for (var i = 0; i < state.files.length; i++) {
+    if (state.files[i].id === id) return state.files[i];
+  }
+  return null;
+}
+function opinionCount(fileId) {
+  return state.opinions.filter(function (o) { return o.targetId === fileId; }).length;
+}
+
+// 名前（家族5人から選ぶ。スマホに覚える）
+try { state.myName = localStorage.getItem('komePopName') || ''; } catch (e) {}
+FAMILY.forEach(function (n) {
+  var b = document.createElement('button');
+  b.className = 'chip' + (n === state.myName ? ' on' : '');
+  b.textContent = n;
+  b.onclick = function () {
+    state.myName = n;
+    try { localStorage.setItem('komePopName', n); } catch (e) {}
+    Array.prototype.forEach.call($('names').children, function (c) {
+      c.classList.toggle('on', c.textContent === n);
+    });
+    renderOpinions();
+    hideMsg();
+  };
+  $('names').appendChild(b);
+});
+
+// 種類チップ
+KINDS.forEach(function (k) {
+  var b = document.createElement('button');
+  b.className = 'chip' + (k === state.kind ? ' on' : '');
+  b.textContent = k;
+  b.onclick = function () {
+    state.kind = k;
+    Array.prototype.forEach.call($('kinds').children, function (c) {
+      c.classList.toggle('on', c.textContent === k);
+    });
+  };
+  $('kinds').appendChild(b);
+});
+
+function renderPhotos() {
+  var box = $('photos');
+  if (!state.files.length) {
+    box.innerHTML = '<div class="empty">まだ写真がありません。<br>Googleドライブのフォルダに写真を入れると、ここに並びます。</div>';
+    return;
+  }
+  box.innerHTML = '';
+  var strip = document.createElement('div');
+  strip.className = 'strip';
+  state.files.forEach(function (f) {
+    var card = document.createElement('div');
+    card.className = 'photo' + (state.selected && state.selected.id === f.id ? ' selected' : '');
+    var n = opinionCount(f.id);
+    card.innerHTML =
+      '<span class="mention-badge">✓ 選択中</span>' +
+      '<button class="zoom" aria-label="大きく見る">🔍</button>' +
+      (f.thumb ? '<img alt="" src="' + f.thumb + '">' : '<img alt="">') +
+      '<div class="meta"><div class="name">' + esc(f.name) + '</div>' +
+      '<div class="date">' + fmtDate(f.modified) + '</div>' +
+      (n ? '<span class="count">意見 ' + n + '件</span>' : '') + '</div>';
+    card.onclick = function () { openOverlay(f); };
+    card.querySelector('.zoom').onclick = function (ev) {
+      ev.stopPropagation();
+      openOverlay(f);
+    };
+    strip.appendChild(card);
+  });
+  box.appendChild(strip);
+}
+
+function selectFile(f) {
+  // 同じ写真をもう一度押したら選択解除（全体への意見に戻る）
+  state.selected = (state.selected && state.selected.id === f.id) ? null : f;
+  renderPhotos();
+  renderMentionChip();
+  if (state.selected) $('text').focus();
+}
+
+function renderMentionChip() {
+  var chip = $('mentionChip');
+  if (!state.selected) {
+    chip.classList.remove('show');
+    $('text').placeholder = '意見を書く…（写真を選ぶと、その写真への意見になります）';
+    return;
+  }
+  chip.classList.add('show');
+  $('mentionThumb').src = state.selected.thumb || '';
+  $('mentionText').innerHTML = '<b>この写真への意見：</b>' + esc(state.selected.name);
+  $('text').placeholder = 'この写真への意見を書く…';
+}
+$('mentionClear').onclick = function () {
+  state.selected = null;
+  renderPhotos();
+  renderMentionChip();
+};
+
+function renderOpinions() {
+  var box = $('opinions');
+  if (!state.opinions.length) {
+    box.innerHTML = '<div class="empty">まだ意見はありません。最初の意見を送ってみてください。</div>';
+    return;
+  }
+  box.innerHTML = '';
+  // チャット形式なので古い順（上）→新しい順（下）
+  var list = state.opinions.slice().reverse();
+  list.forEach(function (o) {
+    var mine = state.myName && o.name === state.myName;
+    var row = document.createElement('div');
+    row.className = 'msg-row' + (mine ? ' mine' : '');
+    var done = o.status && o.status !== '未対応';
+    var target = o.targetId ? fileById(o.targetId) : null;
+    var mentionHtml = '';
+    if (o.targetId || (o.targetName && o.targetName !== '全体')) {
+      mentionHtml =
+        '<button class="mention">' +
+        (target && target.thumb ? '<img alt="" src="' + target.thumb + '">' : '') +
+        '<span><span class="m-name">' + esc(o.targetName) + '</span><br>' +
+        '<span class="m-sub">この写真への意見（押すと大きく表示）</span></span></button>';
+    }
+    row.innerHTML =
+      '<div class="avatar">' + esc((o.name || '?').slice(0, 2)) + '</div>' +
+      '<div class="bubble">' +
+      '<div class="head"><span class="who">' + esc(o.name) + '</span>' +
+      '<span class="tag">' + esc(o.kind) + '</span>' +
+      (done ? '<span class="tag done">' + esc(o.status) + '</span>' : '') +
+      '<span>' + (typeof o.time === 'number' ? fmtDate(o.time) : esc(o.time)) + '</span></div>' +
+      mentionHtml +
+      '<div class="text">' + esc(o.text) + '</div></div>';
+    var m = row.querySelector('.mention');
+    if (m && target) m.onclick = function () { openOverlay(target); };
+    box.appendChild(row);
+  });
+}
+
+function load() {
+  return fetch(ENDPOINT + '?action=list')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (!data.ok) throw new Error(data.error || '読み込みに失敗しました');
+      state.files = data.files || [];
+      state.opinions = data.opinions || [];
+      if (state.selected) state.selected = fileById(state.selected.id);
+      renderPhotos(); renderOpinions(); renderMentionChip();
+    })
+    .catch(function () {
+      $('photos').innerHTML = '<div class="empty">読み込めませんでした。電波のいいところで開き直してください。</div>';
+      $('opinions').innerHTML = '';
+    });
+}
+
+// ポップアップの拡大・移動（ピンチ／ドラッグ／2回タップ／ボタン）
+var zoom = { scale: 1, x: 0, y: 0 };
+function applyZoom() {
+  var img = $('overlayBox').querySelector('img');
+  if (img) {
+    img.style.transform = 'translate(' + zoom.x + 'px,' + zoom.y + 'px) scale(' + zoom.scale + ')';
+  }
+}
+function resetZoom() {
+  zoom = { scale: 1, x: 0, y: 0 };
+  applyZoom();
+}
+function setScale(s) {
+  zoom.scale = Math.min(6, Math.max(1, s));
+  if (zoom.scale === 1) { zoom.x = 0; zoom.y = 0; }
+  applyZoom();
+}
+$('zoomIn').onclick = function () { setScale(zoom.scale * 1.4); };
+$('zoomOut').onclick = function () { setScale(zoom.scale / 1.4); };
+$('zoomReset').onclick = resetZoom;
+
+(function () {
+  var box = $('overlayBox');
+  var pointers = {};
+  var lastDist = 0;
+  var lastMid = null;
+  var lastTap = 0;
+  function dist(a, b) {
+    var dx = a.x - b.x, dy = a.y - b.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  box.addEventListener('pointerdown', function (ev) {
+    box.setPointerCapture(ev.pointerId);
+    pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    var pts = Object.values(pointers);
+    if (pts.length === 2) {
+      lastDist = dist(pts[0], pts[1]);
+      lastMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    }
+  });
+  box.addEventListener('pointermove', function (ev) {
+    if (!pointers[ev.pointerId]) return;
+    var prev = pointers[ev.pointerId];
+    pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    var pts = Object.values(pointers);
+    if (pts.length === 2) {
+      var d = dist(pts[0], pts[1]);
+      var mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      if (lastDist > 0) setScale(zoom.scale * (d / lastDist));
+      if (lastMid && zoom.scale > 1) {
+        zoom.x += mid.x - lastMid.x;
+        zoom.y += mid.y - lastMid.y;
+        applyZoom();
+      }
+      lastDist = d;
+      lastMid = mid;
+    } else if (pts.length === 1 && zoom.scale > 1) {
+      zoom.x += ev.clientX - prev.x;
+      zoom.y += ev.clientY - prev.y;
+      applyZoom();
+    }
+  });
+  function endPointer(ev) {
+    var wasSingle = Object.keys(pointers).length === 1 && pointers[ev.pointerId];
+    delete pointers[ev.pointerId];
+    if (Object.keys(pointers).length < 2) { lastDist = 0; lastMid = null; }
+    if (wasSingle && ev.type === 'pointerup') {
+      var now = Date.now();
+      if (now - lastTap < 320) {
+        // 2回タップで拡大⇔元に戻す
+        if (zoom.scale > 1) resetZoom(); else setScale(2.5);
+        lastTap = 0;
+      } else {
+        lastTap = now;
+      }
+    }
+  }
+  box.addEventListener('pointerup', endPointer);
+  box.addEventListener('pointercancel', endPointer);
+  box.addEventListener('wheel', function (ev) {
+    ev.preventDefault();
+    setScale(zoom.scale * (ev.deltaY < 0 ? 1.12 : 1 / 1.12));
+  }, { passive: false });
+})();
+
+function openOverlay(f) {
+  state.viewing = f;
+  $('overlayTitle').textContent = f.name;
+  $('overlayBox').innerHTML = '<div class="wait">読み込んでいます…</div>';
+  $('overlay').classList.add('open');
+  resetZoom();
+  // まずサムネイルをすぐ出し、本体が届いたら差し替える
+  if (f.thumb) {
+    $('overlayBox').innerHTML = '<img alt="" src="' + f.thumb + '">';
+    applyZoom();
+  }
+  fetch(ENDPOINT + '?action=image&id=' + encodeURIComponent(f.id))
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (!data.ok) throw new Error(data.error || '');
+      if (state.viewing !== f) return;
+      $('overlayBox').innerHTML = '<img alt="" src="' + data.dataUrl + '">';
+      applyZoom();
+    })
+    .catch(function () {
+      if (state.viewing !== f) return;
+      if (!f.thumb) {
+        $('overlayBox').innerHTML = '<div class="wait">画像を読み込めませんでした。</div>';
+      }
+    });
+}
+$('overlayClose').onclick = function () {
+  $('overlay').classList.remove('open');
+  state.viewing = null;
+};
+$('overlayPick').onclick = function () {
+  if (!state.viewing) return;
+  state.selected = state.viewing;
+  $('overlay').classList.remove('open');
+  state.viewing = null;
+  renderPhotos(); renderMentionChip();
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  setTimeout(function () { $('text').focus(); }, 450);
+};
+
+function showMsg(cls, text) {
+  var msg = $('msg');
+  msg.className = 'composer-msg ' + cls;
+  msg.textContent = text;
+}
+function hideMsg() { $('msg').className = 'composer-msg'; }
+
+$('send').onclick = function () {
+  var text = $('text').value.trim();
+  if (!state.myName) {
+    showMsg('err', '先に上の名前（パパ／ママ／ひらり／はると／しゅう）を押してください。');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if (!text) {
+    showMsg('err', '意見を書いてください。');
+    $('text').focus();
+    return;
+  }
+  hideMsg();
+  $('send').disabled = true;
+  $('send').textContent = '送信中…';
+  fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      name: state.myName,
+      text: text,
+      kind: state.kind,
+      targetId: state.selected ? state.selected.id : '',
+      targetName: state.selected ? state.selected.name : '全体'
+    })
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (!data.ok) throw new Error(data.error || '送信に失敗しました');
+      state.opinions = data.opinions || state.opinions;
+      $('text').value = '';
+      renderPhotos(); renderOpinions();
+      showMsg('ok', '送りました ✓');
+      setTimeout(function () {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      }, 60);
+      setTimeout(hideMsg, 3000);
+    })
+    .catch(function () {
+      showMsg('err', '送れませんでした。もう一度「送る」を押してください。');
+    })
+    .then(function () {
+      $('send').disabled = false;
+      $('send').textContent = '送る';
+    });
+};
+
+load();
+</script>
+</body>
+</html>
