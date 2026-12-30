@@ -182,7 +182,7 @@
 <body>
 <header>
   <h1>🌾 米ポップ 家族意見</h1>
-  <p>上の写真を押すと大きく表示されます。「これに意見する」を押すと、その写真への意見になります。</p>
+  <p>上の写真・PDFを押すと大きく表示されます。「これに意見する」を押すと、その写真への意見になります。</p>
 </header>
 
 <div class="namebar">
@@ -312,7 +312,7 @@ function renderPhotos() {
       '<button class="zoom" aria-label="大きく見る">🔍</button>' +
       '<img alt="" loading="lazy" src="' + thumbUrl(f, 400) + '">' +
       '<div class="meta"><div class="name">' + esc(f.name) + '</div>' +
-      '<div class="date">' + fmtDate(f.modified) + '</div>' +
+      '<div class="date">' + fmtDate(f.modified) + (f.kind === 'pdf' ? '　<span style="font-weight:700;color:#c0392b;">PDF</span>' : '') + '</div>' +
       (n ? '<span class="count">意見 ' + n + '件</span>' : '') + '</div>';
     card.onclick = function () { openOverlay(f); };
     card.querySelector('.zoom').onclick = function (ev) {

@@ -55,12 +55,14 @@ function listFiles_() {
   while (it.hasNext()) {
     var f = it.next();
     var mime = f.getMimeType() || '';
-    if (mime.indexOf('image/') !== 0) continue;
+    var isPdf = mime === 'application/pdf';
+    if (mime.indexOf('image/') !== 0 && !isPdf) continue;
     // サムネイルはページ側がDriveの画像URLで直接表示する（ここでは返さない＝軽い）
     files.push({
       id: f.getId(),
       name: f.getName(),
-      modified: f.getLastUpdated().getTime()
+      modified: f.getLastUpdated().getTime(),
+      kind: isPdf ? 'pdf' : 'image'
     });
   }
   files.sort(function (a, b) { return b.modified - a.modified; });
@@ -106,7 +108,10 @@ function handleGet(e) {
       if (file.getSize() > MAX_IMAGE_BYTES) {
         return jsonOut_({ ok: false, error: 'too large' });
       }
-      var blob = file.getBlob();
+      // PDFは本体ではなく1ページ目の画像（サムネイル）を返す
+      var blob = (file.getMimeType() === 'application/pdf')
+        ? file.getThumbnail() : file.getBlob();
+      if (!blob) return jsonOut_({ ok: false, error: 'no image' });
       return jsonOut_({
         ok: true,
         name: file.getName(),
