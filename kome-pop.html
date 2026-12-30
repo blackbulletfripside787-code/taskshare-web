@@ -177,26 +177,37 @@
   }
   .overlay .zoombar button.reset { width: auto; padding: 0 20px; font-size: 15px; }
   .overlay .zoom-hint { color: rgba(255,255,255,.75); font-size: 13px; text-align: center; margin-top: 7px; }
+  .name-picker {
+    position: fixed; inset: 0; background: rgba(30, 28, 18, .55); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .name-picker.open { display: flex; }
+  .name-box {
+    background: #fffdf7; border-radius: 22px; padding: 24px 20px; width: 100%; max-width: 360px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.3); text-align: center;
+  }
+  .name-title { font-size: 21px; font-weight: 700; }
+  .name-sub { font-size: 14px; color: #8a8474; margin: 6px 0 18px; }
+  .name-buttons { display: flex; flex-direction: column; gap: 10px; }
+  .name-buttons button {
+    font: inherit; font-size: 19px; font-weight: 700; padding: 15px;
+    border: 2px solid #e3dcc8; border-radius: 16px; background: #fff; cursor: pointer; color: inherit;
+  }
+  .name-buttons button:active { background: #eef3df; border-color: #7a9a3d; }
+  .change-name {
+    font: inherit; font-size: 12px; color: #b0a98f; background: none; border: none;
+    cursor: pointer; padding: 4px 2px; float: right;
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>🌾 米ポップ 家族意見</h1>
-  <p>上の写真・PDFを押すと大きく表示されます。「これに意見する」を押すと、その写真への意見になります。</p>
-</header>
-
-<div class="namebar">
-  <span class="label">名前：</span>
-  <span id="names" style="display:contents;"></span>
-</div>
-
 <div class="strip-wrap">
   <div class="strip-title">写真 <span class="sub">← 横にスクロール →　押すと大きく表示</span></div>
   <div id="photos"><div class="loading">写真を読み込んでいます…</div></div>
 </div>
 
 <div class="chat">
-  <div class="chat-title">みんなの意見</div>
+  <div class="chat-title">みんなの意見<button class="change-name" id="changeName">名前を変更</button></div>
   <div id="opinions"><div class="loading">読み込んでいます…</div></div>
 </div>
 
@@ -213,6 +224,14 @@
       <button class="send" id="send">送る</button>
     </div>
     <div class="composer-msg" id="msg"></div>
+  </div>
+</div>
+
+<div class="name-picker" id="namePicker">
+  <div class="name-box">
+    <div class="name-title">あなたは誰ですか？</div>
+    <div class="name-sub">名前を押してください。次からは出ません。</div>
+    <div class="name-buttons" id="nameButtons"></div>
   </div>
 </div>
 
@@ -262,23 +281,24 @@ function opinionCount(fileId) {
   return state.opinions.filter(function (o) { return o.targetId === fileId; }).length;
 }
 
-// 名前（家族5人から選ぶ。スマホに覚える）
+// 名前は最初だけポップアップで選ぶ（スマホに覚えて、次からは出さない）
 try { state.myName = localStorage.getItem('komePopName') || ''; } catch (e) {}
+function openNamePicker() { $('namePicker').classList.add('open'); }
 FAMILY.forEach(function (n) {
   var b = document.createElement('button');
-  b.className = 'chip' + (n === state.myName ? ' on' : '');
   b.textContent = n;
   b.onclick = function () {
     state.myName = n;
     try { localStorage.setItem('komePopName', n); } catch (e) {}
-    Array.prototype.forEach.call($('names').children, function (c) {
-      c.classList.toggle('on', c.textContent === n);
-    });
+    $('namePicker').classList.remove('open');
     renderOpinions();
+    renderMentionChip();
     hideMsg();
   };
-  $('names').appendChild(b);
+  $('nameButtons').appendChild(b);
 });
+$('changeName').onclick = openNamePicker;
+if (!state.myName) openNamePicker();
 
 // 種類チップ
 KINDS.forEach(function (k) {
@@ -336,7 +356,7 @@ function renderMentionChip() {
   var chip = $('mentionChip');
   if (!state.selected) {
     chip.classList.remove('show');
-    $('text').placeholder = '意見を書く…（写真を選ぶと、その写真への意見になります）';
+    $('text').placeholder = (state.myName ? state.myName + 'として' : '') + '意見を書く…（写真を選ぶと、その写真への意見になります）';
     return;
   }
   chip.classList.add('show');
@@ -538,8 +558,7 @@ function hideMsg() { $('msg').className = 'composer-msg'; }
 $('send').onclick = function () {
   var text = $('text').value.trim();
   if (!state.myName) {
-    showMsg('err', '先に上の名前（パパ／ママ／ひらり／はると／しゅう）を押してください。');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    openNamePicker();
     return;
   }
   if (!text) {
