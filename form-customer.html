@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>デジタル申込書（共有版）</title>
+<!-- v72 F1〜F4 デザイン好み反映 (2026-12-31) -->
 <script>
 /* お客様用ページ（ファイル名に customer を含む、または ?customer=1）では、
    本文の描画前からスタッフ欄・下書き一覧・申込書プレビューを隠し、
@@ -1334,6 +1335,81 @@
     .draft-item:hover{border-color:var(--accent)}
     .input:focus{border-color:var(--accent)}
   }
+
+  /* ===== v72 F1〜F4 デザイン好み反映 (2026-12-31) ===== */
+  :root{--select-green:#14532d;--select-green-on:#ffffff}
+  @media (prefers-color-scheme: dark){:root{--select-green:#1e6b3c}}
+  /* F2 必須は赤い＊（文字は読み上げ用に残す） */
+  .badge.req{background:none;color:var(--danger);padding:0;font-size:0;line-height:1}
+  .badge.req::before{content:"＊";font-size:15px;font-weight:800}
+  /* F1 選択色は深い緑（スタッフ用チップは従来のスタッフ色を維持） */
+  .chip[aria-pressed="true"]{border-color:var(--select-green);background:var(--select-green);color:var(--select-green-on)}
+  .chip.staff-chip[aria-pressed="true"]{border-color:var(--staff);background:var(--staff);color:#fff}
+  .store-filter-tab.is-active,.date-filter-chip.is-active{border-color:var(--select-green);background:var(--select-green);color:var(--select-green-on)}
+  .agree.checked{border-color:var(--select-green)}
+  .agree input{accent-color:var(--select-green)}
+  /* F1 見出し：撮影店舗は太字、お子様の情報は21px */
+  .card h2{font-weight:800}
+  .store-title{font-weight:800}
+  details.child-acc>summary.child-title{font-size:21px;font-weight:800}
+  .child-name-in-title{font-size:15px;font-weight:700;color:var(--dim);margin-left:8px;overflow-wrap:anywhere}
+  /* F2 来店のきっかけは2列 */
+  #referralChips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #referralChips .chip{width:100%;text-align:center;padding:8px 6px;font-size:14.5px}
+  /* F1 住所・電話欄はコンパクト／F4 住所は折り返し */
+  .compact-card .field{margin-bottom:12px}
+  .compact-card .input{min-height:42px;padding:8px 12px}
+  textarea#address{line-height:1.55;overflow-wrap:anywhere;resize:vertical}
+  /* F1 受付番号は1桁ずつ区切る／F3 4桁で自動進行 */
+  .code-digits{display:flex;gap:10px;justify-content:center;margin:0 auto}
+  .code-digit{width:58px;height:70px;text-align:center;font-size:36px;font-weight:800;
+    font-variant-numeric:tabular-nums;border:2px solid var(--border);border-radius:14px;
+    background:var(--surface);color:var(--text);outline:none;padding:0}
+  .code-digit:focus{border-color:var(--select-green);box-shadow:0 0 0 3px color-mix(in srgb,var(--select-green) 30%,transparent)}
+  .code-digit:disabled{opacity:.5}
+  @media(max-width:380px){.code-digit{width:52px;height:64px;font-size:32px}}
+  /* F4 番号なしの新規入力は文字リンク */
+  .code-gate-new{width:auto;min-height:44px;border:0;background:none;padding:8px 12px;
+    font-size:15px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+  /* F4 読み込みは回転マーク */
+  .spinner{width:36px;height:36px;margin:0 auto 14px;border-radius:50%;
+    border:4px solid var(--surface-alt);border-top-color:var(--accent);
+    animation:f72spin .8s linear infinite}
+  .draft-live .dot{width:13px;height:13px;background:none;border-radius:50%;
+    border:2.5px solid var(--surface-alt);border-top-color:var(--accent);
+    animation:f72spin .8s linear infinite}
+  .draft-live.failed .dot{border-top-color:var(--danger);animation:none}
+  @keyframes f72spin{to{transform:rotate(360deg)}}
+  /* F3 未入力は上部にまとめる */
+  .error-summary{border:2px solid var(--danger);border-radius:16px;background:var(--surface);
+    padding:14px 16px;margin:0 0 14px}
+  .error-summary .t{margin:0 0 6px;font-size:15px;font-weight:800;color:var(--danger)}
+  .error-summary ul{margin:0;padding-left:20px;font-size:14px;line-height:1.7;font-weight:600}
+  /* F3 下書きは撮影日ごと */
+  .draft-date-group{margin:10px 2px 0;font-size:14px;font-weight:800;color:var(--dim)}
+  .draft-date-group .n{font-weight:700}
+  /* F1 横スライド（ステップ切替） */
+  .slide-in{animation:f72slide .32s ease both}
+  @keyframes f72slide{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+  /* F2 重要事項は下から開く */
+  #signCard.sheet-up{animation:f72sheet .38s cubic-bezier(.2,.9,.25,1) both;
+    border-radius:24px 24px 16px 16px;position:relative}
+  #signCard.sheet-up::before{content:"";display:block;width:44px;height:5px;border-radius:99px;
+    background:var(--border);margin:-4px auto 12px}
+  @keyframes f72sheet{from{opacity:.4;transform:translateY(56px)}to{opacity:1;transform:none}}
+  /* F4 撮影日 前後移動 */
+  .shoot-date-row{display:flex;gap:8px;align-items:stretch}
+  .shoot-date-row .input{flex:1;min-width:0}
+  .shoot-date-nav{flex-shrink:0;width:46px;min-height:44px;border:1px solid var(--border);
+    border-radius:12px;background:var(--surface);font-size:20px;font-weight:800;color:var(--accent)}
+  /* F4 端末の下書きはカード全体で再開 */
+  #homeLocalDraft{cursor:pointer}
+  #homeLocalDraft:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+  /* F2 進捗は5本のバー（少し太く） */
+  .cust5-segs span{height:6px}
+  main:has(> #formView.hidden) #cust5Nav{display:none!important}
+  @media(prefers-reduced-motion:reduce){
+    .spinner,.draft-live .dot,.slide-in,#signCard.sheet-up{animation:none}}
   /* お客様画面 デザイン① 紫ヘッダー＋5ステップ */
   body.cust-design1{background:#f6f5fa}
   body.cust-design1 header{background:linear-gradient(135deg,#7655d9,#9a7fe8);color:#fff;
@@ -1395,7 +1471,7 @@
             <label for="staffMemo">下書きタイトル（メモ）</label>
             <input class="input" id="staffMemo" aria-label="下書きタイトル（メモ）" maxlength="60"
               placeholder="例：七五三・午前／要確認" />
-            <details class="explain"><summary>説明</summary><p class="hint">メモはお客様用ページには表示されません。</p></details>
+            <p class="hint">メモはお客様用ページには表示されません。</p>
           </div>
         </div>
       </div>
@@ -1410,6 +1486,7 @@
 
   <div id="loadingView" class="hidden">
     <section class="card loading-card">
+      <div class="spinner" aria-hidden="true"></div>
       <h2 class="maru" id="loadingTitle">下書きを読み込んでいます…</h2>
       <p id="loadingText">少々お待ちください。</p>
       <button type="button" class="flow-btn primary hidden" id="loadingRetryBtn">もう一度読み込む</button>
@@ -1427,9 +1504,17 @@
     <section class="card code-gate-card" aria-label="受付番号の入力">
       <h2 class="maru">受付番号を入力してください</h2>
       <p class="gate-lead">スタッフからお伝えした4桁の受付番号を入力してください。</p>
-      <label class="code-gate-label" for="receptionCodeInput">受付番号（4桁）</label>
-      <input class="input code-gate-input" id="receptionCodeInput" aria-label="受付番号（4桁）"
-        inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="0000" />
+      <span class="code-gate-label" id="codeGateLabel">受付番号（4桁）</span>
+      <div class="code-digits" role="group" aria-labelledby="codeGateLabel">
+        <input class="code-digit" data-code-digit="0" aria-label="受付番号1桁目"
+          inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="0" />
+        <input class="code-digit" data-code-digit="1" aria-label="受付番号2桁目"
+          inputmode="numeric" autocomplete="off" maxlength="1" placeholder="0" />
+        <input class="code-digit" data-code-digit="2" aria-label="受付番号3桁目"
+          inputmode="numeric" autocomplete="off" maxlength="1" placeholder="0" />
+        <input class="code-digit" data-code-digit="3" aria-label="受付番号4桁目"
+          inputmode="numeric" autocomplete="off" maxlength="1" placeholder="0" />
+      </div>
       <p class="code-gate-error hidden" id="codeGateError" role="alert"></p>
       <button type="button" class="code-gate-submit" id="codeGateSubmit">受付番号で入力を始める</button>
       <div class="code-gate-divider" aria-hidden="true">または</div>
@@ -1452,7 +1537,7 @@
       <span class="sub">受付番号が自動で発行されます</span>
     </button>
 
-    <section class="card staff-home-local hidden" id="homeLocalDraft" aria-label="この端末の下書き">
+    <section class="card staff-home-local hidden" id="homeLocalDraft" aria-label="この端末の下書き（タップで続きから入力）" role="button" tabindex="0">
       <h2 class="maru">この端末の下書き</h2>
       <p class="staff-home-lead" id="homeLocalDraftText"></p>
       <button type="button" class="flow-btn primary" id="homeLocalDraftBtn">続きから入力する</button>
@@ -1483,17 +1568,28 @@
       <button type="button" class="draft-filter-clear-all">絞り込みを解除</button>
     </div>
     <p class="list-msg" id="homeDraftListMsg" role="status">読み込んでいます…</p>
-    <p class="draft-live" id="homeDraftListLive"><span class="dot" aria-hidden="true"></span><span>自動更新中（5秒ごと）</span></p>
     <div class="draft-list" id="homeDraftListItems"></div>
+    <p class="draft-live" id="homeDraftListLive"><span class="dot" aria-hidden="true"></span><span>自動更新中（5秒ごと）</span></p>
   </div>
 
   <div id="formView">
+
+    <div class="draft-banner hidden" id="draftBanner" role="status">
+      <p class="t maru">前回の入力内容を復元しました</p>
+      <p id="draftBannerText"></p>
+      <button type="button" id="draftClearBtn">下書きを消して最初から入力する</button>
+    </div>
 
     <header>
       <p class="brand">PIC photo &amp; cinema</p>
       <h1 class="maru">撮影申込書</h1>
       <p class="lead hidden" id="headerLead"></p>
     </header>
+
+    <div class="error-summary hidden" id="errorSummary" role="alert">
+      <p class="t">未入力・未選択の項目があります</p>
+      <ul id="errorSummaryList"></ul>
+    </div>
 
     <div class="mode-banner hidden" id="modeBanner" role="status">
       <p class="t maru" id="modeBannerTitle"></p>
@@ -1502,12 +1598,6 @@
 
     <button type="button" class="hidden" id="requiredBypassBtn"
       style="width:100%;margin:10px 0;padding:12px;border-radius:11px;border:none;background:var(--surface-alt);color:var(--text);font-weight:800;cursor:pointer"></button>
-
-    <div class="draft-banner hidden" id="draftBanner" role="status">
-      <p class="t maru">前回の入力内容を復元しました</p>
-      <p id="draftBannerText"></p>
-      <button type="button" id="draftClearBtn">下書きを消して最初から入力する</button>
-    </div>
 
     <!-- 次へ／お客様の入力送信は上部に置く。スタッフの送信／再送信は右下の下タブだけ
          （最後のステップではこのバーを出さない）。前のステップへは下部のタブで戻る -->
@@ -1522,7 +1612,7 @@
     <div id="step0">
       <p class="intro" id="step0Intro">保護者様のお名前とご連絡先をお願いします。</p>
       <section class="card">
-        <h2 class="maru">撮影店舗</h2>
+        <h2 class="maru store-title">撮影店舗</h2>
         <div class="field">
           <div class="field-label">撮影店舗<span class="badge req">必須</span></div>
           <div class="chips" role="group" aria-label="撮影店舗" id="storeChips"></div>
@@ -1600,7 +1690,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card compact-card">
         <h2 class="maru">ご住所・お電話番号</h2>
         <div class="grid2 grid-postal">
           <div class="field">
@@ -1618,7 +1708,7 @@
         </div>
         <div class="field">
           <div class="field-label">住所（市区町村・番地・建物名・部屋番号）<span class="badge req">必須</span></div>
-          <input class="input" id="address" aria-label="住所" placeholder="例：架空市架空町1-2-3 ○○マンション101号室" autocomplete="street-address" />
+          <textarea class="input" id="address" rows="2" aria-label="住所" placeholder="例：架空市架空町1-2-3 ○○マンション101号室" autocomplete="street-address"></textarea>
           <div class="postal-confirm hidden" id="postalConfirm"></div>
           <p class="error hidden" data-error="address"></p>
           <details class="explain"><summary>説明</summary><p class="hint">郵便番号を7桁入れると、都道府県と市区町村・町名まで自動で入ります。番地・建物名・部屋番号は続けてご記入ください。番地のハイフンは半角「-」に自動で直ります。</p></details>
@@ -1626,7 +1716,7 @@
         <div class="grid2">
           <div class="field">
             <div class="field-label">携帯電話<span class="badge req">必須</span></div>
-            <input class="input" id="mobile" aria-label="携帯電話" type="tel" inputmode="tel" placeholder="090-0000-0000" autocomplete="tel" />
+            <input class="input" id="mobile" aria-label="携帯電話" type="tel" inputmode="tel" placeholder="例：090-0000-0000" autocomplete="tel" />
             <p class="hint">数字だけ入力してください。半角ハイフンは自動で入ります。</p>
             <p class="error hidden" data-error="mobile"></p>
           </div>
@@ -1644,13 +1734,14 @@
         <div class="field">
           <div class="field-label">ご来店区分<span class="badge req">必須</span></div>
           <div class="chips" role="group" aria-label="ご来店区分" id="visitTypeChips"></div>
+          <p class="hint">初めての方は「ご新規」、以前に撮影された方は「リピーター」を選んでください。</p>
           <p class="error hidden" data-error="visitType"></p>
         </div>
         <div class="field hidden" id="repeaterCategoryField">
           <div class="field-label">リピーターの撮影区分<span class="badge req">必須</span></div>
           <div class="chips" role="group" aria-label="リピーターの撮影区分" id="repeaterCategoryChips"></div>
           <p class="error hidden" data-error="repeaterShootCategory"></p>
-          <details class="explain"><summary>説明</summary><p class="hint">イベント撮影か、本番撮影かをお選びください。</p></details>
+          <p class="hint">イベント撮影か、本番撮影かをお選びください。</p>
         </div>
         <div class="field" id="referralField">
           <div class="field-label">ご来店のきっかけは何ですか？<span class="badge req">必須</span></div>
@@ -1679,13 +1770,14 @@
 
       <!-- お客様用備考：イレギュラーな事情（未定のお誕生日など）を書ける任意欄。
            スタッフ欄の備考とは別に持ち、申込書・送信内容では【お客様備考】として出す -->
-      <section class="card" id="customerRemarksCard">
+      <details class="card acc" id="customerRemarksCard">
+        <summary class="maru">備考（お客様用）<span class="badge opt">任意</span></summary>
         <div class="field">
-          <div class="field-label"><label for="customerRemarks">備考（お客様用）</label><span class="badge opt">任意</span></div>
+          <div class="field-label"><label for="customerRemarks">備考</label></div>
           <textarea class="input" id="customerRemarks" rows="3" placeholder="例：これから生まれるお子様は名前だけ決まっていて、お誕生日は未定です"></textarea>
           <p class="hint">通常の欄に入らないこと・未定のことがあれば、こちらにご記入ください。備考に書いていただければ、未定のお子様情報は空欄のままで大丈夫です。</p>
         </div>
-      </section>
+      </details>
 
       <!-- お客様用：入力完了ボタンは「申込書の記入はここまでです」のカードのすぐ上に置く。
            押すと「スタッフからご案内がございます そのままお待ちください」になり、
@@ -1736,7 +1828,7 @@
     <!-- STEP 2 -->
     <div id="step2" class="hidden">
       <div class="submit-error hidden" id="submitError" role="alert">
-        <p class="t">送信できませんでした</p>
+        <p class="t">⚠送信できませんでした</p>
         <p id="submitErrorDetail"></p>
         <p style="margin-top:8px">入力内容はそのまま残っています。<strong>Google側の承認・公開設定が未完了の場合は、設定が終わるまで再送しても送信できません。</strong>その場合は入力内容をコピーして控えてください。通信の問題の場合は、右下の「再送する」でもう一度お試しください。</p>
         <button type="button" class="copy-btn" id="copySubmitBtn">入力内容をコピーする</button>
@@ -1749,7 +1841,11 @@
         <div class="grid2">
           <div class="field">
             <div class="field-label">撮影日<span class="badge req">必須</span></div>
-            <input class="input" type="date" id="shootDate" aria-label="撮影日" />
+            <div class="shoot-date-row">
+              <button type="button" class="shoot-date-nav" id="shootDatePrev" aria-label="撮影日を前日へ">‹</button>
+              <input class="input" type="date" id="shootDate" aria-label="撮影日（日付を指定できます）" />
+              <button type="button" class="shoot-date-nav" id="shootDateNext" aria-label="撮影日を翌日へ">›</button>
+            </div>
             <p class="error hidden" data-error="shootDate"></p>
           </div>
           <div class="field">
@@ -1806,11 +1902,14 @@
           <p class="error hidden" data-error="todayMethod"></p>
         </div>
         <p class="warn hidden" id="payWarn"></p>
-        <div class="field">
-          <div class="field-label">備考<span class="badge opt">任意</span></div>
-          <textarea class="input" id="remarks" aria-label="備考" rows="3" placeholder="備考があればご記入ください"></textarea>
-          <p class="error hidden" data-error="remarks"></p>
-        </div>
+        <details class="acc" id="staffRemarksAcc">
+          <summary class="maru">備考<span class="badge opt">任意</span></summary>
+          <div class="field">
+            <div class="field-label"><label for="remarks">備考</label></div>
+            <textarea class="input" id="remarks" aria-label="備考" rows="3" placeholder="備考があればご記入ください"></textarea>
+            <p class="error hidden" data-error="remarks"></p>
+          </div>
+        </details>
       </section>
       <!-- 複製は普段使わないのでアコーディオンにしまう。下書きは自動保存されるため保存ボタンは置かない -->
       <details class="card staff-card acc" id="issueCard">
@@ -2091,8 +2190,8 @@
       </div>
       <!-- 一覧は5秒ごとに自動更新するので、手動の「一覧を更新する」は置かない -->
       <p class="list-msg" id="draftListMsg" role="status">読み込んでいます…</p>
-      <p class="draft-live" id="draftListLive"><span class="dot" aria-hidden="true"></span><span>自動更新中（5秒ごと）</span></p>
       <div class="draft-list" id="draftListItems"></div>
+      <p class="draft-live" id="draftListLive"><span class="dot" aria-hidden="true"></span><span>自動更新中（5秒ごと）</span></p>
     </div>
   </div>
 </div>
@@ -3099,7 +3198,10 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
 
 var noticeTimer=null;
 function notice(msg){
-  var el=$("notice"); el.textContent=msg; el.classList.remove("hidden");
+  var el=$("notice");
+  var done=/しました|完了しました|発行しました/.test(msg)&&
+    !/できません|失敗|足りない|お願いします/.test(msg);
+  el.textContent=(done?"✓":"")+msg; el.classList.remove("hidden");
   clearTimeout(noticeTimer);
   noticeTimer=setTimeout(function(){el.classList.add("hidden");},5000);
 }
@@ -3306,7 +3408,7 @@ function shootDateTimeLabel(shootDate,shootTime){
 /* 下書きタイトルは「受付番号：撮影日・撮影時間：お客様名：メモ」の形（無い部分は省略） */
 function draftTitleParts(code,shootDate,shootTime,name,memo){
   var parts=[];
-  if(code)parts.push({cls:"reception-code",text:"受付番号 "+code});
+  if(code)parts.push({cls:"reception-code",text:"受付番号 "+formatCodeDigits(code)});
   var when=shootDateTimeLabel(shootDate,shootTime);
   if(when)parts.push({cls:"shoot-datetime",text:when});
   if(String(name||"").trim())parts.push({cls:"",text:String(name).trim()});
@@ -3467,22 +3569,22 @@ function shootTypesLabel(){
 }
 
 /* ---------- chips ---------- */
-function renderChips(containerId,options,isSelected,onToggle,staff){
+function renderChips(containerId,options,isSelected,onToggle,staff,labels){
   var box=$(containerId); box.innerHTML="";
   options.forEach(function(opt){
     var b=document.createElement("button");
     b.type="button"; b.className="chip"+(staff?" staff-chip":"");
     var sel=isSelected(opt);
     b.setAttribute("aria-pressed",sel?"true":"false");
-    b.textContent=(sel?"✓ ":"")+opt;
+    b.textContent=(sel?"✓ ":"")+((labels&&labels[opt])||opt);
     b.addEventListener("click",function(){onToggle(opt);});
     box.appendChild(b);
   });
 }
-function singleChips(id,options,key,staff){
+function singleChips(id,options,key,staff,labels){
   renderChips(id,options,function(o){return data[key]===o;},function(o){
     data[key]=(data[key]===o?"":o); refreshStep0(); refreshStep2();
-  },staff);
+  },staff,labels);
 }
 function refreshStep0(){
   singleChips("storeChips",STORES,"store");
@@ -3524,7 +3626,8 @@ function refreshStep0(){
     });
   singleChips("referralChips",REFERRALS,"referral");
   $("referralOther").classList.toggle("hidden",data.referral!=="その他");
-  singleChips("photoUseChips",["全員可能","お子様のみ可能","不可能"],"photoUse");
+  singleChips("photoUseChips",["全員可能","お子様のみ可能","不可能"],"photoUse",false,
+    {"全員可能":"全員OK","お子様のみ可能":"お子様のみ","不可能":"NG"});
   singleChips("postcardChips",["可能","不可能"],"postcard");
 }
 function refreshStep2(){
@@ -3533,17 +3636,22 @@ function refreshStep2(){
 }
 
 /* ---------- children ---------- */
+var childAccOpen={};
 function renderChildren(){
   var box=$("childrenList"); box.innerHTML="";
   data.children.forEach(function(child,i){
     var age=ageAtShoot(child.birthDate,data.shootDate);
-    var sec=document.createElement("section"); sec.className="card";
+    var sec=document.createElement("details"); sec.className="card acc child-acc";
+    sec.open=childAccOpen[i]!==false||!!lastValidationErrors["child"+i];
+    sec.addEventListener("toggle",function(){childAccOpen[i]=sec.open;});
     sec.innerHTML=
-      '<h2 class="maru">お子様 '+(i+1)+'</h2>'+
-      '<div class="field"><div class="field-label">ふりがな<span class="badge req">必須</span></div>'+
-      '<input class="input" data-child="'+i+'" data-key="furigana" aria-label="お子様'+(i+1)+'ふりがな" placeholder="例：かくう はな" value="'+esc(toHiragana(child.furigana))+'"></div>'+
+      '<summary class="maru child-title">お子様 '+(i+1)+
+      '<span class="child-name-in-title" data-child-title-name="'+i+'">'+
+      esc(child.name||"")+'</span></summary>'+
       '<div class="field"><div class="field-label">お名前<span class="badge req">必須</span></div>'+
       '<input class="input big" data-child="'+i+'" data-key="name" aria-label="お子様'+(i+1)+'お名前" value="'+esc(child.name)+'"></div>'+
+      '<div class="field"><div class="field-label">ふりがな<span class="badge req">必須</span></div>'+
+      '<input class="input" data-child="'+i+'" data-key="furigana" aria-label="お子様'+(i+1)+'ふりがな" placeholder="例：かくう はな" value="'+esc(toHiragana(child.furigana))+'"></div>'+
       '<div class="grid2">'+
         '<div class="field"><div class="field-label">性別<span class="badge req">必須</span></div>'+
         '<div class="chips" role="group" aria-label="お子様'+(i+1)+'性別" id="genderChips'+i+'"></div></div>'+
@@ -3579,6 +3687,10 @@ function renderChildren(){
       /* ふりがなはひらがな表示（変換中は欄を書き換えず、確定後に直す） */
       if(key==="furigana")value=e.isComposing?toHiragana(value):convertFuriganaInput(input);
       data.children[+input.getAttribute("data-child")][key]=value;
+      if(key==="name"){
+        var t=box.querySelector('[data-child-title-name="'+input.getAttribute("data-child")+'"]');
+        if(t)t.textContent=value;
+      }
       if(key==="birthDate")renderChildren();
     });
     if(key==="furigana")input.addEventListener("compositionend",function(){
@@ -3896,6 +4008,7 @@ function renderCustomerPhase(){
   ["childrenList","addChildBtn","customerRemarksCard","completeCard"]
     .forEach(function(id){$(id).classList.toggle("hidden",signPhase);});
   $("signCard").classList.toggle("hidden",isCustomerMode&&!customerSignPhase);
+  $("signCard").classList.toggle("sheet-up",signPhase);
   $("bottomNav").classList.toggle("hidden",signPhase);
   $("step1Intro").textContent=signPhase
     ?"最後に、重要事項のご確認とサインをお願いします。"
@@ -3918,6 +4031,8 @@ function goToStep(i){
   i=Math.min(isCustomerMode?1:2,Math.max(0,i));
   step=i;
   [0,1,2].forEach(function(n){$("step"+n).classList.toggle("hidden",n!==step);});
+  var stepEl=$("step"+step);
+  if(stepEl){stepEl.classList.remove("slide-in");void stepEl.offsetWidth;stepEl.classList.add("slide-in");}
   renderStepTabs();
   if(step===1){renderChildren();drawSignature();}
   if(step===2){renderItems();refreshStep2();}
@@ -3944,6 +4059,12 @@ function goToStep(i){
 var lastValidationErrors={};
 function setErrors(errors){
   lastValidationErrors=errors||{};
+  var summary=$("errorSummary"),summaryList=$("errorSummaryList");
+  if(summary&&summaryList){
+    var msgs=Object.keys(errors).map(function(k){return errors[k];}).filter(Boolean);
+    summaryList.innerHTML=msgs.map(function(m){return "<li>"+esc(m)+"</li>";}).join("");
+    summary.classList.toggle("hidden",!msgs.length);
+  }
   document.querySelectorAll("[data-error]").forEach(function(el){
     var key=el.getAttribute("data-error");
     if(errors[key]){el.textContent=errors[key];el.classList.remove("hidden");}
@@ -5193,14 +5314,14 @@ function renderCustomerQrPanel(){
       :codeLocked
         ?"この受付番号はロック中です。解除してからお客様へ伝えてください。"
         :"読み込んだら受付番号を入力してください。";
-    $("customerQrCodeValue").textContent=data.receptionCode||"";
+    $("customerQrCodeValue").textContent=formatCodeDigits(data.receptionCode);
     codeBox.classList.toggle("hidden",!data.receptionCode);
   }else if(data.receptionCode){
     /* 新規作成した時点で受付番号を発行・表示する（サーバー保存の完了前・失敗時も番号は出す） */
     $("customerQrText").textContent=serverSaving
       ?"保存しています…"
       :"まだ保存できていません。自動で再試行しています。通信をご確認ください。";
-    $("customerQrCodeValue").textContent=data.receptionCode;
+    $("customerQrCodeValue").textContent=formatCodeDigits(data.receptionCode);
     codeBox.classList.remove("hidden");
   }else{
     $("customerQrText").textContent=
@@ -5769,7 +5890,7 @@ function updateModeBanner(){
   if(isCustomerMode&&customerSignPhase){banner.classList.add("hidden");return;}
   if(!draftId){
     if(!isCustomerMode&&data.receptionCode){
-      $("modeBannerTitle").textContent="受付番号 "+data.receptionCode;
+      $("modeBannerTitle").textContent="受付番号 "+formatCodeDigits(data.receptionCode);
       $("modeBannerText").textContent=serverSaving
         ?"保存しています…"
         :"まだ保存できていません。自動で再試行しています。通信をご確認ください。";
@@ -6311,6 +6432,43 @@ function updateDateFilterUI(ids,metas){
   var clearBtn=box.querySelector(".date-filter-clear");
   if(clearBtn)clearBtn.classList.toggle("hidden",draftDateFilter!=="date");
 }
+/* 下書きは撮影日ごとにまとめる（撮影日順・未設定は最後） */
+function groupDraftItemsByShootDate(box,items){
+  if(!box)return;
+  box.querySelectorAll(".draft-date-group").forEach(function(h){h.remove();});
+  var focused=box.contains(document.activeElement);
+  var ordered=items.slice();
+  if(!focused){
+    ordered.sort(function(a,b){
+      var ma=draftItemFilterMeta(a),mb=draftItemFilterMeta(b);
+      var ka=(ma.dateKnown&&parseDate(ma.shootDate))?ma.shootDate:"9999-99-99";
+      var kb=(mb.dateKnown&&parseDate(mb.shootDate))?mb.shootDate:"9999-99-99";
+      if(ka!==kb)return ka<kb?-1:1;
+      return items.indexOf(a)-items.indexOf(b);
+    });
+    ordered.forEach(function(div){box.appendChild(div);});
+  }
+  var counts={};
+  ordered.forEach(function(div){
+    if(div.classList.contains("hidden"))return;
+    var meta=draftItemFilterMeta(div);
+    var key=(meta.dateKnown&&parseDate(meta.shootDate))?meta.shootDate:"__unset__";
+    counts[key]=(counts[key]||0)+1;
+  });
+  var lastKey=null;
+  ordered.forEach(function(div){
+    if(div.classList.contains("hidden"))return;
+    var meta=draftItemFilterMeta(div);
+    var key=(meta.dateKnown&&parseDate(meta.shootDate))?meta.shootDate:"__unset__";
+    if(key===lastKey)return;
+    lastKey=key;
+    var h=document.createElement("p");
+    h.className="draft-date-group";
+    h.innerHTML=esc(key==="__unset__"?"撮影日未設定":formatDateJa(key))+
+      ' <span class="n">'+counts[key]+'件</span>';
+    box.insertBefore(h,div);
+  });
+}
 /* 両方の一覧（ホーム／ダイアログ）に現在の絞り込みを反映する */
 function refreshDraftFilters(){
   DRAFT_FILTER_TARGETS.forEach(function(ids){
@@ -6330,6 +6488,7 @@ function refreshDraftFilters(){
         if(meta.pending)pending++;
       }
     });
+    groupDraftItemsByShootDate(box,items);
     renderStoreFilterTabs(ids,metas);
     updateDateFilterUI(ids,metas);
     var status=$(ids.filterStatus);
@@ -6449,7 +6608,7 @@ function fetchDraftList(target,opts){
        各下書きの詳細から読み込む。店舗タブ・撮影日で正しく絞り込めるよう
        全件を読み込む（新しい順に3件ずつ並行）。
        自動更新時は、更新日時が変わっていない件は詳細キャッシュを使う。 */
-    var countText="全"+items.length+"件（新しい順）";
+    var countText="全"+items.length+"件（撮影日ごと）";
     if(msg.textContent!==countText)msg.textContent=countText;
     var loaders=[];
     items.forEach(function(item,index){
@@ -6636,8 +6795,8 @@ function fetchDraftList(target,opts){
         if(badge){
           badge.classList.toggle("hidden",!(locked||unlockedValid));
           badge.classList.toggle("unlocked",unlockedValid);
-          badge.innerHTML=locked
-            ?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>ロック中'
+          badge.textContent=locked
+            ?"ロック中"
             :unlockedValid
               ?"解除済み（"+codeValidUntilLabel(currentIssuedAt,currentUnlockedAt)+"まで）"
               :"";
@@ -6649,9 +6808,7 @@ function fetchDraftList(target,opts){
           unlockBtn.classList.toggle("hidden",
             !(locked&&detailState==="loaded"&&id));
           unlockBtn.disabled=lockSaving||!id;
-          unlockBtn.innerHTML=lockSaving
-            ?"<span>解除しています…</span>"
-            :'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/></svg><span>ロック解除</span>';
+          unlockBtn.textContent=lockSaving?"解除しています…":"ロック解除";
           unlockBtn.setAttribute("aria-label","受付番号のロックを解除する（2日間開けます）");
           unlockBtn.title="解除すると、その時点から2日間、受付番号で開けるようになります";
         }
@@ -7350,6 +7507,27 @@ function showCodeGate(){
   gate.classList.remove("hidden");
   window.scrollTo(0,0);
 }
+/* 受付番号は1桁ずつの欄。入力すると次の桁へ自動で進み、4桁そろうと照合する */
+function codeDigitEls(){
+  return Array.prototype.slice.call(document.querySelectorAll("[data-code-digit]"));
+}
+function codeGateValue(){
+  return codeDigitEls().map(function(el){return el.value;}).join("");
+}
+function setCodeGateValue(v){
+  var digits=String(v||"").replace(/\D/g,"").slice(0,4);
+  codeDigitEls().forEach(function(el,i){el.value=digits[i]||"";});
+}
+function focusCodeGate(selectAll){
+  var els=codeDigitEls(); if(!els.length)return;
+  var target=els.filter(function(el){return !el.value;})[0]||els[els.length-1];
+  if(selectAll)target=els[0];
+  target.focus(); if(target.select)try{target.select();}catch(_){}
+}
+function formatCodeDigits(code){
+  var c=normalizeReceptionCode(code);
+  return c?c.split("").join(" "):String(code||"");
+}
 function setCodeGateError(msg){
   var el=$("codeGateError"); if(!el)return;
   el.textContent=msg||"";
@@ -7360,7 +7538,7 @@ function updateCodeGateButton(){
   btn.disabled=codeGateSearching;
   btn.textContent=codeGateSearching?"受付番号を照合しています…":"受付番号で入力を始める";
   $("codeGateNew").disabled=codeGateSearching;
-  $("receptionCodeInput").disabled=codeGateSearching;
+  codeDigitEls().forEach(function(el){el.disabled=codeGateSearching;});
 }
 function findDraftByReceptionCode(code){
   return gasFetchJson(SUBMIT_URL+"?code="+encodeURIComponent(code),{method:"GET"})
@@ -7382,11 +7560,10 @@ function findDraftByReceptionCode(code){
 }
 function submitReceptionCode(){
   if(codeGateSearching)return;
-  var input=$("receptionCodeInput");
-  var code=normalizeReceptionCode(input.value);
+  var code=normalizeReceptionCode(codeGateValue());
   if(!code){
     setCodeGateError("受付番号は4桁の数字で入力してください。スタッフからお伝えした番号をご確認ください。");
-    input.focus();
+    focusCodeGate();
     return;
   }
   codeGateSearching=true;
@@ -7397,21 +7574,19 @@ function submitReceptionCode(){
     updateCodeGateButton();
     if(!found){
       setCodeGateError("受付番号 "+code+" に合う下書きが見つかりませんでした。番号をご確認のうえ、もう一度入力するか、スタッフへお声がけください。");
-      input.focus();
-      input.select();
+      focusCodeGate(true);
       return;
     }
     if(found.locked){
       setCodeGateError("受付番号 "+code+" は発行から2日以上経ったためロックされています。スタッフへお声がけください。スタッフがロックを解除すると開けるようになります。");
-      input.focus();
-      input.select();
+      focusCodeGate(true);
       return;
     }
     if(!found.draft){
       /* お客様モードでは ?id= での取得は行わない。
          照合応答に下書きが含まれていない場合はスタッフへ案内する */
       setCodeGateError("下書きを読み込めませんでした。スタッフへお声がけください。");
-      input.focus();
+      focusCodeGate();
       return;
     }
     hideCodeGate();
@@ -7457,7 +7632,7 @@ function backToCodeGate(){
   syncInputsFromData();
   refreshStep0(); renderChildren(); renderItems(); refreshStep2();
   setCodeGateError("");
-  $("receptionCodeInput").value="";
+  setCodeGateValue("");
   updateUrlForDraft();
   applyModeUI();
   showCodeGate();
@@ -7641,17 +7816,29 @@ function initDraftFlow(){
     if(pendingLoad)loadDraftById(pendingLoad.id,pendingLoad.staff);
   });
   /* 店頭固定QR：受付番号入力画面 */
-  var codeInput=$("receptionCodeInput");
-  codeInput.addEventListener("input",function(){
-    var digits=String(codeInput.value||"")
-      .replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
-      .replace(/\D/g,"").slice(0,4);
-    if(codeInput.value!==digits)codeInput.value=digits;
-    setCodeGateError("");
-    if(digits.length===4)submitReceptionCode();
-  });
-  codeInput.addEventListener("keydown",function(e){
-    if(e.key==="Enter"){e.preventDefault();submitReceptionCode();}
+  codeDigitEls().forEach(function(el,i,els){
+    el.addEventListener("input",function(){
+      var digits=String(el.value||"")
+        .replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+        .replace(/\D/g,"");
+      setCodeGateError("");
+      if(digits.length>1){ /* 貼り付け・自動入力は4桁に振り分ける */
+        setCodeGateValue((codeGateValue().slice(0,i)+digits).slice(0,4));
+      }else{
+        el.value=digits;
+      }
+      if(codeGateValue().length===4){submitReceptionCode();return;}
+      if(digits&&i<els.length-1)els[i+1].focus();
+    });
+    el.addEventListener("keydown",function(e){
+      if(e.key==="Enter"){e.preventDefault();submitReceptionCode();}
+      else if(e.key==="Backspace"&&!el.value&&i>0){
+        e.preventDefault(); els[i-1].focus();
+        if(els[i-1].select)try{els[i-1].select();}catch(_){}
+      }else if(e.key==="ArrowLeft"&&i>0){e.preventDefault();els[i-1].focus();}
+      else if(e.key==="ArrowRight"&&i<els.length-1){e.preventDefault();els[i+1].focus();}
+    });
+    el.addEventListener("focus",function(){if(el.select)try{el.select();}catch(_){}});
   });
   $("codeGateSubmit").addEventListener("click",submitReceptionCode);
   $("codeGateNew").addEventListener("click",startNewCustomerInput);
@@ -7919,6 +8106,7 @@ function submitForm(){
     });
   }else proceedSubmit();
 }
+
 
 /* ---------- improvement request FAB ---------- */
 var requestTarget="全て",requestImageBase64=null,requestSending=false;
@@ -8233,6 +8421,10 @@ function syncInputsFromData(){
   if(visitAcc)visitAcc.open=true;
   var issueCard=$("issueCard");
   if(issueCard)issueCard.open=false;
+  var cr=$("customerRemarksCard");
+  if(cr)cr.open=!!String(data.customerRemarks||"").trim();
+  var sr=$("staffRemarksAcc");
+  if(sr)sr.open=!!String(data.remarks||"").trim();
 }
 function resetForm(){
   clearTimeout(serverAutosaveTimer); clearTimeout(serverAutosaveRetryTimer);
@@ -8261,7 +8453,7 @@ function resetForm(){
   /* お客様用ページ（店頭固定QR）では、次のお客様用に受付番号入力画面へ戻す */
   if(isCustomerPage){
     setCodeGateError("");
-    $("receptionCodeInput").value="";
+    setCodeGateValue("");
     showCodeGate();
   }else hideCodeGate();
 }
@@ -8413,6 +8605,9 @@ function renderCust5(){
   var s1=$("step1");
   if(custStep5===3){
     $("step0").classList.add("hidden"); s1.classList.remove("hidden");
+    ["step1Intro","childrenList","addChildBtn","customerRemarksCard"].forEach(function(id){
+      var el=$(id); if(el)el.classList.remove("hidden");
+    });
     ["customerCompleteBtnTop","customerCompleteNoteTop"].forEach(function(id){
       var el=$(id); if(el)el.classList.add("hidden");
     });
@@ -8434,6 +8629,11 @@ function renderCust5(){
   var back=$("cust5Back"),next=$("cust5Next");
   if(back)back.classList.toggle("hidden",custStep5===0);
   if(next)next.classList.toggle("hidden",custStep5===4);
+  /* F1 横スライドで切り替える */
+  [$("step0"),$("step1")].forEach(function(el){
+    if(!el||el.classList.contains("hidden"))return;
+    el.classList.remove("slide-in"); void el.offsetWidth; el.classList.add("slide-in");
+  });
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function cust5Validate(){
@@ -8444,25 +8644,24 @@ function cust5Validate(){
        !!data.guardian1GivenName.trim()&&!!data.guardian1Furigana.trim()&&
        (data.partyType==="single"||(!!data.papaSurname.trim()&&!!data.papaSurnameFurigana.trim()&&
         !!data.guardian2GivenName.trim()&&!!data.guardian2Furigana.trim()));
-    if(!ok)alert("店舗とお名前・ふりがなを入力してください");
+    if(!ok)setErrors({cust5:"店舗とお名前・ふりがなを入力してください"});
   }else if(custStep5===1){
     ok=data.shootTypes.length>0&&!!data.postalCode.trim()&&!!data.prefecture&&
        !!data.address.trim()&&!!data.mobile.trim();
-    if(!ok)alert("撮影内容とご住所・携帯電話を入力してください");
+    if(!ok)setErrors({cust5:"撮影内容とご住所・携帯電話を入力してください"});
   }else if(custStep5===2){
     ok=!!data.visitType&&!!data.photoUse&&!!data.postcard&&
        (data.visitType!=="ご新規"||!!data.referral);
-    if(!ok)alert("ご来店についての項目を選んでください");
+    if(!ok)setErrors({cust5:"ご来店についての項目を選んでください"});
   }else if(custStep5===3){
     ok=validateStep(1,{skipSign:true});
-    if(!ok)alert("お子様情報を入力してください（未定の場合は備考へ）");
   }
   return ok;
 }
 function initCust5(){
   if(!isCustomerMode)return;
   document.body.classList.add("cust-design1");
-  var header=document.querySelector("header");
+  var header=document.querySelector("#formView header");
   if(header&&!$("cust5Bar")){
     var bar=document.createElement("div");
     bar.id="cust5Bar";
@@ -8480,7 +8679,8 @@ function initCust5(){
       if(custStep5>0){custStep5--;renderCust5();}
     });
     $("cust5Next").addEventListener("click",function(){
-      if(!cust5Validate())return;
+      if(!cust5Validate()){window.scrollTo({top:0,behavior:"smooth"});return;}
+      setErrors({});
       if(custStep5<4){custStep5++;renderCust5();scheduleServerAutosave(0);}
     });
   }
@@ -8524,6 +8724,18 @@ function init(){
   });
   $("discountAmount").addEventListener("input",function(){
     data.discountAmount=this.value; updateTotals();
+  });
+  [["shootDatePrev",-1],["shootDateNext",1]].forEach(function(pair){
+    var btn=$(pair[0]); if(!btn)return;
+    btn.addEventListener("click",function(){
+      var base=parseDate(data.shootDate)||parseDate(todayLocal());
+      var dt=new Date(base.y,base.m-1,base.d+pair[1]);
+      var pad=function(x){return String(x).padStart(2,"0");};
+      var v=dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());
+      data.shootDate=v; $("shootDate").value=v;
+      fireFieldEvent($("shootDate"),"input");
+      fireFieldEvent($("shootDate"),"change");
+    });
   });
   $("shootDate").addEventListener("input",function(){
     data.shootDate=this.value;
@@ -8692,12 +8904,19 @@ function init(){
         formatSavedAt(restoredDraft.savedAt)+"にこの端末へ自動保存された入力途中の申込書があります"+
         (who?"（"+who+"）":"")+"。続きから入力できます。";
       $("homeLocalDraft").classList.remove("hidden");
-      $("homeLocalDraftBtn").addEventListener("click",function(){
+      var resumeLocal=function(){
         hideStaffHome();
         $("formView").classList.remove("hidden");
         applyModeUI();
         goToStep(step);
         window.scrollTo(0,0);
+      };
+      $("homeLocalDraftBtn").addEventListener("click",function(e){
+        e.stopPropagation(); resumeLocal();
+      });
+      $("homeLocalDraft").addEventListener("click",resumeLocal);
+      $("homeLocalDraft").addEventListener("keydown",function(e){
+        if(e.key==="Enter"||e.key===" "){e.preventDefault();resumeLocal();}
       });
     }
     showStaffHome(); /* ホーム表示と同時に下書き一覧を取得する */
